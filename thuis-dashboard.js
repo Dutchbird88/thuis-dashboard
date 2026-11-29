@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '522';
+const CARD_VERSION = '523';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3992,7 +3992,7 @@ class AutoCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('.axr[data-ax]').forEach((r) => r.addEventListener('click', () => this._axOpen(r.dataset.ax)));
     this.$('axBg').addEventListener('click', () => this._axClose());
     this.$('axX').addEventListener('click', () => this._axClose());
-    this.$('axALock').addEventListener('click', () => this._axOpen('vg'));
+    this.$('axALock').addEventListener('click', () => (this._axLockId() ? this._axAct('lock') : this._axOpen('vg'))); // v523: direct vergrendelen/ontgrendelen
     this.$('axLk').addEventListener('click', () => this._axOpen('vg'));
     this.$('axBody').addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b) { ev.stopPropagation(); this._axAct(b.dataset.a, b); } });
     this.$('axAKl').addEventListener('click', () => this._klToggle());
@@ -4049,7 +4049,7 @@ class AutoCard extends HTMLElement {
       this._hass.callService('lock', locked ? 'unlock' : 'lock', { entity_id: id }).catch(() => { this._axLkBusy = null; this._update(); });
       this._axLkBusy = { t: Date.now(), want: !locked }; setTimeout(() => { this._axLkBusy = null; this._update(); }, 60000);
     } else if (a === 'trunk') {
-      const id = this._axTrunkId(); if (!id) { this._axOpen('vg'); return; }
+      const id = this._axTrunkId(); if (!id) return;
       if (this._axSent?.[id] && Date.now() - this._axSent[id] < 4000) return;
       const d = id.split('.')[0];
       if (d === 'button') this._press(id); else this._hass.callService(d, d === 'lock' ? 'unlock' : 'open_cover', { entity_id: id });
@@ -4185,7 +4185,9 @@ class AutoCard extends HTMLElement {
     set('axBl2', u.hidden ? '' : `limiet ${fmt(lim)}%`);
     // snelknoppen
     const tg = (id, cls, label) => { const b = this.$(id); ['ok', 'wr', 'on'].forEach((k) => b.classList.toggle(k, cls === k)); const sp = b.querySelector('span'); if (sp.textContent !== label) sp.textContent = label; };
-    tg('axALock', lockSt == null ? '' : open ? 'wr' : 'ok', lockSt == null ? 'Bediening' : open ? 'Open' : 'Vergrendeld');
+    if (this._axLkBusy && lkd === this._axLkBusy.want) this._axLkBusy = null;
+    tg('axALock', lockSt == null ? '' : open ? 'wr' : 'ok', this._axLkBusy ? (this._axLkBusy.want ? 'Vergrendelen…' : 'Ontgrendelen…') : lockSt == null ? 'Bediening' : open ? 'Open' : 'Vergrendeld');
+    this.$('axALock').classList.toggle('busy', !!this._axLkBusy);
     this.$('axALock').querySelector('i').innerHTML = axg(open ? 'open' : 'lock');
     const kl = this._kl(), klOn = kl && !['off', 'unavailable'].includes(kl.state);
     this.$('axAKl').hidden = !kl;
@@ -4194,7 +4196,7 @@ class AutoCard extends HTMLElement {
     const wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak'));
     if (!this.$('axAWin').classList.contains('busy')) tg('axAWin', wins ? 'wr' : '', wins ? 'Ramen open' : 'Ramen');
     this.$('axAWin').hidden = !this._state(e('button', 'sluit_ramen'));
-    this.$('axATrunk').hidden = !trunk && !this._axTrunkId();
+    this.$('axATrunk').hidden = !this._axTrunkId(); // v523: alleen als de kofferbak op afstand open kan
     const tId = this._axTrunkId(), tSent = tId && this._axSent?.[tId] && Date.now() - this._axSent[tId] < 4000;
     tg('axATrunk', trunk?.state === 'on' ? 'wr' : '', tSent ? 'Verstuurd' : trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
     this.$('axActs').style.setProperty('--n', [...this.$('axActs').children].filter((x) => !x.hidden).length);

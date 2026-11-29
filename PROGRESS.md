@@ -393,6 +393,7 @@
 | v520 | Auto-pagina zoals Tesla: lijst Laden, Klimaat, Bediening (slot, deuren, ramen, op afstand), Locatie, Banden; Laadkosten weg (staat in Laden); vensters met dezelfde effen achtergrond; auto kleiner. |
 | v521 | Auto: vergrendelen direct, ontgrendelen en kofferbak openen met een tweede tik in de app zelf (geen tussenscherm van Home Assistant meer). |
 | v522 | Auto: ontgrendelen en kofferbak openen met één tik (geen tweede tik meer). |
+| v523 | Auto: snelknop Vergrendeld vergrendelt/ontgrendelt direct; snelknop Kofferbak alleen als de kofferbak op afstand open kan. |
 
 ## Volgende stappen
 
