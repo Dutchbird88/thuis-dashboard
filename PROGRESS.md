@@ -388,6 +388,7 @@
 | v515 | Advies ChatGPT: tabbalk donker en bijna dicht (geen bruine gloed meer van gele tegels), temperatuur 5% kleiner, voortgangsbalk iets meer contrast. Vluchtkaart in de opbouw van de andere kaarten (ontwerp G): bestemming, groot de landingstijd, routelijn; geland = groen. |
 | v516 | Tabbalk in Liquid Glass-stijl (keuze E, naar een voorbeeld van de gebruiker): blauwgrijs glas met glansrand, gekozen tabblad donker verzonken in lichtblauw, de andere wit. |
 | v517 | Nieuwe Auto-pagina op de telefoon: eigen autofoto groot, accu en bereik, glazen snelknoppen (slot, klimaat, ramen, kofferbak) en een lijst die laden, klimaat, banden, deuren, locatie en laadkosten als venster opent. |
+| v518 | Auto-pagina: vensters sluiten weer met het kruisje en door ernaast te tikken (aanraken ging door naar de pagina eronder); de autofoto is weer helemaal zichtbaar (geen vervaging meer aan de randen). |
 
 ## Volgende stappen
 

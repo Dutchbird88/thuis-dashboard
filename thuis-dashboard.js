@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '517';
+const CARD_VERSION = '518';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3744,10 +3744,10 @@ const AXSTYLE = `
   .axlk.open { background: rgba(235,168,121,.14); color: #EBA879; } .axlk:empty { display: none; }
   .axttl { text-align: center; margin-top: 6px; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
   .axttl p { margin: 3px 0 0; color: #9AA8BA; font-size: 15px; font-weight: 500; } .axttl p.t { color: #83CFC3; }
-  .axhero { position: relative; height: 222px; display: grid; place-items: center; margin: 2px -14px 0; }
+  .axhero { position: relative; height: 222px; display: grid; place-items: center; margin: 2px 0 0; }
   .axhero::before { content: ''; position: absolute; inset: 10% 8% 0; background: radial-gradient(50% 42% at 50% 70%, rgba(47,212,189,.22), transparent 72%); opacity: 0; transition: opacity 1s; }
   .axhero.ch::before { opacity: 1; animation: aura 2.4s ease-in-out infinite; }
-  .axhero img { position: relative; width: 100%; max-width: 380px; max-height: 214px; object-fit: contain; display: block; -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 62%, transparent 100%); }
+  .axhero img { position: relative; width: 100%; height: 100%; max-width: 380px; object-fit: contain; display: block; filter: drop-shadow(0 14px 16px rgba(0,0,0,.5)); } /* v518: geen masker meer (sneed voor- en achterkant af), de foto past in zijn geheel */
   .axbat { display: flex; align-items: baseline; justify-content: center; gap: 10px; cursor: pointer; } .axbat b { font-size: 64px; font-weight: 300; letter-spacing: -.045em; line-height: 1; color: #F2F5FA; } .axbat b small { font-size: 30px; font-weight: 300; margin-left: 2px; color: #cfd8e6; } .axbat span { font-size: 20px; color: #9AA8BA; }
   .axbar { position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,.10); margin: 16px 6px 0; } .axbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #2fd4bd, #83CFC3); transition: width 1s; } .axbar.low i { background: linear-gradient(90deg, #E58B8B, #EBA879); }
   .axbar u { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: rgba(255,255,255,.55); } .axbar u[hidden] { display: none; }
@@ -3766,9 +3766,9 @@ const AXSTYLE = `
   .axsh .axbg { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
   .axsh .axpn { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; scrollbar-width: none; border-radius: 22px 22px 0 0; background: #111827; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; }
   .axsh .axpn::-webkit-scrollbar { display: none; }
-  .axsh.open { pointer-events: auto; } .axsh.open .axbg { opacity: 1; } .axsh.open .axpn { transform: none; visibility: visible; transition-delay: 0s; }
+  :host(:not([data-th])) .axsh.open { pointer-events: auto; } .axsh.open .axbg { opacity: 1; } .axsh.open .axpn { transform: none; visibility: visible; transition-delay: 0s; }
   .axgrab { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); margin: 0 auto 6px; }
-  .axx { all: unset; cursor: pointer; position: absolute; right: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.08); color: #C3CDDB; text-align: center; line-height: 30px; font-size: 15px; }
+  .axx { all: unset; cursor: pointer; position: absolute; z-index: 5; right: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.08); color: #C3CDDB; text-align: center; line-height: 30px; font-size: 15px; }
   .axbody > .tile { display: flex !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 40px 2px 4px !important; margin: 0 !important; }
   .axbody > .tile::before, .axbody > .tile::after { display: none !important; }
   .axbody .map { min-height: 300px; }
