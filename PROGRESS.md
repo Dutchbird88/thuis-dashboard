@@ -394,6 +394,7 @@
 | v521 | Auto: vergrendelen direct, ontgrendelen en kofferbak openen met een tweede tik in de app zelf (geen tussenscherm van Home Assistant meer). |
 | v522 | Auto: ontgrendelen en kofferbak openen met één tik (geen tweede tik meer). |
 | v523 | Auto: snelknop Vergrendeld vergrendelt/ontgrendelt direct; snelknop Kofferbak alleen als de kofferbak op afstand open kan. |
+| v524 | Auto-pagina (telefoon): versienummer klein onderaan, om te zien of de nieuwste versie geladen is. |
 
 ## Volgende stappen
 

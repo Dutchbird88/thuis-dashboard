@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '523';
+const CARD_VERSION = '524';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3774,6 +3774,7 @@ const AXSTYLE = `
   .axa { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: #C3CDDB; font-weight: 500; -webkit-tap-highlight-color: transparent; } .axa[hidden] { display: none; }
   .axa i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #F2F5FA; background: linear-gradient(180deg, rgba(64,78,102,.62), rgba(44,56,76,.62)); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.35); transition: transform .15s; } .axa i svg { width: 25px; height: 25px; }
   .axa:active i { transform: scale(.94); } .axa.ok i { color: #8BE6AC; } .axa.wr i { color: #EBA879; } .axa.on i { color: #EBA879; background: linear-gradient(180deg, rgba(120,80,40,.62), rgba(80,52,28,.62)); } .axa.busy { opacity: .6; }
+  .axver { text-align: center; font-size: 11.5px; color: #4f5b70; margin-top: 14px; } /* v524: versie zichtbaar, voor cacheproblemen */
   .axgrp { margin-top: 28px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; }
   .axr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 12px; align-items: center; gap: 13px; padding: 12px 14px; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; } .axr[hidden] { display: none; }
   .axr:active { background: rgba(255,255,255,.04); } .axr + .axr::before { content: ''; position: absolute; left: 61px; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.07); }
@@ -3869,6 +3870,7 @@ class AutoCard extends HTMLElement {
             <div class="axr" data-ax="mTile" id="axRl"><span class="axq">${AXI.pin}</span><div><b>Locatie</b><em id="axRl1"></em></div><span class="v" id="axRl2"></span>${AXCHEV}</div>
             <div class="axr" data-ax="bd"><span class="axq">${AXI.tyre}</span><div><b>Banden</b><em id="axRb1"></em></div><span class="v" id="axRb2"></span>${AXCHEV}</div>
           </div>
+          <div class="axver">Thuis Dashboard v${CARD_VERSION}</div>
         </div>
         <div class="grid">
           <div class="tile s8">
