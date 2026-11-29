@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '528';
+const CARD_VERSION = '529';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -2273,7 +2273,7 @@ const EGSTYLE = `
 @media (max-width: 600px) {
   .vwrap .grid { display: none !important; }
   .eg { display: block; }
-  .enavw { position: sticky; top: 0; z-index: 5; padding: 2px 0 12px; background: linear-gradient(var(--bg) 82%, transparent); }
+  .enavw { position: sticky; top: 0; z-index: 5; padding: 2px 0 12px; background: none; } /* v529: geen effen strook meer achter de kiezer (gaf zwarte randen naast de kaart op de verlopende achtergrond) */
   .enav { background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.12); border-radius: 22px; padding: 8px 6px 6px; }
   .enh { display: grid; grid-template-columns: 1fr 44px auto 44px 1fr; align-items: center; margin-bottom: 6px; }
   .enh b { grid-column: 3; font-size: 17px; font-weight: 600; text-align: center; min-width: 150px; }
