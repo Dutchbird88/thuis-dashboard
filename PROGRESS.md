@@ -395,6 +395,7 @@
 | v522 | Auto: ontgrendelen en kofferbak openen met één tik (geen tweede tik meer). |
 | v523 | Auto: snelknop Vergrendeld vergrendelt/ontgrendelt direct; snelknop Kofferbak alleen als de kofferbak op afstand open kan. |
 | v524 | Auto-pagina (telefoon): versienummer klein onderaan, om te zien of de nieuwste versie geladen is. |
+| v525 | Auto: snelknoppen Claxon en Lichten erbij, Ramen eruit (ramen sluiten blijft in Bediening). |
 
 ## Volgende stappen
 

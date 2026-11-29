@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '524';
+const CARD_VERSION = '525';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3727,6 +3727,8 @@ const AXG = {
   flame: '<path d="M12 2c.6 3.3 5.6 5.8 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.6-4.8 2.8-6 .2 2 1 3.3 2.2 3.8C11 8 11.4 4.6 12 2z"/>',
   tyre: '<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zm0 4.6a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8zm0 3a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z"/>',
   door: '<path fill-rule="evenodd" d="M3.5 12.4 9 4.8c.3-.5.9-.8 1.5-.8H19a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5zM10.7 6 6.4 12h12.1V6.6a.6.6 0 0 0-.6-.6zM14 14.2h3v1.6h-3z"/>',
+  horn: '<path d="M3.5 9.6v4.8c0 .6.4 1 1 1h2.7l4.6 3.8c.7.5 1.7.1 1.7-.8V5.6c0-.9-1-1.3-1.7-.8L7.2 8.6H4.5c-.6 0-1 .4-1 1z"/><path d="M16.2 8.6a4.6 4.6 0 0 1 0 6.8M18.8 6a8.3 8.3 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  lights: '<path d="M11 5.2C6.3 5.2 3.5 8.2 3.5 12s2.8 6.8 7.5 6.8c.8 0 1.3-.5 1.3-1.3V6.5c0-.8-.5-1.3-1.3-1.3z"/><path d="M15.5 8h5M15.5 12h5M15.5 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   pin: '<path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 1 7.5 7.5c0 5.3-6 11.4-6.9 12.2a.9.9 0 0 1-1.2 0C10.5 20.9 4.5 14.8 4.5 9.5A7.5 7.5 0 0 1 12 2zm0 4.6a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z"/>',
 };
 const axg = (k) => `<svg viewBox="0 0 24 24" fill="currentColor">${AXG[k]}</svg>`;
@@ -3860,7 +3862,8 @@ class AutoCard extends HTMLElement {
           <div class="axacts" id="axActs">
             <button class="axa" id="axALock"><i>${axg('lock')}</i><span>Vergrendeld</span></button>
             <button class="axa" id="axAKl"><i>${axg('fan')}</i><span>Klimaat</span></button>
-            <button class="axa" id="axAWin"><i>${axg('win')}</i><span>Ramen</span></button>
+            <button class="axa" id="axAHorn" data-press="vind_auto" data-l="Claxon"><i>${axg('horn')}</i><span>Claxon</span></button>
+            <button class="axa" id="axALight" data-press="flitslichten" data-l="Lichten"><i>${axg('lights')}</i><span>Lichten</span></button>
             <button class="axa" id="axATrunk"><i>${axg('trunk')}</i><span>Kofferbak</span></button>
           </div>
           <div class="axgrp">
@@ -3998,10 +4001,11 @@ class AutoCard extends HTMLElement {
     this.$('axLk').addEventListener('click', () => this._axOpen('vg'));
     this.$('axBody').addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b) { ev.stopPropagation(); this._axAct(b.dataset.a, b); } });
     this.$('axAKl').addEventListener('click', () => this._klToggle());
-    this.$('axAWin').addEventListener('click', () => { // ramen sluiten (zoals de knop op de oude pagina); 4 s "Verstuurd"
-      const b = this.$('axAWin'); if (b.classList.contains('busy') || !this._press(this._e('button', 'sluit_ramen'))) return;
-      b.classList.add('busy'); b.querySelector('span').textContent = 'Verstuurd'; setTimeout(() => { b.classList.remove('busy'); this._update(); }, 4000);
-    });
+    // v525: snelknoppen Claxon en Lichten (Ramen is weg, keuze gebruiker); 4 s "Verstuurd"
+    ['axAHorn', 'axALight'].forEach((id) => this.$(id).addEventListener('click', () => {
+      const bt = this.$(id); if (bt.classList.contains('busy') || !this._press(this._e('button', bt.dataset.press))) return;
+      bt.classList.add('busy'); bt.querySelector('span').textContent = 'Verstuurd'; setTimeout(() => { bt.classList.remove('busy'); bt.querySelector('span').textContent = bt.dataset.l; }, 4000);
+    }));
     this.$('axATrunk').addEventListener('click', () => this._axAct('trunk', this.$('axATrunk')));
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
   }
@@ -4196,8 +4200,7 @@ class AutoCard extends HTMLElement {
     this.$('axAKl').classList.toggle('busy', !!this._klBusy);
     tg('axAKl', klOn ? 'on' : '', this._klBusy ? 'Bezig…' : klOn ? 'Klimaat aan' : 'Klimaat');
     const wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak'));
-    if (!this.$('axAWin').classList.contains('busy')) tg('axAWin', wins ? 'wr' : '', wins ? 'Ramen open' : 'Ramen');
-    this.$('axAWin').hidden = !this._state(e('button', 'sluit_ramen'));
+    ['axAHorn', 'axALight'].forEach((id) => { this.$(id).hidden = !this._state(e('button', this.$(id).dataset.press)); });
     this.$('axATrunk').hidden = !this._axTrunkId(); // v523: alleen als de kofferbak op afstand open kan
     const tId = this._axTrunkId(), tSent = tId && this._axSent?.[tId] && Date.now() - this._axSent[tId] < 4000;
     tg('axATrunk', trunk?.state === 'on' ? 'wr' : '', tSent ? 'Verstuurd' : trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
