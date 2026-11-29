@@ -398,6 +398,7 @@
 | v525 | Auto: snelknoppen Claxon en Lichten erbij, Ramen eruit (ramen sluiten blijft in Bediening). |
 | v526 | Auto: snelknop Kofferbak verwijderd. |
 | v527 | Thuis (telefoon): de Auto-pil heeft als icoon de Seal van de laadkaart. |
+| v528 | Thuis: het Seal-icoon in de Auto-pil in de Rounded-stijl van de andere iconen, met zichtbare banden. |
 
 ## Volgende stappen
 
