@@ -390,6 +390,7 @@
 | v517 | Nieuwe Auto-pagina op de telefoon: eigen autofoto groot, accu en bereik, glazen snelknoppen (slot, klimaat, ramen, kofferbak) en een lijst die laden, klimaat, banden, deuren, locatie en laadkosten als venster opent. |
 | v518 | Auto-pagina: vensters sluiten weer met het kruisje en door ernaast te tikken (aanraken ging door naar de pagina eronder); de autofoto is weer helemaal zichtbaar (geen vervaging meer aan de randen). |
 | v519 | Auto-vensters in de stijl van de andere vensters (klimaat zoals de thermostaat, laden zoals de lamp, banden en deuren, vergrendeling); Rounded-iconen in de Auto-lijst (speld voor locatie); Auto-pil op Thuis toont alleen km en staat vóór Zon als er geen zon-opbrengst is. |
+| v520 | Auto-pagina zoals Tesla: lijst Laden, Klimaat, Bediening (slot, deuren, ramen, op afstand), Locatie, Banden; Laadkosten weg (staat in Laden); vensters met dezelfde effen achtergrond; auto kleiner. |
 
 ## Volgende stappen
 
