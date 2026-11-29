@@ -29,6 +29,7 @@ const VIEWS = [
   ['nu-telefoon-scene', 'card=nu&scn=1', 390], ['nu-telefoon-scene-nacht', 'card=nu&scn=1&sun=-20&pv=0', 390], ['nu-computer-scene', 'card=nu&scn=1', 1280], ['nu-telefoon-scene-ontbreekt', 'card=nu&scn=1&sun=-20&scnsrc=/bestaat-niet/', 390],
   ['energie-telefoon', 'card=energie', 390], ['energie-computer', 'card=energie', 1280],
   ['auto-telefoon', 'card=auto', 390], ['auto-computer', 'card=auto', 1280],
+  ['auto-telefoon-thuis', 'card=auto&ev=disconnected', 390], ['auto-venster-klimaat', 'card=auto', 390, (c) => c._axOpen('kTile')], ['auto-venster-banden', 'card=auto&auto=open', 390, (c) => c._axOpen('bTile')], ['auto-venster-slot', 'card=auto&auto=open', 390, (c) => c._axOpen('aCtrl')],
   ['venster-thermostaat', 'card=thuis', 390, (c) => c._openSheet('th')],
   ['venster-afval', 'card=thuis', 390, (c) => c._openSheet('waste')],
   ['venster-kamer', 'card=kamers', 390, (c) => c._openSheet('room', 0)],
