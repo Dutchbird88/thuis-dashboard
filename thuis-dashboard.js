@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '525';
+const CARD_VERSION = '526';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3864,7 +3864,6 @@ class AutoCard extends HTMLElement {
             <button class="axa" id="axAKl"><i>${axg('fan')}</i><span>Klimaat</span></button>
             <button class="axa" id="axAHorn" data-press="vind_auto" data-l="Claxon"><i>${axg('horn')}</i><span>Claxon</span></button>
             <button class="axa" id="axALight" data-press="flitslichten" data-l="Lichten"><i>${axg('lights')}</i><span>Lichten</span></button>
-            <button class="axa" id="axATrunk"><i>${axg('trunk')}</i><span>Kofferbak</span></button>
           </div>
           <div class="axgrp">
             <div class="axr" data-ax="ld"><span class="axq">${RIC.svg('plug', 'on')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
@@ -4006,7 +4005,6 @@ class AutoCard extends HTMLElement {
       const bt = this.$(id); if (bt.classList.contains('busy') || !this._press(this._e('button', bt.dataset.press))) return;
       bt.classList.add('busy'); bt.querySelector('span').textContent = 'Verstuurd'; setTimeout(() => { bt.classList.remove('busy'); bt.querySelector('span').textContent = bt.dataset.l; }, 4000);
     }));
-    this.$('axATrunk').addEventListener('click', () => this._axAct('trunk', this.$('axATrunk')));
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
   }
 
@@ -4201,9 +4199,6 @@ class AutoCard extends HTMLElement {
     tg('axAKl', klOn ? 'on' : '', this._klBusy ? 'Bezig…' : klOn ? 'Klimaat aan' : 'Klimaat');
     const wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak'));
     ['axAHorn', 'axALight'].forEach((id) => { this.$(id).hidden = !this._state(e('button', this.$(id).dataset.press)); });
-    this.$('axATrunk').hidden = !this._axTrunkId(); // v523: alleen als de kofferbak op afstand open kan
-    const tId = this._axTrunkId(), tSent = tId && this._axSent?.[tId] && Date.now() - this._axSent[tId] < 4000;
-    tg('axATrunk', trunk?.state === 'on' ? 'wr' : '', tSent ? 'Verstuurd' : trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
     this.$('axActs').style.setProperty('--n', [...this.$('axActs').children].filter((x) => !x.hidden).length);
     // lijst: laden
     const last = this._num(c.charger_last), ls = this._state(c.charger_last), d = (iso) => new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
