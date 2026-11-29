@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '521';
+const CARD_VERSION = '522';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -4032,7 +4032,7 @@ class AutoCard extends HTMLElement {
   _axTrunkId() { return this._axFind(['button', 'lock', 'cover'], /koffer|trunk|achterklep|tailgate|boot/i); }
   // vergrendeld? het slot zelf is leidend, anders de sensor (on = open)
   _axLocked() { const l = this._state(this._axLockId()); if (l && ['locked', 'unlocked', 'locking', 'unlocking', 'open', 'opening'].includes(l.state)) return l.state === 'locked' || l.state === 'locking'; const b = this._state(this._e('binary_sensor', 'vergrendeld'))?.state; return b == null ? null : b !== 'on'; }
-  // twee keer tikken (binnen 4 s) voor ontgrendelen en kofferbak openen; vergrendelen gaat direct
+  // v522: alles met één tik (gebruiker); _axTwice blijft voor als een tweede tik ooit weer nodig is
   _axTwice(key) {
     if (this._axCf?.k === key && Date.now() - this._axCf.t < 4000) { this._axCf = null; return true; }
     this._axCf = { k: key, t: Date.now() }; clearTimeout(this._axCfT); this._axCfT = setTimeout(() => { this._axCf = null; this._update(); }, 4000); this._update(); return false;
@@ -4046,12 +4046,11 @@ class AutoCard extends HTMLElement {
     else if (a === 'lock') {
       const id = this._axLockId(), locked = this._axLocked(); if (!id) { this._moreInfo(this._e('binary_sensor', 'vergrendeld')); return; }
       if (this._axLkBusy && Date.now() - this._axLkBusy.t < 60000) return;
-      if (locked && !this._axTwice('lock')) return;
       this._hass.callService('lock', locked ? 'unlock' : 'lock', { entity_id: id }).catch(() => { this._axLkBusy = null; this._update(); });
       this._axLkBusy = { t: Date.now(), want: !locked }; setTimeout(() => { this._axLkBusy = null; this._update(); }, 60000);
     } else if (a === 'trunk') {
       const id = this._axTrunkId(); if (!id) { this._axOpen('vg'); return; }
-      if (!this._axTwice('trunk')) return;
+      if (this._axSent?.[id] && Date.now() - this._axSent[id] < 4000) return;
       const d = id.split('.')[0];
       if (d === 'button') this._press(id); else this._hass.callService(d, d === 'lock' ? 'unlock' : 'open_cover', { entity_id: id });
       (this._axSent ||= {})[id] = Date.now(); setTimeout(() => this._update(), 4100);
@@ -4196,8 +4195,8 @@ class AutoCard extends HTMLElement {
     if (!this.$('axAWin').classList.contains('busy')) tg('axAWin', wins ? 'wr' : '', wins ? 'Ramen open' : 'Ramen');
     this.$('axAWin').hidden = !this._state(e('button', 'sluit_ramen'));
     this.$('axATrunk').hidden = !trunk && !this._axTrunkId();
-    const tcf = this._axCf?.k === 'trunk' && Date.now() - this._axCf.t < 4000;
-    tg('axATrunk', tcf || trunk?.state === 'on' ? 'wr' : '', tcf ? 'Nogmaals tikken' : trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
+    const tId = this._axTrunkId(), tSent = tId && this._axSent?.[tId] && Date.now() - this._axSent[tId] < 4000;
+    tg('axATrunk', trunk?.state === 'on' ? 'wr' : '', tSent ? 'Verstuurd' : trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
     this.$('axActs').style.setProperty('--n', [...this.$('axActs').children].filter((x) => !x.hidden).length);
     // lijst: laden
     const last = this._num(c.charger_last), ls = this._state(c.charger_last), d = (iso) => new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
