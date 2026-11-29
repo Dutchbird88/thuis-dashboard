@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '518';
+const CARD_VERSION = '519';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3730,12 +3730,30 @@ const AXG = {
   pin: '<path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 1 7.5 7.5c0 5.3-6 11.4-6.9 12.2a.9.9 0 0 1-1.2 0C10.5 20.9 4.5 14.8 4.5 9.5A7.5 7.5 0 0 1 12 2zm0 4.6a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z"/>',
 };
 const axg = (k) => `<svg viewBox="0 0 24 24" fill="currentColor">${AXG[k]}</svg>`;
+// v519: Rounded-iconen (zelfde stijl als RIC, verlopen url(#g-…)) voor de lijst en de vensters
+const AXHL = (d, w = 5) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="${w}" stroke-linecap="round"/>`;
+const AXI = {
+  tyre: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="url(#g-dark)"/><circle cx="50" cy="50" r="25" fill="url(#g-metal)"/><circle cx="50" cy="50" r="9" fill="url(#g-white)"/><g fill="#fff" fill-opacity=".18"><rect x="47" y="10" width="6" height="10" rx="3"/><rect x="47" y="80" width="6" height="10" rx="3"/><rect x="10" y="47" width="10" height="6" rx="3"/><rect x="80" y="47" width="10" height="6" rx="3"/></g>${AXHL('M30 34a24 24 0 0 1 10-8', 4)}</svg>`,
+  pin: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="18" ry="5" fill="url(#g-dark)" opacity=".7"/><path d="M50 6c-17.7 0-31 13.3-31 30.5C19 58 44 83 47.4 86.4a3.7 3.7 0 0 0 5.2 0C56 83 81 58 81 36.5 81 19.3 67.7 6 50 6z" fill="url(#g-red)"/><circle cx="50" cy="36" r="12" fill="url(#g-white)"/>${AXHL('M30 28a21 21 0 0 1 10-12', 4.5)}</svg>`,
+  lock: (open) => `<svg viewBox="0 0 100 100"><path d="${open ? 'M31 46V33a19 19 0 0 1 37-6' : 'M31 46V33a19 19 0 0 1 38 0v13'}" fill="none" stroke="url(#g-metal)" stroke-width="10" stroke-linecap="round"/><rect x="17" y="42" width="66" height="50" rx="14" fill="url(#g-${open ? 'orange' : 'green'})"/><circle cx="50" cy="62" r="7.5" fill="#fff" fill-opacity=".92"/><rect x="46.2" y="64" width="7.6" height="14" rx="3.8" fill="#fff" fill-opacity=".92"/>${AXHL('M27 52v16', 4.5)}</svg>`,
+};
+const AXB = { // glyphs voor de ronde knoppen in de vensters
+  minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>',
+  power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7 6.6a7.5 7.5 0 1 0 10 0"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.6"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="3"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.8l9.4-6.4c.6-.4.6-1.2 0-1.6L9.6 4.8C8.9 4.3 8 4.8 8 5.6z"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="#83C8A3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  wr: '<svg viewBox="0 0 24 24" fill="none" stroke="#EBA879" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.1"/></svg>',
+};
 const AXCHEV = '<svg class="axch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg>';
 const AXSTYLE = `
 .ax, .axsh { display: none; }
 @media (max-width: 600px) {
   :host(:not([data-th])) .ax { display: block; padding: 0 6px; }
-  :host(:not([data-th])) .awrap .grid, :host(:not([data-th])) .awrap .xhead > div:first-child { display: none !important; }
+  :host(:not([data-th])) .awrap .grid { display: none !important; }
+  :host(:not([data-th])) .awrap .xhead > div:first-child { position: absolute !important; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; } /* v519: niet display:none, daar staan de icoonverlopen (GCAR) in */
   :host(:not([data-th])) .awrap { background: var(--bg) !important; }
   :host(:not([data-th])) .awrap .foot { text-align: center; font-size: 12px; color: #5f6b80; margin-top: 16px; }
   .axnav { display: flex; justify-content: space-between; align-items: center; height: 40px; margin-top: 4px; }
@@ -3757,9 +3775,9 @@ const AXSTYLE = `
   .axa i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #F2F5FA; background: linear-gradient(180deg, rgba(64,78,102,.62), rgba(44,56,76,.62)); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.35); transition: transform .15s; } .axa i svg { width: 25px; height: 25px; }
   .axa:active i { transform: scale(.94); } .axa.ok i { color: #8BE6AC; } .axa.wr i { color: #EBA879; } .axa.on i { color: #EBA879; background: linear-gradient(180deg, rgba(120,80,40,.62), rgba(80,52,28,.62)); } .axa.busy { opacity: .6; }
   .axgrp { margin-top: 28px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; }
-  .axr { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 12px; align-items: center; gap: 13px; padding: 12px 14px; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; } .axr[hidden] { display: none; }
-  .axr:active { background: rgba(255,255,255,.04); } .axr + .axr::before { content: ''; position: absolute; left: 59px; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.07); }
-  .axq { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; font: 700 16px/1 -apple-system, system-ui, sans-serif; } .axq svg { width: 19px; height: 19px; }
+  .axr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 12px; align-items: center; gap: 13px; padding: 12px 14px; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; } .axr[hidden] { display: none; }
+  .axr:active { background: rgba(255,255,255,.04); } .axr + .axr::before { content: ''; position: absolute; left: 61px; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.07); }
+  .axq { width: 34px; height: 34px; display: grid; place-items: center; } .axq svg { width: 30px; height: 30px; display: block; } /* v519: Rounded-iconen */
   .axr b { display: block; font-size: 16px; font-weight: 500; color: #F2F5FA; } .axr em { display: block; font-style: normal; font-size: 13px; color: #9AA8BA; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .axr .v { font-size: 15px; color: #9AA8BA; text-align: right; white-space: nowrap; } .axr .v.t { color: #83CFC3; } .axr .v.g { color: #8BE6AC; } .axr .v.o { color: #EBA879; } .axch { width: 12px; height: 12px; color: #56637a; }
   :host(:not([data-th])) .axsh { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none; }
@@ -3769,8 +3787,41 @@ const AXSTYLE = `
   :host(:not([data-th])) .axsh.open { pointer-events: auto; } .axsh.open .axbg { opacity: 1; } .axsh.open .axpn { transform: none; visibility: visible; transition-delay: 0s; }
   .axgrab { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); margin: 0 auto 6px; }
   .axx { all: unset; cursor: pointer; position: absolute; z-index: 5; right: 14px; top: 12px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.08); color: #C3CDDB; text-align: center; line-height: 30px; font-size: 15px; }
-  .axbody > .tile { display: flex !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 40px 2px 4px !important; margin: 0 !important; }
-  .axbody > .tile::before, .axbody > .tile::after { display: none !important; }
+  .axbody .tile { display: flex !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 14px 2px 4px !important; margin: 0 !important; }
+  .axbody .tile > .th { display: none; }
+  /* v519: vensters in de stijl van thermostaat, lamp en rookmelder */
+  .axsh .axpn { color: #F2F5FA; } .axsh .axpn.kl { background: radial-gradient(520px 420px at 80% 5%, rgba(70,140,255,.30), transparent 70%), radial-gradient(500px 420px at 10% 95%, rgba(90,80,200,.22), transparent 70%), linear-gradient(180deg, #14284a, #0d1730); }
+  .axsh .axpn.kl.hot { background: linear-gradient(180deg, #ee7a34 0%, #e8702e 22%, #d8682e 34%, #b85a34 44%, #8a4a3c 53%, #5c3c48 62%, #36304f 71%, #1d2848 80%, #14213e 90%, #0d1730 100%); }
+  .axsh .axpn.ld { background: radial-gradient(520px 420px at 50% 0%, rgba(47,212,189,.20), transparent 65%), linear-gradient(180deg, #102326, #0d161f); }
+  .axh { text-align: center; margin: 18px 40px 0; } .axh b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.01em; } .axh span { display: block; font-size: 17px; font-weight: 600; color: #9AA8BA; margin-top: 6px; }
+  .axpn.kl .axh span { color: #7cc0ff; } .axpn.kl.hot .axh span { color: #ffd2a8; } .axpn.ld .axh span { color: #83CFC3; }
+  .axd { position: relative; width: 290px; height: 244px; margin: 5vh auto 0; } .axd svg { width: 100%; height: 100%; overflow: visible; }
+  .axdc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 10px; }
+  .axdn { font-size: 60px; font-weight: 600; letter-spacing: -.03em; line-height: 1; } .axdn small { font-size: 26px; vertical-align: top; color: rgba(255,255,255,.7); }
+  .axdl { font-size: 15px; color: rgba(255,255,255,.75); margin-top: 8px; } .axdt { font-size: 24px; font-weight: 600; margin-top: 2px; }
+  .axbs { display: flex; justify-content: center; gap: 30px; margin: 22px 0 6px; }
+  .axbs button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.85); -webkit-tap-highlight-color: transparent; }
+  .axbs button svg { width: 72px; height: 72px; padding: 22px; box-sizing: border-box; border-radius: 50%; color: #fff; background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 10px 24px -12px rgba(0,0,0,.6); transition: transform .12s; }
+  .axbs button:active svg { transform: scale(.92); } .axbs button.on svg { background: linear-gradient(180deg, #ffb067, #f2731d); border-color: rgba(255,210,160,.5); } .axbs button[disabled] { opacity: .4; pointer-events: none; }
+  .axps { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+  .axps button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 132px; height: 50px; padding: 0 16px; box-sizing: border-box; border-radius: 25px; background: rgba(0,0,0,.25); font-size: 16px; font-weight: 600; color: #fff; }
+  .axps button i { width: 8px; height: 8px; border-radius: 50%; } .axps button.on { background: rgba(255,255,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+  .axv { position: relative; width: 140px; height: min(300px, 36vh); margin: 5vh auto 0; border-radius: 42px; overflow: hidden; background: rgba(0,0,0,.35); }
+  .axvf { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #9be8dc, #2fd4bd); transition: height .4s; } .axv.low .axvf { background: linear-gradient(180deg, #f3c08f, #e58b8b); }
+  .axvt { position: absolute; left: 0; right: 0; top: 18px; text-align: center; z-index: 1; } .axvt b { display: block; font-size: 30px; font-weight: 600; } .axvt span { font-size: 13px; color: #C3CDDB; }
+  .axvi { position: absolute; left: 50%; bottom: 22px; width: 36px; height: 36px; margin-left: -18px; color: #0f3b35; z-index: 1; } .axvi svg { width: 36px; height: 36px; display: block; }
+  .axcs { display: flex; gap: 8px; justify-content: center; margin: 20px 0 4px; text-align: center; } .axcs div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 7px 12px; font-size: 12.5px; color: #9AA8BA; } .axcs b { display: block; font-size: 15px; color: #F2F5FA; }
+  .axnote { text-align: center; color: #9AA8BA; font-size: 14px; margin: 18px 0 4px; }
+  .axbig { width: 96px; height: 96px; margin: 22px auto 4px; border-radius: 50%; display: grid; place-items: center; background: rgba(95,215,140,.10); box-shadow: 0 0 0 1px rgba(95,215,140,.22); } .axbig.wr { background: rgba(235,168,121,.12); box-shadow: 0 0 0 1px rgba(235,168,121,.3); } .axbig svg { width: 58px; height: 58px; }
+  .axst { text-align: center; font-size: 15px; font-weight: 600; margin-top: 10px; } .axst span { display: block; font-size: 13px; font-weight: 500; color: #9AA8BA; margin-top: 2px; }
+  .axcard { background: rgba(255,255,255,.045); border-radius: 16px; padding: 12px 14px; margin: 14px 0 0; }
+  .axcard .axch2 { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: #8b95a8; font-weight: 600; margin: 0 0 2px; }
+  .axrw { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 11px 2px; border-top: 1px solid rgba(255,255,255,.06); font-size: 14.5px; } .axch2 + .axrw { border-top: 0; } .axrw svg { width: 18px; height: 18px; display: block; } .axrw span { color: #9AA8BA; font-size: 13.5px; } .axrw.wr span { color: #EBA879; }
+  .axrw.act { grid-template-columns: 1fr auto; } .axrw.act button { all: unset; cursor: pointer; background: rgba(255,255,255,.08); color: #F2F5FA; border-radius: 14px; padding: 6px 13px; font-size: 13.5px; font-weight: 600; } .axrw.act button.sent { color: #8BE6AC; background: rgba(95,215,140,.12); }
+  .axtyres { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 16px 10px; } .axtyres > div { display: grid; gap: 42px; text-align: center; }
+  .axtyres b { font-size: 22px; font-weight: 600; } .axtyres small { color: #9AA8BA; font-size: 13px; margin-left: 3px; } .axtyres em { display: block; font-style: normal; font-size: 12px; color: #9AA8BA; } .axtyres .wr b { color: #EBA879; }
+  .axunl { display: flex; justify-content: center; margin-top: 18px; } .axunl button { all: unset; cursor: pointer; height: 48px; line-height: 48px; padding: 0 26px; border-radius: 24px; background: rgba(235,168,121,.14); color: #EBA879; font-weight: 650; font-size: 15.5px; } .axunl button.lk { background: rgba(95,215,140,.12); color: #8BE6AC; }
+  .axbody .tile::before, .axbody .tile::after { display: none !important; }
   .axbody .map { min-height: 300px; }
 }
 `;
@@ -3814,12 +3865,12 @@ class AutoCard extends HTMLElement {
             <button class="axa" id="axATrunk"><i>${axg('trunk')}</i><span>Kofferbak</span></button>
           </div>
           <div class="axgrp">
-            <div class="axr" data-ax="cTile"><span class="axq" style="background:#12a594">${axg('bolt')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="kTile"><span class="axq" style="background:#e0772e">${axg('flame')}</span><div><b>Klimaat</b><em id="axRk1"></em></div><span class="v" id="axRk2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="bTile"><span class="axq" style="background:#566278">${axg('tyre')}</span><div><b>Banden</b><em id="axRb1"></em></div><span class="v" id="axRb2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="bTile" data-st="1"><span class="axq" style="background:#3a78e6">${axg('door')}</span><div><b>Deuren en ramen</b><em id="axRd1"></em></div><span class="v" id="axRd2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="mTile" id="axRl"><span class="axq" style="background:#22a35a">${axg('pin')}</span><div><b>Locatie</b><em id="axRl1"></em></div><span class="v" id="axRl2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="cTile" id="axRe" hidden><span class="axq" style="background:#7a63e0">€</span><div><b>Laadkosten</b><em id="axRe1"></em></div><span class="v" id="axRe2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="ld"><span class="axq">${RIC.svg('plug', 'on')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="kl"><span class="axq">${RIC.svg('therm', 'sky')}</span><div><b>Klimaat</b><em id="axRk1"></em></div><span class="v" id="axRk2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="bd"><span class="axq">${AXI.tyre}</span><div><b>Banden</b><em id="axRb1"></em></div><span class="v" id="axRb2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="bd"><span class="axq">${RIC.svg('contact', 'on')}</span><div><b>Deuren en ramen</b><em id="axRd1"></em></div><span class="v" id="axRd2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="mTile" id="axRl"><span class="axq">${AXI.pin}</span><div><b>Locatie</b><em id="axRl1"></em></div><span class="v" id="axRl2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="ld" id="axRe" hidden><span class="axq">${RIC.svg('bolt', 'on')}</span><div><b>Laadkosten</b><em id="axRe1"></em></div><span class="v" id="axRe2"></span>${AXCHEV}</div>
           </div>
         </div>
         <div class="grid">
@@ -3911,7 +3962,7 @@ class AutoCard extends HTMLElement {
         </div>
         <div class="foot" id="foot"></div>
       </div>
-      <div class="axsh" id="axSh"><div class="axbg" id="axBg"></div><div class="axpn"><div class="axgrab"></div><button class="axx" id="axX" aria-label="Sluiten">✕</button><div class="axbody" id="axBody"></div></div></div></div>`;
+      <div class="axsh" id="axSh"><div class="axbg" id="axBg"></div><div class="axpn" id="axPn"><div class="axgrab"></div><button class="axx" id="axX" aria-label="Sluiten">✕</button><div class="axh"><b id="axHt"></b><span id="axHs"></span></div><div class="axbody" id="axBody"></div></div></div></div>`;
     this.shadowRoot.querySelectorAll('[data-e]').forEach((n) =>
       n.addEventListener('click', (ev) => { ev.stopPropagation(); this._moreInfo(n.dataset.e); }));
     this.$('kMinus').addEventListener('click', () => this._klStep(-1));
@@ -3944,32 +3995,135 @@ class AutoCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('.axr[data-ax]').forEach((r) => r.addEventListener('click', () => this._axOpen(r.dataset.ax)));
     this.$('axBg').addEventListener('click', () => this._axClose());
     this.$('axX').addEventListener('click', () => this._axClose());
-    this.$('axALock').addEventListener('click', () => this._axOpen('aCtrl'));
-    this.$('axLk').addEventListener('click', () => this._axOpen('aCtrl'));
+    this.$('axALock').addEventListener('click', () => this._axOpen('vg'));
+    this.$('axLk').addEventListener('click', () => this._axOpen('vg'));
+    this.$('axBody').addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b) { ev.stopPropagation(); this._axAct(b.dataset.a, b); } });
     this.$('axAKl').addEventListener('click', () => this._klToggle());
     this.$('axAWin').addEventListener('click', () => { // ramen sluiten (zoals de knop op de oude pagina); 4 s "Verstuurd"
       const b = this.$('axAWin'); if (b.classList.contains('busy') || !this._press(this._e('button', 'sluit_ramen'))) return;
       b.classList.add('busy'); b.querySelector('span').textContent = 'Verstuurd'; setTimeout(() => { b.classList.remove('busy'); this._update(); }, 4000);
     });
-    this.$('axATrunk').addEventListener('click', () => this._moreInfo(this._e('binary_sensor', 'kofferbak')));
+    this.$('axATrunk').addEventListener('click', () => this._axOpen('bd'));
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
   }
 
-  // v517: venster (telefoon): het bestaande onderdeel tijdelijk in het venster zetten, bij sluiten terug op zijn plek
-  _axOpen(id) {
-    const el = this.$(id), body = this.$('axBody'); if (!el || !body) return;
+  // v519: venster (telefoon) in de stijl van de andere vensters; Locatie zet de bestaande kaart erin, Laden de laadsnelheid en de laadpaalregel
+  _axOpen(kind) {
+    if (!this.$('axBody')) return;
     this._axClose(true);
-    this._axHome = { el, parent: el.parentNode, next: el.nextSibling };
-    if (id === 'aCtrl') { el.classList.add('axin'); body.innerHTML = '<div class="tile axl"><div class="th"><span class="label">Vergrendeling en bediening</span></div></div>'; body.firstChild.appendChild(el); }
-    else body.appendChild(el);
+    this._axK = kind; this._axHtml = null;
     this.$('axSh').classList.add('open');
-    if (id === 'mTile') this._drawMap();
+    this._axSheet();
+    if (kind === 'mTile') this._drawMap();
   }
   _axClose(now) {
-    const h = this._axHome; this._axHome = null;
-    if (h) { h.el.classList.remove('axin'); h.parent.insertBefore(h.el, h.next); }
-    if (!now) { this.$('axSh')?.classList.remove('open'); const b = this.$('axBody'); if (b) b.innerHTML = ''; }
-    else { const b = this.$('axBody'); if (b) b.innerHTML = ''; }
+    (this._axHome || []).forEach((h) => h.parent.insertBefore(h.el, h.next)); this._axHome = [];
+    this._axK = null; this._axHtml = null;
+    const b = this.$('axBody'); if (b) b.innerHTML = '';
+    if (!now) this.$('axSh')?.classList.remove('open');
+  }
+  _axMove(id, slot) { const el = this.$(id), sl = this.$(slot); if (!el || !sl) return; if (!this._axHome.some((h) => h.el === el)) this._axHome.push({ el, parent: el.parentNode, next: el.nextSibling }); sl.appendChild(el); }
+  _axAct(a, btn) {
+    if (a === 'min' || a === 'plus') this._klStep(a === 'min' ? -1 : 1);
+    else if (a === 'pow') this._klToggle();
+    else if (a === 'heat' || a === 'cool') this._klPreset(a === 'heat' ? 'max_heat' : 'max_cool');
+    else if (a === 'chg') this._chargeBtn();
+    else if (a === 'stop') this._axStop();
+    else if (a === 'lock') this._moreInfo(this._state(this._e('lock', 'slot')) ? this._e('lock', 'slot') : this._e('binary_sensor', 'vergrendeld'));
+    else if (a.startsWith('btn:')) { const id = a.slice(4); if (btn.classList.contains('sent') || !this._press(id)) return; (this._axSent ||= {})[id] = Date.now(); setTimeout(() => this._update(), 4100); }
+    else if (a.startsWith('mi:')) this._moreInfo(a.slice(3));
+    this._update();
+  }
+  // stoppen: schakelaar uit (of de stopknop); nooit 0 A achterlaten
+  _axStop() {
+    const c = this._config, cur = this._state(c.charger_current), sw = this._state(c.charger_switch);
+    if (cur && Number(cur.attributes.min) === 0 && !(parseFloat(cur.state) > 0)) { let back = c.charger_max_a || 16; try { back = parseFloat(localStorage.getItem('thuis-laadstroom')) || back; } catch (e) { /* geen opslag */ } this._hass.callService('number', 'set_value', { entity_id: c.charger_current, value: back }); }
+    if (sw && !['unavailable', 'unknown'].includes(sw.state)) this._hass.callService('switch', 'turn_off', { entity_id: c.charger_switch }); else this._press(c.charger_stop);
+    this._cBusy = { t: Date.now(), charging: this._chargeState().charging, mode: this._chargeState().mode };
+    clearTimeout(this._cBusyT); this._cBusyT = setTimeout(() => { this._cBusy = null; this._update(); }, 45000);
+  }
+  _axSheet() {
+    const k = this._axK, pn = this.$('axPn'), body = this.$('axBody'); if (!k || !pn || !body || !this._hass) return;
+    const c = this._config, e = (d, x) => this._e(d, x), set = (id, h) => { const el = this.$(id); if (el && el.innerHTML !== h) el.innerHTML = h; };
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return isNaN(m) ? '' : m < 1 ? 'zojuist' : m < 60 ? `${m} min geleden` : startOfDay(t) === startOfDay(Date.now()) ? `om ${fmtTime(t)}` : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+    const B = (a, ic, t, on, dis) => `<button data-a="${a}"${on ? ' class="on"' : ''}${dis ? ' disabled' : ''}>${ic}${t}</button>`;
+    let cls = k, title = '', sub = '', h = '';
+    if (k === 'kl') {
+      const kl = this._kl(), a = kl?.attributes || {}, ok = kl && kl.state !== 'unavailable', on = ok && kl.state !== 'off';
+      const tIn = this._num(e('sensor', 'cabine_temperatuur')) ?? a.current_temperature ?? null, tOut = this._num(e('sensor', 'buitentemperatuur'));
+      const tgt = kl ? this._klTargetNow(kl) : 21, min = a.min_temp ?? 17, max = a.max_temp ?? 33, hot = on && (a.preset_mode === 'max_heat' || (tIn != null && tgt > tIn + 0.5));
+      const cool = on && (a.preset_mode === 'max_cool' || (tIn != null && tgt < tIn - 0.5));
+      if (hot) cls += ' hot';
+      title = 'Klimaat';
+      sub = !kl ? 'Niet beschikbaar' : !ok ? 'Niet bereikbaar' : this._klErr ? 'Mislukt' : this._klBusy ? 'Naar de auto gestuurd…' : on ? (hot ? 'Verwarmen' : cool ? 'Koelen' : 'Aan') : 'Uit';
+      const cx = 145, cy = 140, r = 118, a0 = 135, a1 = 405, ang = (v) => a0 + (clamp(v, min, max) - min) / (max - min || 1) * (a1 - a0);
+      const pt = (d) => [cx + r * Math.cos(d * Math.PI / 180), cy + r * Math.sin(d * Math.PI / 180)];
+      const path = (f, t) => { const [x0, y0] = pt(f), [x1, y1] = pt(t); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${t - f > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+      const [kx, ky] = pt(ang(tgt));
+      let svg = `<defs><linearGradient id="axkg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${hot ? '#ffc9a0' : '#3b82f6'}"/><stop offset=".55" stop-color="${hot ? '#ffe6d2' : '#8fc6ff'}"/><stop offset="1" stop-color="${hot ? '#ffffff' : '#cfe6ff'}"/></linearGradient></defs>`
+        + `<path d="${path(a0, a1)}" stroke="rgba(0,0,0,.25)" stroke-width="26" fill="none" stroke-linecap="round"/><path d="${path(a0, Math.max(a0 + 0.5, ang(tgt)))}" stroke="url(#axkg)" stroke-opacity="${on ? 1 : 0.55}" stroke-width="26" fill="none" stroke-linecap="round"/>`;
+      if (tIn != null) { const [nx, ny] = pt(ang(tIn)); svg += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3.5" fill="rgba(255,255,255,.85)"/>`; }
+      svg += `<circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="17" fill="#fff" style="filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))"/>`;
+      h = `<div class="axd"><svg viewBox="0 0 290 244">${svg}</svg><div class="axdc"><div class="axdn">${tIn == null ? '—' : `${fmt(tIn)}<small>°</small>`}</div><div class="axdl">binnen${tOut != null ? ` · buiten ${fmt(tOut)}°` : ''}</div><div class="axdt">Doel ${fmt(tgt, tgt % 1 ? 1 : 0)}°</div></div></div>`
+        + `<div class="axbs">${B('min', AXB.minus, '', false, !ok)}${B('pow', AXB.power, on ? 'Uitzetten' : 'Voorverwarmen', on, !ok || this._klBusy)}${B('plus', AXB.plus, '', false, !ok)}</div>`
+        + (ok ? `<div class="axps"><button data-a="heat" class="${on && a.preset_mode === 'max_heat' ? 'on' : ''}"><i style="background:#EBA879"></i>Max warm</button><button data-a="cool" class="${on && a.preset_mode === 'max_cool' ? 'on' : ''}"><i style="background:#85ADE3"></i>Max koel</button></div>` : '');
+    } else if (k === 'ld') {
+      const st = this._chargeState(), soc = this._num(e('sensor', 'batterijniveau')), range = this._num(e('sensor', 'bereik'));
+      let cpW = this._num(c.charger_power); if (cpW != null && /kw/i.test(this._state(c.charger_power)?.attributes.unit_of_measurement || '')) cpW *= 1000;
+      const remKwh = soc == null ? null : Math.max(0, (100 - soc) / 100 * c.battery_kwh), pkw = st.charging && cpW > 300 ? cpW / 1000 : null, hrs = pkw && remKwh != null ? remKwh / (pkw * c.efficiency) : null;
+      const price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import, month = new Date().toLocaleDateString('nl-NL', { month: 'long' });
+      const last = this._num(c.charger_last), ls = this._state(c.charger_last);
+      const kmAdd = st.charging && range != null && soc > 0 && this._cStartSoc != null ? Math.round((soc - this._cStartSoc) * range / soc) : null;
+      title = 'Laden';
+      sub = st.charging ? `Laden${hrs != null ? ` · vol om ${fmtTime(Date.now() + hrs * 3600000)}` : ''}` : st.paused ? 'Gepauzeerd' : st.plugged ? (st.finished ? 'Vol' : 'Aangesloten') : 'Niet aangesloten';
+      const chips = st.charging ? [[pkw ? `${fmt(pkw, 1)} kW` : '—', 'vermogen'], [kmAdd > 0 ? `+${kmAdd} km` : hrs != null ? `nog ${Math.round(hrs * 60) >= 60 ? `${Math.floor(hrs)} u ${String(Math.round(hrs * 60) % 60).padStart(2, '0')}` : `${Math.round(hrs * 60)} min`}` : '—', kmAdd > 0 ? 'deze sessie' : 'tot vol']]
+        : [[last != null ? `${fmt(last, 1)} kWh` : '—', `laatste sessie${ls ? ` · ${new Date(ls.last_changed).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}` : ''}`]];
+      if (this._cMonth != null) chips.push([`€ ${fmt(this._cMonth * price)}`, `${month} · ${fmt(this._cMonth)} kWh`]);
+      let btns = '';
+      if (this._cBusy) btns = '<div class="axnote">Opdracht verstuurd…</div>';
+      else if (st.charging) btns = `<div class="axbs">${B('chg', AXB.pause, 'Pauze')}${B('stop', AXB.stop, 'Stop')}</div>`;
+      else if (st.paused) btns = `<div class="axbs">${B('chg', AXB.play, 'Hervatten')}${B('stop', AXB.stop, 'Stop')}</div>`;
+      else if (st.plugged && !st.finished) btns = `<div class="axbs">${B('chg', AXB.play, 'Nu laden')}</div>`;
+      else if (!st.plugged) btns = '<div class="axnote">Sluit de auto aan om te laden</div>';
+      h = `<div class="axv${soc != null && soc < 20 ? ' low' : ''}"><div class="axvf" style="height:${clamp(soc || 0, 0, 100)}%"></div><div class="axvt"><b>${soc == null ? '—' : `${fmt(soc)}%`}</b><span>${range != null ? `${fmt(range)} km` : ''}</span></div><span class="axvi">${axg('bolt')}</span></div>`
+        + `<div class="axcs">${chips.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>${btns}<div id="axSlotSpd"></div><div id="axSlotHl"></div>`;
+    } else if (k === 'bd') {
+      const tk = [['linksvoor', 'linksvoor'], ['rechtsvoor', 'rechtsvoor'], ['links_achter', 'linksachter'], ['rechtsachter', 'rechtsachter']];
+      const tv = Object.fromEntries(tk.map(([x]) => [x, this._num(e('sensor', 'bandenspanning_' + x))])), pair = { linksvoor: 'rechtsvoor', rechtsvoor: 'linksvoor', links_achter: 'rechtsachter', rechtsachter: 'links_achter' };
+      const warn = (x) => tv[x] != null && tv[pair[x]] != null && tv[pair[x]] - tv[x] >= c.tyre_diff - 1e-9, bad = tk.filter(([x]) => warn(x)).length;
+      const doors = this._on(e('binary_sensor', 'deuren_open')), wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak')), tOpen = trunk?.state === 'on';
+      const any = doors || wins || tOpen, upd = Date.parse(this._state(e('sensor', 'laatst_bijgewerkt'))?.state);
+      title = 'Banden en deuren'; sub = c.name;
+      const tyre = ([x, l]) => `<div class="${warn(x) ? 'wr' : ''}"><div><b>${tv[x] == null ? '—' : fmt(tv[x], 1)}</b><small>bar</small></div><em>${l}</em></div>`;
+      const wf = (x) => (tv[x] == null ? '#4f5868' : warn(x) ? '#EBA879' : '#8BE6AC');
+      const car = `<svg viewBox="0 0 92 190" width="70" height="146"><rect x="16" y="6" width="60" height="178" rx="26" fill="#1a2436" stroke="rgba(255,255,255,.12)"/><rect x="24" y="50" width="44" height="40" rx="8" fill="#0f1828"/><rect x="24" y="118" width="44" height="30" rx="8" fill="#0f1828"/><rect x="6" y="30" width="12" height="30" rx="5" fill="${wf('linksvoor')}"/><rect x="74" y="30" width="12" height="30" rx="5" fill="${wf('rechtsvoor')}"/><rect x="6" y="128" width="12" height="30" rx="5" fill="${wf('links_achter')}"/><rect x="74" y="128" width="12" height="30" rx="5" fill="${wf('rechtsachter')}"/></svg>`;
+      const row = (n, open) => `<div class="axrw${open ? ' wr' : ''}">${open ? AXB.wr : AXB.ok}<div>${n}</div><span>${open ? 'Open' : 'Dicht'}</span></div>`;
+      h = `<div class="axbig${bad || any ? ' wr' : ''}">${AXI.tyre}</div><div class="axst">${bad ? `Controleer ${bad === 1 ? 'een band' : 'de banden'}` : any ? 'Niet alles is dicht' : 'Alles in orde'}<span>${upd ? `Gemeten ${ago(upd)}` : ''}</span></div>`
+        + `<div class="axcard axtyres"><div>${tyre(tk[0])}${tyre(tk[2])}</div>${car}<div>${tyre(tk[1])}${tyre(tk[3])}</div></div>`
+        + `<div class="axcard"><div class="axch2">Deuren en ramen</div>${row('Deuren', doors)}${row('Ramen', wins)}${trunk ? row('Kofferbak', tOpen) : ''}</div>`;
+    } else if (k === 'vg') {
+      const lk = this._state(e('binary_sensor', 'vergrendeld')), open = lk?.state === 'on', hasLock = !!this._state(e('lock', 'slot'));
+      const doors = this._on(e('binary_sensor', 'deuren_open')), wins = this._on(e('binary_sensor', 'ramen_open'));
+      title = 'Vergrendeling'; sub = c.name;
+      const sent = (id) => this._axSent?.[id] && Date.now() - this._axSent[id] < 4000;
+      const acts = [['sluit_ramen', 'Ramen sluiten', 'Sluiten'], ['vind_auto', 'Claxon', 'Toeteren'], ['flitslichten', 'Lichten', 'Knipperen']].filter(([x]) => this._state(e('button', x)))
+        .map(([x, n, t]) => { const id = e('button', x); return `<div class="axrw act"><div>${n}</div><button data-a="btn:${id}"${sent(id) ? ' class="sent"' : ''}>${sent(id) ? 'Verstuurd' : t}</button></div>`; }).join('');
+      h = `<div class="axbig${open ? ' wr' : ''}">${AXI.lock(open)}</div><div class="axst">${lk == null ? 'Onbekend' : open ? 'Niet op slot' : 'Op slot'}<span>${lk ? `sinds ${ago(Date.parse(lk.last_changed)).replace(' geleden', '')}` : ''}${doors || wins ? ` · ${[doors && 'deuren', wins && 'ramen'].filter(Boolean).join(' en ')} open` : lk ? ' · deuren en ramen dicht' : ''}</span></div>`
+        + (hasLock || lk ? `<div class="axunl"><button data-a="lock"${open ? ' class="lk"' : ''}>${open ? 'Vergrendelen' : 'Ontgrendelen'}</button></div>` : '')
+        + (acts ? `<div class="axcard"><div class="axch2">Op afstand</div>${acts}</div>` : '');
+    } else if (k === 'mTile') {
+      const trk = this._state(e('device_tracker', 'locatie')), speed = this._num(e('sensor', 'snelheid'));
+      title = 'Locatie'; sub = !trk ? '' : `${trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? 'Onderweg' : trk.state}${speed > 1 ? ` · ${fmt(speed)} km/h` : ' · geparkeerd'}`;
+      h = '<div id="axSlotMap"></div>';
+    }
+    pn.className = `axpn ${cls}`;
+    set('axHt', title); set('axHs', sub);
+    if (this._axHtml !== h) {
+      this._axHtml = h; (this._axHome || []).forEach((x) => x.parent.insertBefore(x.el, x.next)); this._axHome = [];
+      body.innerHTML = h;
+      if (k === 'ld') { this._axMove('cSpd', 'axSlotSpd'); this._axMove('cHealth', 'axSlotHl'); }
+      if (k === 'mTile') this._axMove('mTile', 'axSlotMap');
+    }
   }
 
   // v517: telefoonweergave bijwerken
@@ -4040,6 +4194,7 @@ class AutoCard extends HTMLElement {
     const price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import;
     this.$('axRe').hidden = this._cMonth == null;
     if (this._cMonth != null) { set('axRe1', `${fmt(this._cMonth)} kWh in ${new Date().toLocaleDateString('nl-NL', { month: 'long' })}`); set('axRe2', `€ ${fmt(this._cMonth * price)}`); }
+    if (this._axK) this._axSheet();
   }
 
   connectedCallback() {
@@ -9434,9 +9589,13 @@ class ThuisCard extends HTMLElement {
       + (lights.length ? P('bed', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
       + (covers.length ? P('bed', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
       + P('nu', 'var(--sun)', pv > 5 ? u('gSun') : night ? u('wNight') : RIC.svg('sun', 'off'), 'Zon', pv > 5 ? pw : 'geen opwek', pv > 5)
-      + (!isNaN(car) ? P('auto', '#5ee1d0', RIC.svg('car', chg ? 'teal' : 'on'), 'Auto', chg && km != null && this.$('evc') && !this.$('evc').hidden ? `${fmt(km)} km` : `${Math.round(car)}%${chg ? ' · laadt' : ''}`, chg) : ''); // v415: met laadkaart in beeld de actieradius
+      + (!isNaN(car) ? P('auto', '#5ee1d0', RIC.svg('car', chg ? 'teal' : 'on'), 'Auto', km != null ? `${fmt(km)} km${chg ? ' · laadt' : ''}` : `${Math.round(car)}%${chg ? ' · laadt' : ''}`, chg) : ''); // v519: altijd de actieradius (km), zonder percentage
     // v338 (telefoon): actieve pillen altijd vooraan, verder in de vaste volgorde
-    if (this._mq?.matches) { const parts = html.split(/(?=<div class="mp)/); html = [...parts.filter((x) => x.startsWith('<div class="mp hot')), ...parts.filter((x) => !x.startsWith('<div class="mp hot'))].join(''); }
+    if (this._mq?.matches) { const parts = html.split(/(?=<div class="mp)/); const L = [...parts.filter((x) => x.startsWith('<div class="mp hot')), ...parts.filter((x) => !x.startsWith('<div class="mp hot'))];
+      // v519: geen zon-opbrengst: de auto vóór de zon
+      const iz = L.findIndex((x) => x.includes('data-k="nu"')), ia = L.findIndex((x) => x.includes('data-k="auto"'));
+      if (!(pv > 5) && iz >= 0 && ia > iz) L.splice(iz, 0, L.splice(ia, 1)[0]);
+      html = L.join(''); }
     if (html === this._pillKey) return;
     this._pillKey = html;
     const box = this.$('mPills');
