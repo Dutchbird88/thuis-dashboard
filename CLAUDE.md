@@ -299,6 +299,7 @@ Verdere regels:
 - v524: onderaan de lijst `.axver` "Thuis Dashboard vNNN" (klein, grijs), zodat de gebruiker ziet of de nieuwste versie geladen is (cache).
 - v525 (keuze A): snelknoppen = Vergrendeld, Klimaat, Claxon (`button.<prefix>_vind_auto`), Lichten (`button.<prefix>_flitslichten`) en Kofferbak (alleen met een kofferbak-entiteit); Ramen is weg als snelknop (ramen sluiten blijft in Bediening). Claxon/Lichten: één tik = drukken, 4 s "Verstuurd", verborgen zonder entiteit. Glyphs `AXG.horn`/`AXG.lights`. "Zoek auto" (beide in één knop) is getoond en niet gekozen.
 - v526: de snelknop Kofferbak is helemaal weg (gebruiker); kofferbak openen staat alleen nog in Bediening onder Op afstand als er een kofferbak-entiteit is. Snelknoppen: Vergrendeld, Klimaat, Claxon, Lichten.
+- v527: icoon van de Auto-pil op Thuis (telefoon) = de Seal van de laadkaart zonder laadpaal en kabel: `EVSEAL_PILL(car_color)` (uit `EVSEAL_OFF`, viewBox bijgesneden, ids hernoemd naar `evp*` zodat ze niet botsen met de laadkaart). Getoond en niet gekozen: witte auto in mint, Seal van opzij. De computer houdt het `RIC`-autootje.
 - Mock: `card=auto` met slot/deuren/ramen/kofferbak/banden/klimaat/locatie/knoppen; `auto=open` (niet op slot, raam open), `auto=klimaat` (klimaat aan). Testviews `auto-telefoon(-thuis)`, `auto-venster-klimaat|laden|banden|slot|locatie`.
 
 **localStorage-sleutels** (allemaal met try/catch):

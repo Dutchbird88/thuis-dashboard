@@ -397,6 +397,7 @@
 | v524 | Auto-pagina (telefoon): versienummer klein onderaan, om te zien of de nieuwste versie geladen is. |
 | v525 | Auto: snelknoppen Claxon en Lichten erbij, Ramen eruit (ramen sluiten blijft in Bediening). |
 | v526 | Auto: snelknop Kofferbak verwijderd. |
+| v527 | Thuis (telefoon): de Auto-pil heeft als icoon de Seal van de laadkaart. |
 
 ## Volgende stappen
 
