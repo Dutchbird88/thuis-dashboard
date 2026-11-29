@@ -162,6 +162,7 @@ ent('binary_sensor.byd_seal_kofferbak', 'off', { device_class: 'opening' }, { na
 ent('climate.byd_seal_klimaat', q.get('auto') === 'klimaat' ? 'heat_cool' : 'off', { temperature: 21, current_temperature: 14, min_temp: 17, max_temp: 33, target_temp_step: 1, hvac_modes: ['off', 'heat_cool'] }, { name: 'Klimaat' });
 ent('device_tracker.byd_seal_locatie', 'home', { source_type: 'gps' }, { name: 'Locatie' });
 ['sluit_ramen', 'vind_auto', 'flitslichten'].forEach((k) => ent(`button.byd_seal_${k}`, 'unknown', {}, { name: k }));
+ent('lock.byd_seal_deurslot', q.get('auto') === 'open' ? 'unlocked' : 'locked', {}, { name: 'Deurslot' }); ent('button.byd_seal_kofferbak_openen', 'unknown', {}, { name: 'Kofferbak openen' }); // v521
 ent('sensor.laadpaal_laatste_laadsessie', 11.2, { unit_of_measurement: 'kWh' }, { dev: 'd_lp', name: 'Laatste laadsessie' });
 
 // ---------- zonnepanelen (Nu) ----------

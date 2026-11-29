@@ -391,6 +391,7 @@
 | v518 | Auto-pagina: vensters sluiten weer met het kruisje en door ernaast te tikken (aanraken ging door naar de pagina eronder); de autofoto is weer helemaal zichtbaar (geen vervaging meer aan de randen). |
 | v519 | Auto-vensters in de stijl van de andere vensters (klimaat zoals de thermostaat, laden zoals de lamp, banden en deuren, vergrendeling); Rounded-iconen in de Auto-lijst (speld voor locatie); Auto-pil op Thuis toont alleen km en staat vóór Zon als er geen zon-opbrengst is. |
 | v520 | Auto-pagina zoals Tesla: lijst Laden, Klimaat, Bediening (slot, deuren, ramen, op afstand), Locatie, Banden; Laadkosten weg (staat in Laden); vensters met dezelfde effen achtergrond; auto kleiner. |
+| v521 | Auto: vergrendelen direct, ontgrendelen en kofferbak openen met een tweede tik in de app zelf (geen tussenscherm van Home Assistant meer). |
 
 ## Volgende stappen
 

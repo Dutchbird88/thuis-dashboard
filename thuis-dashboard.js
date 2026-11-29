@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '520';
+const CARD_VERSION = '521';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3818,7 +3818,7 @@ const AXSTYLE = `
   .axrw.act { grid-template-columns: 1fr auto; } .axrw.act button { all: unset; cursor: pointer; background: rgba(255,255,255,.08); color: #F2F5FA; border-radius: 14px; padding: 6px 13px; font-size: 13.5px; font-weight: 600; } .axrw.act button.sent { color: #8BE6AC; background: rgba(95,215,140,.12); }
   .axtyres { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 16px 10px; } .axtyres > div { display: grid; gap: 42px; text-align: center; }
   .axtyres b { font-size: 22px; font-weight: 600; } .axtyres small { color: #9AA8BA; font-size: 13px; margin-left: 3px; } .axtyres em { display: block; font-style: normal; font-size: 12px; color: #9AA8BA; } .axtyres .wr b { color: #EBA879; }
-  .axunl { display: flex; justify-content: center; margin-top: 18px; } .axunl button { all: unset; cursor: pointer; height: 48px; line-height: 48px; padding: 0 26px; border-radius: 24px; background: rgba(235,168,121,.14); color: #EBA879; font-weight: 650; font-size: 15.5px; } .axunl button.lk { background: rgba(95,215,140,.12); color: #8BE6AC; }
+  .axunl { display: flex; justify-content: center; margin-top: 18px; } .axunl button { all: unset; cursor: pointer; height: 48px; line-height: 48px; padding: 0 26px; border-radius: 24px; background: rgba(235,168,121,.14); color: #EBA879; font-weight: 650; font-size: 15.5px; } .axunl button.lk { background: rgba(95,215,140,.12); color: #8BE6AC; } .axunl button.cf { background: #EBA879; color: #1b1208; } .axunl button.busy { opacity: .6; } .axrw.act button.cf { background: #EBA879; color: #1b1208; }
   .axbody .tile::before, .axbody .tile::after { display: none !important; }
   .axbody .map { min-height: 300px; }
 }
@@ -4000,7 +4000,7 @@ class AutoCard extends HTMLElement {
       const b = this.$('axAWin'); if (b.classList.contains('busy') || !this._press(this._e('button', 'sluit_ramen'))) return;
       b.classList.add('busy'); b.querySelector('span').textContent = 'Verstuurd'; setTimeout(() => { b.classList.remove('busy'); this._update(); }, 4000);
     });
-    this.$('axATrunk').addEventListener('click', () => this._axOpen('vg'));
+    this.$('axATrunk').addEventListener('click', () => this._axAct('trunk', this.$('axATrunk')));
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
   }
 
@@ -4020,13 +4020,42 @@ class AutoCard extends HTMLElement {
     if (!now) this.$('axSh')?.classList.remove('open');
   }
   _axMove(id, slot) { const el = this.$(id), sl = this.$(slot); if (!el || !sl) return; if (!this._axHome.some((h) => h.el === el)) this._axHome.push({ el, parent: el.parentNode, next: el.nextSibling }); sl.appendChild(el); }
+  // v521: entiteit voor slot en kofferbak zoeken: <domein>.<prefix>_… met een passende naam, anders van hetzelfde apparaat als de accu
+  _axFind(doms, re) {
+    const S = this._hass?.states || {}, E = this._hass?.entities || {}, pf = `${this._config.prefix}_`;
+    const ok = (id) => doms.includes(id.split('.')[0]) && re.test(id) && S[id];
+    let id = Object.keys(S).find((k) => k.split('.')[1]?.startsWith(pf) && ok(k));
+    if (!id) { const dv = E[this._e('sensor', 'batterijniveau')]?.device_id; if (dv) id = Object.keys(E).find((k) => E[k].device_id === dv && ok(k)); }
+    return id || null;
+  }
+  _axLockId() { return this._state(this._e('lock', 'slot')) ? this._e('lock', 'slot') : this._axFind(['lock'], /slot|lock|vergrendel|deur|door/i); }
+  _axTrunkId() { return this._axFind(['button', 'lock', 'cover'], /koffer|trunk|achterklep|tailgate|boot/i); }
+  // vergrendeld? het slot zelf is leidend, anders de sensor (on = open)
+  _axLocked() { const l = this._state(this._axLockId()); if (l && ['locked', 'unlocked', 'locking', 'unlocking', 'open', 'opening'].includes(l.state)) return l.state === 'locked' || l.state === 'locking'; const b = this._state(this._e('binary_sensor', 'vergrendeld'))?.state; return b == null ? null : b !== 'on'; }
+  // twee keer tikken (binnen 4 s) voor ontgrendelen en kofferbak openen; vergrendelen gaat direct
+  _axTwice(key) {
+    if (this._axCf?.k === key && Date.now() - this._axCf.t < 4000) { this._axCf = null; return true; }
+    this._axCf = { k: key, t: Date.now() }; clearTimeout(this._axCfT); this._axCfT = setTimeout(() => { this._axCf = null; this._update(); }, 4000); this._update(); return false;
+  }
   _axAct(a, btn) {
     if (a === 'min' || a === 'plus') this._klStep(a === 'min' ? -1 : 1);
     else if (a === 'pow') this._klToggle();
     else if (a === 'heat' || a === 'cool') this._klPreset(a === 'heat' ? 'max_heat' : 'max_cool');
     else if (a === 'chg') this._chargeBtn();
     else if (a === 'stop') this._axStop();
-    else if (a === 'lock') this._moreInfo(this._state(this._e('lock', 'slot')) ? this._e('lock', 'slot') : this._e('binary_sensor', 'vergrendeld'));
+    else if (a === 'lock') {
+      const id = this._axLockId(), locked = this._axLocked(); if (!id) { this._moreInfo(this._e('binary_sensor', 'vergrendeld')); return; }
+      if (this._axLkBusy && Date.now() - this._axLkBusy.t < 60000) return;
+      if (locked && !this._axTwice('lock')) return;
+      this._hass.callService('lock', locked ? 'unlock' : 'lock', { entity_id: id }).catch(() => { this._axLkBusy = null; this._update(); });
+      this._axLkBusy = { t: Date.now(), want: !locked }; setTimeout(() => { this._axLkBusy = null; this._update(); }, 60000);
+    } else if (a === 'trunk') {
+      const id = this._axTrunkId(); if (!id) { this._axOpen('vg'); return; }
+      if (!this._axTwice('trunk')) return;
+      const d = id.split('.')[0];
+      if (d === 'button') this._press(id); else this._hass.callService(d, d === 'lock' ? 'unlock' : 'open_cover', { entity_id: id });
+      (this._axSent ||= {})[id] = Date.now(); setTimeout(() => this._update(), 4100);
+    }
     else if (a.startsWith('btn:')) { const id = a.slice(4); if (btn.classList.contains('sent') || !this._press(id)) return; (this._axSent ||= {})[id] = Date.now(); setTimeout(() => this._update(), 4100); }
     else if (a.startsWith('mi:')) this._moreInfo(a.slice(3));
     this._update();
@@ -4097,17 +4126,21 @@ class AutoCard extends HTMLElement {
         + `<div class="axcard axtyres"><div>${tyre(tk[0])}${tyre(tk[2])}</div>${car}<div>${tyre(tk[1])}${tyre(tk[3])}</div></div>`
         + `<div class="axnote">Links en rechts horen gelijk te zijn; een band die ${fmt(c.tyre_diff, 1)} bar of meer lager is dan zijn tegenhanger wordt oranje.</div>`;
     } else if (k === 'vg') {
-      const lk = this._state(e('binary_sensor', 'vergrendeld')), open = lk?.state === 'on', hasLock = !!this._state(e('lock', 'slot'));
+      const lid = this._axLockId(), locked = this._axLocked(), lk = this._state(lid) || this._state(e('binary_sensor', 'vergrendeld')), open = locked === false, hasLock = !!lid;
+      if (this._axLkBusy && locked === this._axLkBusy.want) this._axLkBusy = null;
+      const cf = this._axCf && Date.now() - this._axCf.t < 4000 ? this._axCf.k : null, tid = this._axTrunkId();
       const doors = this._on(e('binary_sensor', 'deuren_open')), wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak')), tOpen = trunk?.state === 'on';
       const row = (n, o) => `<div class="axrw${o ? ' wr' : ''}">${o ? AXB.wr : AXB.ok}<div>${n}</div><span>${o ? 'Open' : 'Dicht'}</span></div>`;
       title = 'Bediening'; sub = c.name;
       const sent = (id) => this._axSent?.[id] && Date.now() - this._axSent[id] < 4000;
       const acts = [['sluit_ramen', 'Ramen sluiten', 'Sluiten'], ['vind_auto', 'Claxon', 'Toeteren'], ['flitslichten', 'Lichten', 'Knipperen']].filter(([x]) => this._state(e('button', x)))
         .map(([x, n, t]) => { const id = e('button', x); return `<div class="axrw act"><div>${n}</div><button data-a="btn:${id}"${sent(id) ? ' class="sent"' : ''}>${sent(id) ? 'Verstuurd' : t}</button></div>`; }).join('');
-      h = `<div class="axbig${open ? ' wr' : ''}">${AXI.lock(open)}</div><div class="axst">${lk == null ? 'Onbekend' : open ? 'Niet op slot' : 'Op slot'}<span>${lk ? `sinds ${ago(Date.parse(lk.last_changed)).replace(' geleden', '')}` : ''}</span></div>`
-        + (hasLock || lk ? `<div class="axunl"><button data-a="lock"${open ? ' class="lk"' : ''}>${open ? 'Vergrendelen' : 'Ontgrendelen'}</button></div>` : '')
+      const trunkAct = tid ? `<div class="axrw act"><div>Kofferbak</div><button data-a="trunk"${cf === 'trunk' ? ' class="cf"' : sent(tid) ? ' class="sent"' : ''}>${cf === 'trunk' ? 'Nogmaals tikken' : sent(tid) ? 'Verstuurd' : 'Openen'}</button></div>` : '';
+      const lbl = this._axLkBusy ? (this._axLkBusy.want ? 'Vergrendelen…' : 'Ontgrendelen…') : cf === 'lock' ? 'Nogmaals tikken om te ontgrendelen' : open ? 'Vergrendelen' : 'Ontgrendelen';
+      h = `<div class="axbig${open ? ' wr' : ''}">${AXI.lock(open)}</div><div class="axst">${locked == null ? 'Onbekend' : open ? 'Niet op slot' : 'Op slot'}<span>${lk ? `sinds ${ago(Date.parse(lk.last_changed)).replace(' geleden', '')}` : ''}</span></div>`
+        + (hasLock ? `<div class="axunl"><button data-a="lock" class="${open ? 'lk' : ''}${cf === 'lock' ? ' cf' : ''}${this._axLkBusy ? ' busy' : ''}">${lbl}</button></div>` : '')
         + `<div class="axcard"><div class="axch2">Deuren en ramen</div>${row('Deuren', doors)}${row('Ramen', wins)}${trunk ? row('Kofferbak', tOpen) : ''}</div>`
-        + (acts ? `<div class="axcard"><div class="axch2">Op afstand</div>${acts}</div>` : '');
+        + (acts || trunkAct ? `<div class="axcard"><div class="axch2">Op afstand</div>${trunkAct}${acts}</div>` : '');
     } else if (k === 'mTile') {
       const trk = this._state(e('device_tracker', 'locatie')), speed = this._num(e('sensor', 'snelheid'));
       title = 'Locatie'; sub = !trk ? '' : `${trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? 'Onderweg' : trk.state}${speed > 1 ? ` · ${fmt(speed)} km/h` : ' · geparkeerd'}`;
@@ -4138,7 +4171,7 @@ class AutoCard extends HTMLElement {
       : speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : `Geparkeerd${zone ? ` · ${zone}` : ''}`;
     set('axSub', sub); this.$('axSub').classList.toggle('t', st.charging);
     this.$('axHero').classList.toggle('ch', st.charging);
-    const lockSt = this._state(e('binary_sensor', 'vergrendeld'))?.state, open = lockSt === 'on';
+    const lkd = this._axLocked(), lockSt = lkd == null ? null : lkd ? 'off' : 'on', open = lkd === false;
     set('axLk', lockSt == null ? '' : `${axg(open ? 'open' : 'lock')}${open ? 'Open' : 'Op slot'}`);
     this.$('axLk').classList.toggle('open', open);
     // accu
@@ -4162,8 +4195,9 @@ class AutoCard extends HTMLElement {
     const wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak'));
     if (!this.$('axAWin').classList.contains('busy')) tg('axAWin', wins ? 'wr' : '', wins ? 'Ramen open' : 'Ramen');
     this.$('axAWin').hidden = !this._state(e('button', 'sluit_ramen'));
-    this.$('axATrunk').hidden = !trunk;
-    tg('axATrunk', trunk?.state === 'on' ? 'wr' : '', trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
+    this.$('axATrunk').hidden = !trunk && !this._axTrunkId();
+    const tcf = this._axCf?.k === 'trunk' && Date.now() - this._axCf.t < 4000;
+    tg('axATrunk', tcf || trunk?.state === 'on' ? 'wr' : '', tcf ? 'Nogmaals tikken' : trunk?.state === 'on' ? 'Kofferbak open' : 'Kofferbak');
     this.$('axActs').style.setProperty('--n', [...this.$('axActs').children].filter((x) => !x.hidden).length);
     // lijst: laden
     const last = this._num(c.charger_last), ls = this._state(c.charger_last), d = (iso) => new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
