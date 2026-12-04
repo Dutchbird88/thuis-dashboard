@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '530';
+const CARD_VERSION = '531';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5764,7 +5764,7 @@ const HPSTYLE = `
 .thgnav button { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.07); text-align: center; line-height: 31px; font-size: 19px; color: #cfd8e6; } .thgnav button:disabled { opacity: .3; cursor: default; }
 .thgk { display: flex; gap: 8px; margin-bottom: 12px; } .thgk div { flex: 1; background: rgba(255,255,255,.05); border-radius: 14px; padding: 9px 6px; text-align: center; }
 .thgk b { display: block; font-size: 18px; font-weight: 650; color: #fff; } .thgk b.o { color: #ffb067; } .thgk span { font-size: 11.5px; color: #9AA8BA; }
-.thgsv { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-user-select: none; user-select: none; } .thgsv text { font-size: 10.5px; fill: #7d8aa0; } .thgsv text.pl { fill: #0d1424; font-weight: 650; }
+.thgsv { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; -webkit-user-select: none; user-select: none; } .thgsv text { font-size: 10.5px; fill: #7d8aa0; } .thgsv text.pl { fill: #0d1424; font-weight: 650; }
 .thglg { display: flex; gap: 14px; justify-content: center; align-items: center; min-height: 20px; margin-top: 8px; font-size: 11.5px; color: #9AA8BA; } .thglg span { display: flex; align-items: center; gap: 6px; }
 .thglg i { width: 14px; display: inline-block; } .thglg i.ln { height: 3px; border-radius: 2px; background: #ffb067; } .thglg i.dl { border-top: 1.5px dashed rgba(255,255,255,.5); } .thglg i.kt { height: 8px; border-radius: 2px; background: #ff9a4d; }
 .thglg .v { font-size: 13px; color: #dbe4f0; } .thglg .v b { color: #fff; font-weight: 650; } .thglg .v em { font-style: normal; color: #ffb067; }
@@ -8848,7 +8848,7 @@ class ThuisCard extends HTMLElement {
         const step = hi - lo > 5 ? 2 : 1;
         for (let v = lo; v <= hi; v += step) svgS += `<line x1="0" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.06)"/><text x="${W - PR + 6}" y="${(Y(v) + 3.5).toFixed(1)}">${v}°</text>`;
         svgS += `<path d="${dl} L${xe.toFixed(1)} ${B} L${pts[0][0].toFixed(1)} ${B}Z" fill="url(#thgF)"/>${dt ? `<path d="${dt}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.4" stroke-dasharray="3 4"/>` : ''}<path d="${dl}" fill="none" stroke="url(#thgL)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-        if (!off) svgS += `<line x1="${xe.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.18)"/><circle cx="${xe.toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="5" fill="#ffb067" stroke="#111827" stroke-width="2.5"/>`;
+        if (!off) svgS += `<g id="thgNow"><line x1="${xe.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.18)"/><circle cx="${xe.toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="5" fill="#ffb067" stroke="#111827" stroke-width="2.5"/></g>`;
         // strook: ketel aan
         svgS += `<rect x="0" y="${B + 10}" width="${W - PR}" height="8" rx="4" fill="rgba(255,255,255,.06)"/>`;
         for (const s of P) if (s.heat) svgS += `<rect x="${X(s.t).toFixed(1)}" y="${B + 10}" width="${Math.max(1.5, X(s.e) - X(s.t)).toFixed(1)}" height="8" fill="#ff9a4d"/>`;
@@ -8884,15 +8884,18 @@ class ThuisCard extends HTMLElement {
       const pick = (e) => {
         const r = svg.getBoundingClientRect(), fx = clamp((e.clientX - r.left) / (r.width * (geo.W - geo.PR) / geo.W), 0, 1), t = Math.min(geo.d1, geo.d0 + fx * DAY), x = at(t);
         let v = null; for (const q of geo.sm) { if (q[0] > t) break; v = q[1]; } if (v == null || !x) return;
-        const g = this.$('thgX'); g.style.display = ''; const xx = geo.X(t).toFixed(1);
+        const g = this.$('thgX'); g.style.display = ''; const nw = this.$('thgNow'); if (nw) nw.style.display = 'none'; const xx = geo.X(t).toFixed(1);
         g.querySelector('line').setAttribute('x1', xx); g.querySelector('line').setAttribute('x2', xx);
         g.querySelector('circle').setAttribute('cx', xx); g.querySelector('circle').setAttribute('cy', geo.Y(v).toFixed(1));
         this.$('thgLg').innerHTML = `<span class="v"><b>${fmtTime(t)}</b> · ${fmt(v, 1)}°${x.tgt != null ? ` · doel ${deg(x.tgt)}` : ''}${x.heat ? ' · <em>ketel aan</em>' : ''}</span>`;
       };
-      const reset = () => { const g = this.$('thgX'); if (g) g.style.display = 'none'; const l = this.$('thgLg'); if (l) l.innerHTML = LG; };
-      svg.addEventListener('pointerdown', (e) => { e.preventDefault(); svg.setPointerCapture(e.pointerId); pick(e); });
-      svg.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') pick(e); });
-      svg.addEventListener('pointerup', reset); svg.addEventListener('pointercancel', reset);
+      // v531: zoals het temperatuurvenster: de grafiek houdt de vinger vast (geen twijfel tussen schuiven en scrollen), waarde blijft 1,8 s staan
+      let rt = 0, on = false;
+      const reset = () => { on = false; const g = this.$('thgX'); if (g) g.style.display = 'none'; const nw = this.$('thgNow'); if (nw) nw.style.display = ''; const l = this.$('thgLg'); if (l) l.innerHTML = LG; };
+      svg.addEventListener('pointerdown', (e) => { clearTimeout(rt); on = true; svg.setPointerCapture?.(e.pointerId); pick(e); });
+      svg.addEventListener('pointermove', (e) => { if (on) pick(e); });
+      svg.addEventListener('pointerup', () => { on = false; rt = setTimeout(reset, 1800); }); svg.addEventListener('pointercancel', reset);
+      svg.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     };
     draw();
   }

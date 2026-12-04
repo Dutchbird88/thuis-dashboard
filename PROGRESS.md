@@ -401,6 +401,7 @@
 | v528 | Thuis: het Seal-icoon in de Auto-pil in de Rounded-stijl van de andere iconen, met zichtbare banden. |
 | v529 | Energie (telefoon): geen zwarte randen meer links naast de periodekiezer (de strook erachter is doorzichtig). |
 | v530 | Thermostaat (telefoon): effen achtergrond zoals de andere vensters, oranje boog bij verwarmen; nieuwe geschiedenis per dag (lijn met doel, ketel aan, programma's, wijzigingen van die dag). |
+| v531 | Thermostaat-geschiedenis (telefoon): schuiven door de grafiek loopt soepel (houdt de vinger vast, zoals het temperatuurvenster) en het bolletje van nu verdwijnt tijdens het schuiven. |
 
 ## Volgende stappen
 
