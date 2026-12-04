@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '529';
+const CARD_VERSION = '530';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5481,6 +5481,9 @@ const PRESETS = {
 const CALM = `@media (max-width: 600px) {
   .sheet:not(.lamp):not(.therm), .sheet.full:not(.lamp):not(.therm) { background: #111827 !important; } /* v243: thermostaat en lamp houden hun eigen kleur */
   .cvh span { color: var(--muted) !important; font-weight: 500 !important; } .sheet.therm.hot .cvh span { color: rgba(255,255,255,.82) !important; }
+  :host(:not([data-th])) .sheet.full.therm, :host(:not([data-th])) .sheet.full.therm.hot { background: #111827 !important; } /* v530: thermostaat effen zoals de andere vensters; de boog krijgt de kleur */
+  :host(:not([data-th])) .therm.hot #thArc { filter: none; } :host(:not([data-th])) .therm.hot .tht { color: #ffb067 !important; } :host(:not([data-th])) .therm.hot .thl { color: rgba(255,255,255,.75); } :host(:not([data-th])) .therm.hot .thp { background: rgba(0,0,0,.25); }
+  :host(:not([data-th])) .sheet.therm .hh button { color: #9AA8BA; }
   .was.xchg, .was.xchg.evon, .mstack > .was.xchg { background: #141c2b !important; border: 1px solid rgba(255,255,255,.07) !important; box-shadow: none !important; }
   .was.run, .was.oven.run, .was.done, .mstack > .was.run, .mstack > .was.done { background: #141c2b !important; border-color: rgba(255,255,255,.07) !important; box-shadow: none !important; }
   /* Picnic: informatief, geen waarschuwing — gedempt Picnic-rood (v241) */
@@ -5754,6 +5757,21 @@ const HPSTYLE = `
   @keyframes wsteam { 0% { transform: translate(0,0) scale(.6); opacity: 0; } 20% { opacity: 1; } 60% { transform: translate(10px,-70px) scale(1.2); } 100% { transform: translate(-8px,-140px) scale(1.7); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .was.steam .wst { display: none; } }
 }
+
+/* v530: geschiedenis thermostaat (telefoon) */
+.thg { background: rgba(255,255,255,.045); border: 1px solid rgba(130,170,255,.10); border-radius: 20px; padding: 14px 14px 12px; margin: 14px 0 0; }
+.thgnav { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .thgnav b { flex: 1; text-align: center; font-size: 16px; font-weight: 650; color: #fff; }
+.thgnav button { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.07); text-align: center; line-height: 31px; font-size: 19px; color: #cfd8e6; } .thgnav button:disabled { opacity: .3; cursor: default; }
+.thgk { display: flex; gap: 8px; margin-bottom: 12px; } .thgk div { flex: 1; background: rgba(255,255,255,.05); border-radius: 14px; padding: 9px 6px; text-align: center; }
+.thgk b { display: block; font-size: 18px; font-weight: 650; color: #fff; } .thgk b.o { color: #ffb067; } .thgk span { font-size: 11.5px; color: #9AA8BA; }
+.thgsv { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; -webkit-user-select: none; user-select: none; } .thgsv text { font-size: 10.5px; fill: #7d8aa0; } .thgsv text.pl { fill: #0d1424; font-weight: 650; }
+.thglg { display: flex; gap: 14px; justify-content: center; align-items: center; min-height: 20px; margin-top: 8px; font-size: 11.5px; color: #9AA8BA; } .thglg span { display: flex; align-items: center; gap: 6px; }
+.thglg i { width: 14px; display: inline-block; } .thglg i.ln { height: 3px; border-radius: 2px; background: #ffb067; } .thglg i.dl { border-top: 1.5px dashed rgba(255,255,255,.5); } .thglg i.kt { height: 8px; border-radius: 2px; background: #ff9a4d; }
+.thglg .v { font-size: 13px; color: #dbe4f0; } .thglg .v b { color: #fff; font-weight: 650; } .thglg .v em { font-style: normal; color: #ffb067; }
+.thgh { font-size: 13px; font-weight: 600; color: #9AA8BA; margin: 0 2px 6px; }
+.thgl { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 9px 2px; border-top: 1px solid rgba(255,255,255,.05); } .thgh + .thgl { border-top: 0; }
+.thgl .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; } .thgl .ic svg { width: 18px; height: 18px; fill: currentColor; }
+.thgl b { display: block; font-size: 14.5px; font-weight: 600; color: #fff; } .thgl span { display: block; font-size: 12.5px; color: #9AA8BA; margin-top: 1px; } .thgl em { font-style: normal; font-size: 13px; color: #9AA8BA; }
 
 /* v332: venster bewegingssensor */
 .mos { text-align: center; }
@@ -6184,7 +6202,7 @@ class ThuisCard extends HTMLElement {
     let drag = null;
     const shReset = () => { shEl.style.transition = ''; shEl.style.transform = ''; shBg.style.transition = ''; shBg.style.opacity = ''; };
     shEl.addEventListener('touchstart', (e) => {
-      drag = e.touches.length === 1 && shEl.scrollTop <= 0 && !e.target.closest?.('.cvsl, #thArc, .tqch, .pmap, .hpsl, .mostrip')
+      drag = e.touches.length === 1 && shEl.scrollTop <= 0 && !e.target.closest?.('.cvsl, #thArc, .tqch, .thgsv, .pmap, .hpsl, .mostrip')
         ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, on: false, v: 0, ly: e.touches[0].clientY, lt: e.timeStamp } : null;
     }, { passive: true });
     shEl.addEventListener('touchmove', (e) => {
@@ -8606,7 +8624,7 @@ class ThuisCard extends HTMLElement {
       });
       this.$('thP').addEventListener('click', (e) => { e.stopPropagation(); this.$('thSel').classList.toggle('open'); });
       if (!body._thClick) { body._thClick = true; body.addEventListener('click', (e) => { if (!e.target.closest('#thSel')) this.$('thSel')?.classList.remove('open'); }); }
-      this.$('cvHb').addEventListener('click', () => this._thHistory());
+      this.$('cvHb').addEventListener('click', () => (!this.hasAttribute('data-th') && window.matchMedia('(max-width: 600px)').matches ? this._thHist2() : this._thHistory()));
       // boog: slepen = temperatuur kiezen, bij loslaten instellen
       const arc = this.$('thArc'), A0 = 135, A1 = 405;
       const val = (e) => {
@@ -8772,6 +8790,112 @@ class ThuisCard extends HTMLElement {
   }
 
   /* geschiedenis thermostaat: binnen- en ingestelde temperatuur, verwarmde periodes, programmawissels */
+  // v530 (telefoon, donker, keuze B): geschiedenis per dag: kerncijfers, temperatuurlijn met doel, strook ketel aan en programma's, wijzigingen van die dag
+  async _thHist2() {
+    const id = this._climateId(), body = this.$('shBody'), sh = this.$('sheet');
+    this._cvHist = true; sh.classList.remove('hot');
+    const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+    body.innerHTML = `<div class="hh"><button id="hBack">${back}Thermostaat</button></div><div class="hti"><b>Geschiedenis</b></div><div id="hBody"><div class="hnone">Laden…</div></div>`;
+    this.$('hBack').addEventListener('click', () => this._openSheet('th'));
+    const now = Date.now(), from = new Date(startOfDay(now) - 7 * DAY).toISOString(), endQ = `end_time=${encodeURIComponent(new Date(now).toISOString())}`;
+    const wx = this._state(this._wxId()) ? this._wxId() : null;
+    const autos = Object.keys(this._hass.states).filter((k) => /^(automation|script)\./.test(k));
+    const [hist, whist, alog] = await Promise.all([
+      this._hass.callApi('GET', `history/period/${from}?filter_entity_id=${id}&${endQ}`).catch(() => []),
+      wx ? this._hass.callApi('GET', `history/period/${from}?filter_entity_id=${wx}&${endQ}&significant_changes_only=0`).catch(() => []) : [],
+      Promise.all(Array.from({ length: Math.ceil(autos.length / 40) }, (_, i) => autos.slice(i * 40, i * 40 + 40)).map((part) => this._hass.callApi('GET', `logbook/${from}?entity=${part.join(',')}&${endQ}`).catch(() => []))).then((r) => r.flat()),
+    ]);
+    if (this._sheet !== 'th' || !this._cvHist) return;
+    const first = (h) => (Array.isArray(h) && Array.isArray(h[0]) ? h[0] : []);
+    const H = first(hist).map((x) => ({ t: Date.parse(x.last_updated || x.last_changed), cur: x.attributes?.current_temperature, tgt: x.attributes?.temperature, heat: isHeating(x.attributes), pre: x.attributes?.preset_mode }))
+      .filter((x) => !isNaN(x.t) && x.cur != null).sort((a, b) => a.t - b.t);
+    if (!H.length) { this.$('hBody').innerHTML = '<div class="hnone">Nog geen geschiedenis beschikbaar</div>'; return; }
+    const seg = (arr) => arr.map((x, i) => ({ ...x, e: arr[i + 1] ? arr[i + 1].t : now }));
+    const S = seg(H);
+    const OUT = seg(first(whist).map((x) => ({ t: Date.parse(x.last_updated || x.last_changed), v: +x.attributes?.temperature })).filter((x) => !isNaN(x.t) && !isNaN(x.v)).sort((a, b) => a.t - b.t));
+    const clip = (arr, a, b) => arr.filter((s) => s.e > a && s.t < b).map((s) => ({ ...s, t: Math.max(s.t, a), e: Math.min(s.e, b) }));
+    const wavg = (arr, k, a, b) => { let n = 0, w = 0; for (const s of clip(arr, a, b)) if (s[k] != null) { n += s[k] * (s.e - s.t); w += s.e - s.t; } return w > 0 ? n / w : null; };
+    const at = (t) => { let x = null; for (const s of S) { if (s.t > t) break; x = s; } return x; };
+    const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`);
+    const deg = (v) => `${fmt(v, v % 1 ? 1 : 0)}°`;
+    const AL = (Array.isArray(alog) ? alog : []).map((l) => ({ t: Date.parse(l.when), n: l.name || (l.entity_id || '').split('.')[1]?.replace(/_/g, ' ') })).filter((l) => !isNaN(l.t));
+    const who = (t) => { const l = AL.filter((x) => x.t <= t + 2000 && x.t >= t - 120000).pop(); return l ? `Automatisering · ${l.n}` : ''; };
+    const dn = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const PC = (p) => (p && p !== 'none' ? PRESETS[p] || [p, 'house', '#aeb6c4'] : null);
+    let off = clamp(this._thDay || 0, 0, 7), geo = null;
+
+    const draw = () => {
+      this._thDay = off;
+      const d0 = startOfDay(now) - off * DAY, d1 = Math.min(d0 + DAY, now), P = clip(S, d0, d1);
+      const hm = Math.round(P.filter((s) => s.heat).reduce((n, s) => n + s.e - s.t, 0) / 60000), avg = wavg(S, 'cur', d0, d1), oa = wavg(OUT, 'v', d0, d1);
+      const chips = [[`<b class="o">${dur(hm)}</b>`, 'verwarmd'], [`<b>${avg != null ? `${fmt(avg, 1)}°` : '—'}</b>`, 'gemiddeld']].concat(oa != null ? [[`<b>${fmt(oa)}°</b>`, 'buiten gem.']] : []);
+      let svgS = '';
+      const W = 330, Hh = 196, B = 124, PR = 28, PT = 6;
+      if (P.length) {
+        // temperatuur elke 10 min uit de standen, en een half uur gemiddeld: een rustige lijn
+        const smp = []; for (let t = Math.max(d0, P[0].t); t <= d1; t += 6e5) { const x = at(t); if (x) smp.push([t, x.cur]); }
+        const last = at(d1); if (last && (!smp.length || smp[smp.length - 1][0] < d1)) smp.push([d1, last.cur]);
+        const sm = smp.map(([t], i) => { const w = smp.slice(Math.max(0, i - 1), i + 2); return [t, w.reduce((n, q) => n + q[1], 0) / w.length]; });
+        const vals = sm.map((q) => q[1]).concat(P.filter((s) => s.tgt != null).map((s) => s.tgt));
+        let lo = Math.floor(Math.min(...vals) - .5), hi = Math.ceil(Math.max(...vals) + .5); if (hi - lo < 3) hi = lo + 3;
+        const X = (t) => (t - d0) / DAY * (W - PR), Y = (v) => PT + (hi - v) / (hi - lo) * (B - PT);
+        const pts = sm.map(([t, v]) => [X(t), Y(v)]);
+        let dl = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+        for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = ((x0 + x1) / 2).toFixed(1); dl += ` C${mx} ${y0.toFixed(1)} ${mx} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+        let dt = ''; for (const s of P) { if (s.tgt == null) continue; const y = Y(s.tgt).toFixed(1); dt += `${dt ? ' L' : 'M'}${X(s.t).toFixed(1)} ${y} L${X(s.e).toFixed(1)} ${y}`; }
+        const xe = pts[pts.length - 1][0];
+        svgS = `<defs><linearGradient id="thgL" gradientUnits="userSpaceOnUse" x1="0" y1="${B}" x2="0" y2="${PT}"><stop offset="0" stop-color="#5aa2ff"/><stop offset=".5" stop-color="#9fd0ff"/><stop offset="1" stop-color="#ffa25a"/></linearGradient><linearGradient id="thgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cb6ff" stop-opacity=".22"/><stop offset="1" stop-color="#7cb6ff" stop-opacity="0"/></linearGradient></defs>`;
+        const step = hi - lo > 5 ? 2 : 1;
+        for (let v = lo; v <= hi; v += step) svgS += `<line x1="0" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.06)"/><text x="${W - PR + 6}" y="${(Y(v) + 3.5).toFixed(1)}">${v}°</text>`;
+        svgS += `<path d="${dl} L${xe.toFixed(1)} ${B} L${pts[0][0].toFixed(1)} ${B}Z" fill="url(#thgF)"/>${dt ? `<path d="${dt}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.4" stroke-dasharray="3 4"/>` : ''}<path d="${dl}" fill="none" stroke="url(#thgL)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+        if (!off) svgS += `<line x1="${xe.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.18)"/><circle cx="${xe.toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="5" fill="#ffb067" stroke="#111827" stroke-width="2.5"/>`;
+        // strook: ketel aan
+        svgS += `<rect x="0" y="${B + 10}" width="${W - PR}" height="8" rx="4" fill="rgba(255,255,255,.06)"/>`;
+        for (const s of P) if (s.heat) svgS += `<rect x="${X(s.t).toFixed(1)}" y="${B + 10}" width="${Math.max(1.5, X(s.e) - X(s.t)).toFixed(1)}" height="8" fill="#ff9a4d"/>`;
+        // strook: programma's
+        const pg = []; for (const s of P) { const l = pg[pg.length - 1]; if (l && l.p === s.pre) l.e = s.e; else pg.push({ p: s.pre, t: s.t, e: s.e }); }
+        for (const g of pg) { const c = PC(g.p); if (!c) continue; const x0 = X(g.t) + 1, w = X(g.e) - X(g.t) - 2; if (w < 1) continue; svgS += `<rect x="${x0.toFixed(1)}" y="${B + 24}" width="${w.toFixed(1)}" height="18" rx="${Math.min(6, w / 2).toFixed(1)}" fill="${c[2]}" opacity=".9"/>`; if (w > c[0].length * 6.2 + 8) svgS += `<text x="${(x0 + w / 2).toFixed(1)}" y="${B + 36.5}" text-anchor="middle" class="pl">${c[0]}</text>`; }
+        for (const hr of [0, 6, 12, 18, 24]) svgS += `<text x="${clamp(X(d0 + hr * HOUR), 12, W - PR - 12).toFixed(1)}" y="${Hh - 4}" text-anchor="middle">${hr}:00</text>`;
+        svgS += `<g id="thgX" style="display:none"><line y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.55)"/><circle r="5.5" fill="#fff" stroke="#111827" stroke-width="2"/></g>`;
+        geo = { X, Y, W, PR, d0, d1, sm };
+      } else geo = null;
+      // wijzigingen van deze dag
+      const ev = [];
+      for (let i = 1; i < H.length; i++) {
+        const a = H[i - 1], b = H[i]; if (b.t < d0 || b.t >= d0 + DAY) continue;
+        if (b.pre && b.pre !== a.pre && b.pre !== 'none') ev.push({ t: b.t, k: 'pre', v: b.pre, tgt: b.tgt });
+        else if (b.tgt != null && a.tgt != null && b.tgt !== a.tgt) ev.push({ t: b.t, k: 'tmp', from: a.tgt, tgt: b.tgt });
+      }
+      const ic = (k, c) => `<span class="ic" style="background:color-mix(in srgb,${c} 18%,transparent);color:${c}"><svg class="fi" viewBox="0 0 24 24">${FI[k]}</svg></span>`;
+      const rows = ev.reverse().map((e) => {
+        const w = who(e.t), P2 = PC(e.v) || ['', 'house', '#aeb6c4'];
+        const [i, t, sub] = e.k === 'pre' ? [ic(P2[1], P2[2]), `Programma ${P2[0]}`, [e.tgt != null ? `Doel ${deg(e.tgt)}` : '', w].filter(Boolean).join(' · ')] : [ic('therm', '#ffb067'), `${deg(e.from)} → ${deg(e.tgt)}`, w || 'Handmatig'];
+        return `<div class="thgl">${i}<div><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div><em>${fmtTime(e.t)}</em></div>`;
+      }).join('');
+      const LG = '<span><i class="ln"></i>Temperatuur</span><span><i class="dl"></i>Doel</span><span><i class="kt"></i>Ketel aan</span>';
+      this.$('hBody').innerHTML = `<div class="thg"><div class="thgnav"><button id="thgP"${off >= 7 ? ' disabled' : ''}>‹</button><b>${dn(d0)}</b><button id="thgN"${off ? '' : ' disabled'}>›</button></div>
+        <div class="thgk">${chips.map(([v, l]) => `<div>${v}<span>${l}</span></div>`).join('')}</div>
+        ${P.length ? `<svg class="thgsv" id="thgSv" viewBox="0 0 ${W} ${Hh}">${svgS}</svg><div class="thglg" id="thgLg">${LG}</div>` : '<div class="hnone">Geen gegevens voor deze dag</div>'}</div>
+        <div class="thg"><div class="thgh">Wijzigingen ${dn(d0).toLowerCase()}</div>${rows || '<div class="hnone">Geen wijzigingen</div>'}</div>`;
+      this.$('thgP').addEventListener('click', () => { off = Math.min(7, off + 1); draw(); });
+      this.$('thgN').addEventListener('click', () => { off = Math.max(0, off - 1); draw(); });
+      const svg = this.$('thgSv'); if (!svg || !geo) return;
+      // schuiven: tijdstip, temperatuur, doel en ketel in de regel onder de grafiek
+      const pick = (e) => {
+        const r = svg.getBoundingClientRect(), fx = clamp((e.clientX - r.left) / (r.width * (geo.W - geo.PR) / geo.W), 0, 1), t = Math.min(geo.d1, geo.d0 + fx * DAY), x = at(t);
+        let v = null; for (const q of geo.sm) { if (q[0] > t) break; v = q[1]; } if (v == null || !x) return;
+        const g = this.$('thgX'); g.style.display = ''; const xx = geo.X(t).toFixed(1);
+        g.querySelector('line').setAttribute('x1', xx); g.querySelector('line').setAttribute('x2', xx);
+        g.querySelector('circle').setAttribute('cx', xx); g.querySelector('circle').setAttribute('cy', geo.Y(v).toFixed(1));
+        this.$('thgLg').innerHTML = `<span class="v"><b>${fmtTime(t)}</b> · ${fmt(v, 1)}°${x.tgt != null ? ` · doel ${deg(x.tgt)}` : ''}${x.heat ? ' · <em>ketel aan</em>' : ''}</span>`;
+      };
+      const reset = () => { const g = this.$('thgX'); if (g) g.style.display = 'none'; const l = this.$('thgLg'); if (l) l.innerHTML = LG; };
+      svg.addEventListener('pointerdown', (e) => { e.preventDefault(); svg.setPointerCapture(e.pointerId); pick(e); });
+      svg.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') pick(e); });
+      svg.addEventListener('pointerup', reset); svg.addEventListener('pointercancel', reset);
+    };
+    draw();
+  }
   async _thHistory() {
     const id = this._climateId(), body = this.$('shBody'), sh = this.$('sheet');
     this._cvHist = true; sh.classList.remove('hot');
@@ -8992,8 +9116,10 @@ class ThuisCard extends HTMLElement {
       const pt = (d) => [cx + r * Math.cos(d * Math.PI / 180), cy + r * Math.sin(d * Math.PI / 180)];
       const path = (f, t) => { const [x0, y0] = pt(f), [x1, y1] = pt(t); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${t - f > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
       const [kx, ky] = pt(ang(tgt)), kr = this._tDragging ? 20 : 17;
-      let svg = `<defs><linearGradient id="thgM" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${hot ? '#ffc9a0' : '#3b82f6'}"/><stop offset=".55" stop-color="${hot ? '#ffe6d2' : '#8fc6ff'}"/><stop offset="1" stop-color="${hot ? '#ffffff' : '#cfe6ff'}"/></linearGradient></defs>`;
-      svg += `<path d="${path(a0, a1)}" stroke="rgba(0,0,0,.25)" stroke-width="26" fill="none" stroke-linecap="round"/>`;
+      // v530: telefoon (donker) heeft een effen venster: boog oranje bij verwarmen, lichte baan
+      const pd = !this.hasAttribute('data-th') && window.matchMedia('(max-width: 600px)').matches, hc = pd ? ['#e0672a', '#ff9a4d', '#ffc08a'] : ['#ffc9a0', '#ffe6d2', '#ffffff'];
+      let svg = `<defs><linearGradient id="thgM" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${hot ? hc[0] : '#3b82f6'}"/><stop offset=".55" stop-color="${hot ? hc[1] : '#8fc6ff'}"/><stop offset="1" stop-color="${hot ? hc[2] : '#cfe6ff'}"/></linearGradient></defs>`;
+      svg += `<path d="${path(a0, a1)}" stroke="${pd ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.25)'}" stroke-width="26" fill="none" stroke-linecap="round"/>`;
       svg += `<path d="${path(a0, Math.max(a0 + .5, ang(tgt)))}" stroke="url(#thgM)" stroke-width="26" fill="none" stroke-linecap="round"/>`;
       if (cur != null) { const [nx, ny] = pt(ang(cur)); svg += `<circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="3.5" fill="rgba(255,255,255,.85)"/>`; }
       svg += `<circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="${kr}" fill="#fff" style="filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))"/>`;

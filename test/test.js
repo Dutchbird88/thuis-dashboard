@@ -31,6 +31,8 @@ const VIEWS = [
   ['auto-telefoon', 'card=auto', 390], ['auto-computer', 'card=auto', 1280],
   ['auto-telefoon-thuis', 'card=auto&ev=disconnected', 390], ['auto-venster-klimaat', 'card=auto', 390, (c) => c._axOpen('kl')], ['auto-venster-laden', 'card=auto', 390, (c) => c._axOpen('ld')], ['auto-venster-banden', 'card=auto&auto=open', 390, (c) => c._axOpen('bd')], ['auto-venster-slot', 'card=auto&auto=open', 390, (c) => c._axOpen('vg')], ['auto-venster-locatie', 'card=auto', 390, (c) => c._axOpen('mTile')],
   ['venster-thermostaat', 'card=thuis', 390, (c) => c._openSheet('th')],
+  ['venster-thermostaat-ok', 'card=thuis&tok=1', 390, (c) => c._openSheet('th')],
+  ['venster-thermostaat-historie', 'card=thuis', 390, (c) => { c._openSheet('th'); c.shadowRoot.querySelector('#cvHb').click(); }],
   ['venster-afval', 'card=thuis', 390, (c) => c._openSheet('waste')],
   ['venster-kamer', 'card=kamers', 390, (c) => c._openSheet('room', 0)],
   ['venster-homepod', 'card=kamers&hp=playing&art=1', 390, (c) => c._openSheet('hp', 'media_player.homepod')],
