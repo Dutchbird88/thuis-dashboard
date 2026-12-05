@@ -1963,7 +1963,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '532';
+const CARD_VERSION = '533';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5718,16 +5718,12 @@ const HPSTYLE = `
   /* v515: vluchtkaart in de opbouw van de andere kaarten (ontwerp G): links bestemming, vluchtnummer, status; rechts groot de landings- of vertrektijd; onderin de routelijn; geland = groen */
   #flt#flt.was:has(.wx) { padding: 12px 19px 11px 20px !important; border-radius: 20px !important; border: 1px solid rgba(130,170,255,.11) !important; background: linear-gradient(180deg, #132036, #0f1828) !important; box-shadow: none !important; }
   #flt#flt.was:has(> .wx.ok) { background: #1e3b2b !important; border-color: #33604a !important; } #flt#flt.was:has(.wx)::before, #flt#flt.was:has(.wx)::after { display: none !important; }
-  /* v532 (ontwerp D, Live Activity) */
-  .wx.flx.fd { display: block; padding: 4px 0 3px; } .wx.flx .fhd { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.2; } .wx.flx .fhd > b { font-weight: 650; color: #fff; }
-  .wx.flx .fhd > svg { width: 28px; height: 28px; flex: none; } .wx.flx .flogo { display: block; flex: none; width: 28px; height: 28px; border-radius: 7px; background: #fff; overflow: hidden; padding: 3px; box-sizing: border-box; } .wx.flx .flogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .wx.nw.flx .fhd .st { margin-left: auto; font-size: 13px; font-weight: 600; color: #85ADE3; } .wx.nw.flx.off .fhd .st { color: #9AA8BA; } .wx.nw.flx.ok .fhd .st { color: #8BE6AC; }
-  .wx.flx .fsx { font-size: 13px; } .wx.flx .fsx::before { content: "·"; color: #5d6b80; margin-right: 8px; } .wx.flx b.fe { color: #8BE6AC; font-weight: 600; } .wx.flx b.fl8 { color: #EBA879; font-weight: 600; }
-  .wx.flx .frt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-top: 14px; } .wx.flx .fap b { display: block; font-size: 26px; font-weight: 700; letter-spacing: .01em; line-height: 1; color: #fff; } .wx.flx .fap span { display: block; margin-top: 4px; font-size: 12px; color: #9AA8BA; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; } .wx.flx .fap, .wx.flx .fap.r { display: block !important; } .wx.flx .fap.r { text-align: right; } .wx.flx .fap.r span { margin-left: auto; }
-  .wx.flx .fmid { text-align: center; min-width: 0; } .wx.flx .frem { display: block; font-size: 12.5px; font-weight: 600; color: #dbe4f0; margin-bottom: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wx.flx .fmid .fln { margin-bottom: 17px; }
-  .wx.flx .fln { position: relative; height: 3px; margin: 0 4px; border-radius: 2px; background: rgba(255,255,255,.11); } .wx.flx .fln i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #94BBEE; } .wx.flx.ok .fln i { background: #8BE6AC; }
-  .wx.flx .fln svg { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; fill: #fff; } /* vliegtuig in de svg gedraaid en gecentreerd (v431: geen CSS-rotatie, Safari) */
-  .wx.flx .ftm { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 10px; font-size: 12.5px; color: #9AA8BA; } .wx.flx .ftm b { font-size: 14px; font-weight: 650; color: #fff; }
+  /* v533 (keuze H1): opbouw van de apparaatkaarten, balk met vliegtuigje */
+  .wx.flx .wxi svg { width: 44px; height: 44px; } .wx.flx .flogo { display: block; width: 44px; height: 44px; border-radius: 12px; background: #fff; overflow: hidden; padding: 5px; box-sizing: border-box; } .wx.flx .flogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .wx.nw.flx .wxm .st { color: #85ADE3; } .wx.nw.flx.off .wxm .st { color: #9AA8BA; } .wx.nw.flx.ok .wxm .st { color: #8BE6AC; }
+  .wx.nw.flx .wxs > span b.fe { color: #8BE6AC; font-weight: 600; } .wx.nw.flx .wxs > span b.fl8 { color: #EBA879; font-weight: 600; }
+  .wx.nw.flx .wxb.fpb { position: relative; overflow: visible !important; } .wx.nw.flx .wxb.fpb i { background: #94BBEE !important; } .wx.nw.flx.ok .wxb.fpb i { background: #8BE6AC !important; }
+  .wx.nw.flx .wxb.fpb svg { position: absolute; top: 50%; width: 22px !important; height: 22px !important; margin: -11px 0 0 -12px; fill: #fff; filter: drop-shadow(0 0 3px #0f1828) drop-shadow(0 0 2px #0f1828); } /* vliegtuig in de svg gedraaid (v431: geen CSS-rotatie, Safari) */
   .wx.pk .wxm .big { font-size: 22px; } /* v375: tijdvak en "Bezorgd" 22 px (twee tijden ogen bij 27 px te zwaar) */
 }
 @media (max-width: 600px) {
@@ -8427,27 +8423,24 @@ class ThuisCard extends HTMLElement {
       // v433: tijden in de lokale tijd van de luchthaven (vertrek: vertrekluchthaven, aankomst: bestemming); zonder gegevens de tijd van de telefoon
       const lt = (t, off) => { if (t == null) return ''; if (off == null || isNaN(+off)) return fmtTime(t); const d = new Date(t + +off * 1000); return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
       const oo = f?.airport_origin_timezone_offset, doff = f?.airport_destination_timezone_offset, ot = (t) => lt(t, oo), dt = (t) => lt(t, doff);
-      // v532 (ontwerp D, Live Activity): kop met logo, vluchtnummer en status; route groot met de lijn ertussen; onderin de tijden
+      // v533 (keuze H1): opbouw van de apparaatkaarten; rechts groot hoe lang nog (onderweg), de vertrektijd (gepland) of de landingstijd (geland); onderin de balk met een vliegtuigje
       const dtx = (m) => (Math.abs(m) < 5 ? '' : `<b class="${m > 0 ? 'fl8' : 'fe'}">${Math.abs(m)} min ${m > 0 ? 'later' : 'eerder'}</b>`);
       const esc = (v) => String(v || '').replace(/[<>&]/g, ''), since = (now - (rArr ?? arr)) / 60000;
       const NLC = { warsaw: 'Warschau', london: 'Londen', paris: 'Parijs', lisbon: 'Lissabon', copenhagen: 'Kopenhagen', prague: 'Praag', vienna: 'Wenen', berlin: 'Berlijn', brussels: 'Brussel', athens: 'Athene', munich: 'München', cologne: 'Keulen', geneva: 'Genève', venice: 'Venetië', milan: 'Milaan', naples: 'Napels', seville: 'Sevilla', moscow: 'Moskou', bucharest: 'Boekarest', krakow: 'Krakau', belgrade: 'Belgrado', zurich: 'Zürich', antwerp: 'Antwerpen', cairo: 'Caïro', malaga: 'Málaga', rhodes: 'Rodos', florence: 'Florence', turin: 'Turijn', hamburg: 'Hamburg', frankfurt: 'Frankfurt', dusseldorf: 'Düsseldorf', nice: 'Nice', marseille: 'Marseille', barcelona: 'Barcelona', madrid: 'Madrid', 'palma de mallorca': 'Palma', crete: 'Kreta', heraklion: 'Heraklion', corfu: 'Corfu', istanbul: 'Istanboel', stockholm: 'Stockholm', oslo: 'Oslo', helsinki: 'Helsinki', dublin: 'Dublin', edinburgh: 'Edinburgh', budapest: 'Boedapest', bratislava: 'Bratislava', ljubljana: 'Ljubljana', zagreb: 'Zagreb', split: 'Split', dubrovnik: 'Dubrovnik', sofia: 'Sofia', tenerife: 'Tenerife', 'gran canaria': 'Gran Canaria', 'new york': 'New York', 'cape town': 'Kaapstad', 'mexico city': 'Mexico-Stad', beijing: 'Peking', 'tel aviv': 'Tel Aviv', tunis: 'Tunis', algiers: 'Algiers', 'the hague': 'Den Haag', luxembourg: 'Luxemburg', basel: 'Bazel', strasbourg: 'Straatsburg', gothenburg: 'Göteborg', tallinn: 'Tallinn', riga: 'Riga', vilnius: 'Vilnius', kyiv: 'Kiev', kiev: 'Kiev', reykjavik: 'Reykjavik' };
       const nl = (c) => { const v = esc(c), k = v.toLowerCase().replace(/\s+(airport|intl\.?|international).*$/, '').trim(); return NLC[k] || v; };
       const ocn = nl(ocity !== oc ? ocity : ''), dcn = nl(dcity !== dc ? dcity : '');
-      const rem = landed ? (since < 1 ? 'zojuist' : `${wxDur(since)} geleden`) : flying ? `nog ${wxDur(Math.max(1, (arr - now) / 60000))}` : (dep - now < 60000 ? 'Vertrekt nu' : `over ${wxDur((dep - now) / 60000)}`);
-      const stt = landed ? (dl ? dtx(delay) : '<b class="fe">Op tijd</b>') : flying ? (dl ? dtx(delay) : '<b class="fe">Op tijd</b>') : dtx(Math.round((dep - sDep) / 60000));
-      const term = f?.airport_origin_terminal ? ` · Terminal ${esc(f.airport_origin_terminal)}` : '';
-      const tl = landed ? `Vertrokken ${ot(rDep ?? dep)}` : flying ? `Vertrokken ${ot(dep)}` : `Vertrek <b>${ot(dep)}</b>${term}`;
-      const tr = landed ? `Geland <b>${dt(rArr ?? arr)}</b>` : `Landt <b>${dt(arr)}</b>`;
-      const ap = (c, n, r) => `<div class="fap${r ? ' r' : ''}"><b>${esc(c) || '·'}</b>${n ? `<span>${n}</span>` : ''}</div>`;
-      const line = `<div class="fln"><i style="width:${pc}%"></i><svg style="left:clamp(10px, ${pc}%, calc(100% - 10px))" viewBox="0 -0.5 24 24"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>`;
-      html = `<div class="wx nw flx fd ${st}"><div class="fhd">${ic}<b>${esc(nice)}</b><span class="st">${pill}</span>${stt ? `<span class="fsx">${stt}</span>` : ''}</div>`
-        + `<div class="frt">${ap(oc, ocn)}<div class="fmid"><span class="frem">${rem}</span>${line}</div>${ap(dc, dcn, 1)}</div>`
-        + `<div class="ftm"><span>${tl}</span><span>${tr}</span></div></div>`;
+      const big = landed ? dt(rArr ?? arr) : flying ? wxDur(Math.max(1, (arr - now) / 60000)) : ot(dep);
+      const lines = landed ? [`Geland · ${since < 1 ? 'zojuist' : `${wxDur(since)} geleden`}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>']
+        : flying ? [`Landt ${dt(arr)}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>']
+        : [`Vertrek · ${dep - now < 60000 ? 'nu' : `over ${wxDur((dep - now) / 60000)}`}`, dtx(Math.round((dep - sDep) / 60000))];
+      const title = dcn || esc(dc) || esc(nice), sub2 = oc && dc ? `${esc(nice)} · ${esc(oc)} → ${esc(dc)}` : esc(nice);
+      const bar = `<div class="wxb fpb"><i style="width:${pc}%"></i><svg style="left:clamp(11px, ${pc}%, calc(100% - 11px))" viewBox="0 -0.5 24 24"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>`;
+      html = `<div class="wx nw flx ${st}"><div class="wxi">${ic}</div><div class="wxm"><b>${title}</b><em>${sub2}</em><span class="st">${pill}</span></div><div class="wxs"><span class="big">${big}</span>${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${bar}</div>`;
       show = true; this._fltUrl = `https://www.flightradar24.com/${encodeURIComponent(String(f?.callsign || fno).replace(/\s/g, ''))}`; sig = `${fno}|${startOfDay(x.s)}|${st}`; break; // v425: weggeveegd komt terug bij een nieuwe stand (gepland → onderweg → geland)
     }
     box.hidden = !show;
     box.dataset.sig = sig;
-    if (box._h !== html) { box._h = html; box.innerHTML = html; }
+    if (box._h !== html) { box._h = html; box.innerHTML = html; this._wxFit(box); }
     this._applyHidden();
     // v433: tik = de vlucht in Flightradar24 (app als die er is, anders de website)
     box.onclick = () => { if (this._fltUrl) window.open(this._fltUrl, '_blank'); else if (sid && this._state(sid)) this._moreInfo(sid); };

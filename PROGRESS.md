@@ -403,6 +403,7 @@
 | v530 | Thermostaat (telefoon): effen achtergrond zoals de andere vensters, oranje boog bij verwarmen; nieuwe geschiedenis per dag (lijn met doel, ketel aan, programma's, wijzigingen van die dag). |
 | v531 | Thermostaat-geschiedenis (telefoon): schuiven door de grafiek loopt soepel (houdt de vinger vast, zoals het temperatuurvenster) en het bolletje van nu verdwijnt tijdens het schuiven. |
 | v532 | Vluchtkaart (telefoon) als Live Activity (ontwerp D): kop met logo, vluchtnummer en status, route groot (AMS → BCN met Nederlandse stadsnamen) met de lijn en "nog …" ertussen, onderin vertrek- en landingstijd. |
+| v533 | Vluchtkaart (telefoon) weer in de opbouw van de apparaatkaarten (H1): rechts groot hoe lang nog met de landingstijd en afwijking, onderin de balk met een vliegtuigje. |
 
 ## Volgende stappen
 
