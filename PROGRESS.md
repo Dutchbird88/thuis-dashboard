@@ -412,6 +412,7 @@
 | v539 | Weervenster vernieuwd (ontwerp A): samenvatting, regen komende 2 uur, per uur, regenkans per dag en tegels voor wind, zon, vochtigheid, luchtdruk, zicht en neerslag. |
 | v540 | Nu (telefoon): geen % na een donkere dag, Zelfvoorzienend met "eigen zon"/"van het net", zonadvies zonder advies bij weinig zon, verwachting overal uit dezelfde bron. |
 | v541 | Nu (telefoon): zonadvies alleen bij zonnig of wisselend weer, met een kleinere kop en lagere staafjes. |
+| v542 | Nu (telefoon): Vandaag opgewekt met balk t.o.v. de verwachting; de pagina toont bij openen meteen de laatste gegevens. |
 
 ## Volgende stappen
 

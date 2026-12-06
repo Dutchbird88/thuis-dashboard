@@ -98,6 +98,7 @@ const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const relTime = (t) => { const m = (Date.now() - t) / 6e4; if (m < 1) return 'zojuist'; if (m < 60) return `${Math.round(m)} min geleden`;
   const d = new Date(t), now = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = (day(now) - day(d)) / 864e5;
   return dd === 0 ? fmtTime(t) : dd === 1 ? `gisteren ${fmtTime(t)}` : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+const NUC = new Map(); // v542: laatste gegevens van de Nu-kaart per bron (blijft bewaard als HA de kaart opnieuw maakt)
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const dayAdd = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }; // t + n kalenderdagen (23/25 uur rond zomer-/wintertijd)
 const ts = (v) => (typeof v === 'number' ? v : Date.parse(v));
@@ -612,7 +613,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .moh { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; } .znu .moh svg { width: 20px; height: 20px; flex: none; } .znu .mduo:has(.mzt[hidden]) .mopt { grid-column: 1 / -1; }
   .znu .mob2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; } .znu .mob2 b { font-size: 26px; font-weight: 700; line-height: 1; } .znu .mob2 b small { font-size: 14px; color: var(--muted); font-weight: 600; }
   .znu .mdp { font-size: 12px; font-weight: 700; color: #6fe39a; background: rgba(79,208,127,.14); border-radius: 99px; padding: 3px 8px; } .znu .mdp.dn { color: #c7cfdd; background: rgba(255,255,255,.08); }
-  .znu .mos2 { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .znu .mos2 { font-size: 11.5px; color: var(--muted); margin-top: 6px; } .znu .mfcb { height: 6px; border-radius: 3px; background: rgba(255,255,255,.10); margin-top: 10px; overflow: hidden; } .znu .mfcb i { display: block; height: 100%; border-radius: 3px; background: #FFB547; }
   .znu .mzw { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .znu .mzr { position: relative; width: 54px; height: 54px; flex: none; } .znu .mzr svg { width: 54px; height: 54px; }
   .znu .mzr b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; } .znu .mzr b small { font-size: 10px; font-weight: 600; }
   .znu .mzx { min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.6; } .znu .mzx span { display: block; white-space: nowrap; } .znu .mzx i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fe39a; margin-right: 6px; vertical-align: 1px; } .znu .mzx i.n { background: var(--grid-in); } .znu .mzx span.l { padding-left: 13px; margin: -3px 0 4px; font-size: 11px; } .znu .mzx span.l:last-child { margin-bottom: 0; }
@@ -898,6 +899,7 @@ class ZonnepanelenCard extends HTMLElement {
     this._todayPts = [];
     this._fcPts = [];
     this._days = [];
+    this._nuRestore();
     this._build();
     if (this._hass) this._update();
   }
@@ -918,6 +920,7 @@ class ZonnepanelenCard extends HTMLElement {
     THEME_CARDS.add(this); chromeApply?.(); // bovenbalk direct in de kleur van de app (v265)
     setTimeout(() => hideScrollbars(this), 300); setTimeout(() => hideScrollbars(this), 2000);
     this._timer = setInterval(() => this._fetchStats(true), 5 * 60000);
+    requestAnimationFrame(() => { if (this._hass && this.isConnected) this._drawCharts(); }); // v542: bewaarde gegevens direct tekenen zodra de kaart een breedte heeft
   }
   disconnectedCallback() {
     clearInterval(this._timer); setTimeout(() => chromeApply?.(), 0); // scène weg: balk weer in de kleur van de app (v279)
@@ -1405,6 +1408,20 @@ class ZonnepanelenCard extends HTMLElement {
     this.$('mPv').classList.toggle('on', sunOn);
   }
   // afname en teruglevering van vandaag: statistieken van het net uit het Energie-dashboard (of grid_import / grid_export), elke 5 minuten
+  // v542: de laatst opgehaalde gegevens (vandaag) bewaren, zodat de pagina bij openen meteen gevuld is; daarna ververst alles op de achtergrond
+  _nuKey() { const c = this._config; return `${c.solar_power}|${c.solar_today}`; }
+  _nuRestore() {
+    let o = NUC.get(this._nuKey());
+    if (!o) try { const j = JSON.parse(localStorage.getItem('thuis-nu') || 'null'); if (j?.k === this._nuKey()) o = j; } catch (e) { /* geen opslag */ }
+    if (!o || o.d0 !== startOfDay(Date.now())) return;
+    this._todayPts = o.today || []; this._days = o.days || []; this._fcPts = o.fc || []; this._peak = o.peak ?? null;
+    if (o.gDay) this._gDay = o.gDay; if (o.gIds) this._gIds = o.gIds;
+  }
+  _nuSave() {
+    const o = { k: this._nuKey(), d0: startOfDay(Date.now()), today: this._todayPts, days: this._days, fc: this._fcPts, peak: this._peak, gDay: this._gDay, gIds: this._gIds };
+    NUC.set(o.k, o); try { localStorage.setItem('thuis-nu', JSON.stringify(o)); } catch (e) { /* vol of geblokkeerd */ }
+  }
+
   async _fetchGridDay() {
     if (this._gdBusy || Date.now() - (this._gdT || 0) < 300000 || !this._hass?.callWS) return;
     this._gdBusy = true; this._gdT = Date.now();
@@ -1423,7 +1440,7 @@ class ZonnepanelenCard extends HTMLElement {
       const ids = [...this._gIds.imp, ...this._gIds.exp]; if (!ids.length) return;
       const r = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(startOfDay(Date.now())).toISOString(), statistic_ids: ids, period: '5minute', types: ['change'], units: STAT_UNITS });
       const sum = (list) => list.reduce((n, id) => n + (r?.[id] || []).reduce((m, x) => m + (x.change || 0), 0), 0);
-      this._gDay = { imp: sum(this._gIds.imp), exp: sum(this._gIds.exp) };
+      this._gDay = { imp: sum(this._gIds.imp), exp: sum(this._gIds.exp) }; this._nuSave();
     } catch (er) { /* geen statistieken */ } finally { this._gdBusy = false; }
   }
   // v396 (telefoon): de panelen lichten op het huis op zoals op de computer (zelfde vlakken en gloed, zonder labels)
@@ -1633,6 +1650,8 @@ class ZonnepanelenCard extends HTMLElement {
     const c = this._config;
     const now = Date.now();
     const day0 = startOfDay(now);
+    // v542: de verwachting tegelijk ophalen (was ná de statistieken)
+    const fcQ = this._hass.callWS({ type: 'energy/solar_forecast' }).catch(() => null);
     try {
       const [today, days, peaks] = await Promise.all([
         this._hass.callWS({
@@ -1672,7 +1691,7 @@ class ZonnepanelenCard extends HTMLElement {
       this._peak = pk > 200 ? pk : null;
       // voorspelde opwekking per uur (zoals het Energie-dashboard die toont); optioneel
       try {
-        const fc = await this._hass.callWS({ type: 'energy/solar_forecast' });
+        const fc = await fcQ; if (!fc) throw 0;
         const hours = new Map();
         for (const entry of Object.values(fc || {})) for (const [k, wh] of Object.entries(entry.wh_hours || {})) {
           const t = Date.parse(k);
@@ -1687,6 +1706,7 @@ class ZonnepanelenCard extends HTMLElement {
     } finally {
       this._fetching = false;
       this._fetchedAt = Date.now();
+      if (this._todayPts.length || this._days.length) this._nuSave();
       this._update();
       this._drawCharts();
     }
@@ -1870,8 +1890,12 @@ class ZonnepanelenCard extends HTMLElement {
     // v400 (telefoon): tegels Vandaag opgewekt (met gisteren) en Zelfvoorzienend (ring); eigen gebruik = opgewekt − teruggeleverd, tegenover afname van het net
     const dst = this.$('mDst'); if (dst) dst.hidden = true;
     const oT = this.$('mOpt'), zT = this.$('mZt');
-    if (oT) { const yd = (this._dayValues() || []).find((d) => d.t === dayAdd(startOfDay(Date.now()), -1))?.v, dp = tk != null && yd >= 0.5 ? Math.round((tk - yd) / yd * 100) : null;
-      const h = `<div class="moh">Vandaag opgewekt</div><div class="mob2"><b class="num">${tk != null ? fmt(tk, 1) : '—'}<small> kWh</small></b>${dp != null ? `<span class="mdp${dp < 0 ? ' dn' : ''}">${dp < 0 ? '↓' : '↑'} ${dp > 0 ? '+' : ''}${dp}%</span>` : ''}</div>${yd != null ? `<div class="mos2">${dp != null ? `t.o.v. gisteren (${fmt(yd, 1)} kWh)` : `gisteren ${fmt(yd, 1)} kWh`}</div>` : ''}`;
+    if (oT) { const yd = this._days.length ? (this._dayValues() || []).find((d) => d.t === dayAdd(startOfDay(Date.now()), -1))?.v : null, dp = tk != null && yd >= 0.5 ? Math.round((tk - yd) / yd * 100) : null;
+      // v542 (telefoon, keuze A): balk met hoeveel van de verwachte zon van vandaag al binnen is; zonder verwachting de vergelijking met gisteren
+      const fcd = phone && fcToday > 0.05 && tk != null ? Math.round(tk / fcToday * 100) : null;
+      const h = `<div class="moh">Vandaag opgewekt</div><div class="mob2"><b class="num">${tk != null ? fmt(tk, 1) : '—'}<small> kWh</small></b>${fcd == null && dp != null ? `<span class="mdp${dp < 0 ? ' dn' : ''}">${dp < 0 ? '↓' : '↑'} ${dp > 0 ? '+' : ''}${dp}%</span>` : ''}</div>`
+        + (fcd != null ? `<div class="mfcb"><i style="width:${Math.min(100, fcd)}%"></i></div><div class="mos2">${fcd}% van ${fmt(fcToday, 1)} kWh verwacht</div>`
+          : yd != null ? `<div class="mos2">${dp != null ? `t.o.v. gisteren (${fmt(yd, 1)} kWh)` : `gisteren ${fmt(yd, 1)} kWh`}</div>` : '');
       if (oT.innerHTML !== h) oT.innerHTML = h; }
     if (zT) { const g = this._gDay, own = tk != null && g ? Math.max(0, tk - g.exp) : null, tot = own != null ? own + g.imp : 0, pc = tot > 0 ? Math.round(own / tot * 100) : null;
       const C = 2 * Math.PI * 30, h = pc == null ? '' : `<div class="moh">Zelfvoorzienend</div><div class="mzw"><div class="mzr"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" style="stroke:var(--grid-in)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="#6fe39a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * pc / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><b class="num">${pc}<small>%</small></b></div><div class="mzx"><span><i></i>${fmt(own, 1)} kWh</span><span class="l">eigen zon</span><span><i class="n"></i>${fmt(g.imp, 1)} kWh</span><span class="l">van het net</span></div></div>`;
@@ -2006,7 +2030,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '541';
+const CARD_VERSION = '542';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
