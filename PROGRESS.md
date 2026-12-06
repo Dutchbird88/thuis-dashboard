@@ -404,6 +404,7 @@
 | v531 | Thermostaat-geschiedenis (telefoon): schuiven door de grafiek loopt soepel (houdt de vinger vast, zoals het temperatuurvenster) en het bolletje van nu verdwijnt tijdens het schuiven. |
 | v532 | Vluchtkaart (telefoon) als Live Activity (ontwerp D): kop met logo, vluchtnummer en status, route groot (AMS → BCN met Nederlandse stadsnamen) met de lijn en "nog …" ertussen, onderin vertrek- en landingstijd. |
 | v533 | Vluchtkaart (telefoon) weer in de opbouw van de apparaatkaarten (H1): rechts groot hoe lang nog met de landingstijd en afwijking, onderin de balk met een vliegtuigje. |
+| v534 | Nu (telefoon): zonadvies onder Vandaag opgewekt/Zelfvoorzienend: verwachte zon per uur en de beste tijd om te wassen of te laden (overdag vandaag, daarna morgen). |
 
 ## Volgende stappen
 

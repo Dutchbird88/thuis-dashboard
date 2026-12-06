@@ -606,6 +606,9 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   /* v400: tegels onder het huis */
   .znu .mhome .th .label { display: none; } .znu .mhome .th.th { display: none; } .znu:not(.scn) .xhead { margin-bottom: 24px; } .znu .xhead #date { margin-top: 3px; line-height: 16px; } .znu .xhead h1 { line-height: 1.1; } .znu .xhead #date .pstat { gap: 7px; padding-left: 49px; } .znu .xhead #date .dot { width: 7px; height: 7px; flex: none; } .znu .mhome .th { justify-content: flex-end; margin-bottom: 4px; }
   .znu .mduo.mob { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .znu .mduo .tile { padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; min-height: 104px; } .znu .mduo .tile[hidden] { display: none; }
+  .znu .msa.mob { padding: 14px 16px 12px; } .znu .msa[hidden] { display: none; } .znu .msah { display: flex; align-items: center; gap: 13px; } .znu .msah svg { width: 36px; height: 36px; flex: none; } .znu .msah div { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .znu .msah b { font-size: 16.5px; font-weight: 650; } .znu .msah span { font-size: 13px; color: var(--muted); } .znu .msah em { font-style: normal; color: #FFD54F; font-weight: 600; }
+  .znu .msab { display: flex; align-items: flex-end; gap: 5px; height: 56px; margin-top: 12px; } .znu .msab i { flex: 1; border-radius: 4px 4px 1px 1px; background: rgba(255,213,79,.28); } .znu .msab i.best { background: #FFD54F; } .znu .msab i.past { background: rgba(255,255,255,.10); }
+  .znu .msax { display: flex; gap: 5px; margin-top: 5px; } .znu .msax span { flex: 1; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; }
   .znu .moh { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; } .znu .moh svg { width: 20px; height: 20px; flex: none; } .znu .mduo:has(.mzt[hidden]) .mopt { grid-column: 1 / -1; }
   .znu .mob2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; } .znu .mob2 b { font-size: 26px; font-weight: 700; line-height: 1; } .znu .mob2 b small { font-size: 14px; color: var(--muted); font-weight: 600; }
   .znu .mdp { font-size: 12px; font-weight: 700; color: #6fe39a; background: rgba(79,208,127,.14); border-radius: 99px; padding: 3px 8px; } .znu .mdp.dn { color: #c7cfdd; background: rgba(255,255,255,.08); }
@@ -998,6 +1001,7 @@ class ZonnepanelenCard extends HTMLElement {
           </div>
           <!-- v400 (telefoon): twee tegels onder het huis: vandaag opgewekt (t.o.v. gisteren) en zelfvoorzienend (ring) -->
           <div class="mob mduo"><div class="tile mopt" id="mOpt"></div><div class="tile mzt" id="mZt"></div></div>
+          <div class="mob tile msa" id="mSa" hidden></div>
           <div class="mob mgauges">
             ${[['1', 'Opwekking nu', 'gSun', c.solar_power, 'mgo'], ['2', 'Opgewekt vandaag', 'gSolarP', c.solar_today, 'mgg']].map(([k, t, ic, e, g]) => `
             <div class="tile mgt" data-e="${e}"><div class="mgh"><svg viewBox="0 0 100 100"><use href="#${ic}"/></svg>${t}</div>
@@ -1455,7 +1459,7 @@ class ZonnepanelenCard extends HTMLElement {
   _updMob(pv, grid, home, today, fc, best, speed) {
     const c = this._config, set = (id, html) => { const el = this.$(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
     const pw = (w) => { if (w == null) return '—'; const f = fmtPower(Math.abs(w)); return `${f.v}<small>${f.u}</small>`; };
-    set('mSt', this.$('frontSum').innerHTML); this._fetchGridDay();
+    set('mSt', this.$('frontSum').innerHTML); this._fetchGridDay(); this._updSunAdv();
     if (window.matchMedia('(max-width: 600px)').matches) { const fsum = this.$('frontSum').innerHTML; set('date', fsum || new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })); }
     this._mPhoto();
     this.shadowRoot.querySelectorAll('.hpc').forEach((g) => { const d = g.dataset.hpe && this.shadowRoot.querySelector(`[data-panel="${g.dataset.hpe}"]`); g.style.setProperty('--p', d ? d.style.getPropertyValue('--p') || 0 : clamp((pv || 0) / (c.max_power || 1), 0, 1)); });
@@ -1740,12 +1744,50 @@ class ZonnepanelenCard extends HTMLElement {
 
   /* ---------- charts ---------- */
 
+  // v534 (telefoon): zonadvies onder Vandaag opgewekt/Zelfvoorzienend. Altijd zichtbaar (als er een verwachting is):
+  // overdag de rest van vandaag, na de beste uren (en 's avonds/'s nachts) morgen. Beste uren = aaneengesloten uren rond het hoogste uur met ≥ 60% daarvan.
+  _updSunAdv() {
+    const el = this.$('mSa'); if (!el) return;
+    const pts = this._fcPts || [], now = Date.now(), d0 = startOfDay(now);
+    const hoursOf = (day) => { const m = new Map(); for (const p of pts) { if (p.s < day || p.s >= dayAdd(day, 1)) continue; const h = Math.floor(p.s / HOUR) * HOUR; m.set(h, (m.get(h) || 0) + p.v * (p.e - p.s) / HOUR / 1000); } return [...m.entries()].sort((a, b) => a[0] - b[0]); };
+    const plan = (day) => {
+      const hs = hoursOf(day); if (!hs.length) return null;
+      const mx = Math.max(...hs.map((h) => h[1])), tot = hs.reduce((a, h) => a + h[1], 0); if (!(mx > 0)) return { hs: [], tot: 0, mx: 0 };
+      const ip = hs.findIndex((h) => h[1] === mx); let a = ip, b = ip;
+      while (a > 0 && hs[a - 1][1] >= mx * 0.6) a--; while (b < hs.length - 1 && hs[b + 1][1] >= mx * 0.6) b++;
+      const vis = hs.filter((h) => h[1] >= mx * 0.03);
+      return { hs: vis, tot, mx, ws: hs[a][0], we: hs[b][0] + HOUR };
+    };
+    const td = plan(d0), tm = plan(dayAdd(d0, 1)), fc0 = this._forecast?.() || {};
+    let p = null, day = 'Vandaag';
+    if (td && td.mx > 0 && now < td.we - 30 * 60000) p = td; else if (tm) { p = tm; day = 'Morgen'; }
+    if (!p) { el.hidden = true; return; }
+    const kwh = day === 'Morgen' ? (fc0.tomorrow ?? p.tot) : (fc0.today ?? p.tot), cap = (this._config.max_power || 2500) / 1000, r = p.mx / cap;
+    const word = kwh < 0.3 ? 'nauwelijks zon' : r >= 0.45 ? 'zonnig' : r >= 0.2 ? 'wisselend' : 'weinig zon';
+    const hh = (t) => `${String(new Date(t).getHours()).padStart(2, '0')}:00`;
+    const SUN = '<svg viewBox="0 0 48 48"><defs><radialGradient id="msag" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs><circle cx="24" cy="24" r="10" fill="url(#msag)"/><g stroke="#f7b733" stroke-width="3.2" stroke-linecap="round">' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path transform="rotate(${a} 24 24)" d="M24 4.5v4"/>`).join('') + '</g></svg>';
+    let t1, t2 = '';
+    if (kwh < 0.3) t1 = `${day} ${word}`;
+    else {
+      t1 = `${day} ${word} · ${fmt(kwh, 1)} kWh`;
+      t2 = day === 'Vandaag' && now >= p.ws ? `Nu goed om te wassen of laden, tot <em>${hh(p.we)}</em>` : `Beste tijd voor wassen of laden: <em>${hh(p.ws)}–${hh(p.we)}</em>`;
+    }
+    let bars = '';
+    if (kwh >= 0.3 && p.hs.length) {
+      bars = `<div class="msab">${p.hs.map(([t, v]) => `<i class="${t + HOUR <= now && day === 'Vandaag' ? 'past' : t >= p.ws && t < p.we ? 'best' : ''}" style="height:${Math.max(3, Math.round(v / p.mx * 54))}px"></i>`).join('')}</div>`
+        + `<div class="msax">${p.hs.map(([t]) => `<span>${new Date(t).getHours() % 2 ? '' : String(new Date(t).getHours()).padStart(2, '0')}</span>`).join('')}</div>`;
+    }
+    const html = `<div class="msah">${SUN}<div><b>${t1}</b>${t2 ? `<span>${t2}</span>` : ''}</div></div>${bars}`;
+    el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html;
+  }
+
   _drawCharts() {
     if (!this.shadowRoot || !this._hass) return;
     this._drawPhoto();
     this._drawnAt = Date.now();
     this._drawToday();
     this._drawDays();
+    this._updSunAdv();
   }
 
   _drawToday() {
@@ -1963,7 +2005,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '533';
+const CARD_VERSION = '534';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {

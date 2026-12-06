@@ -254,7 +254,7 @@ async function callWS(m) {
     (m.statistic_ids || []).forEach((id) => { res[id] = stat(id, m.period, t0, t1); }); return res;
   }
   if (m.type === 'energy/solar_forecast') {
-    const wh = {}; for (let h = 7; h <= 18; h++) wh[at(day0.getTime() + h * H)] = Math.max(0, Math.round(1250 * Math.sin(Math.PI * (h - 7.6) / 10.2)));
+    const wh = {}; for (const [d, f] of [[0, 1], [1, .85]]) for (let h = 7; h <= 18; h++) wh[at(day0.getTime() + d * 24 * H + h * H)] = Math.max(0, Math.round(1250 * f * Math.sin(Math.PI * (h - 7.6) / 10.2))); // v534: ook morgen (zonadvies)
     return { a: { wh_hours: wh } };
   }
   if (m.type === 'energy/get_prefs') return { energy_sources: q.get('scn') ? [{ type: 'grid', flow_from: [{ stat_energy_from: 'sensor.stroom_afname' }], flow_to: [{ stat_energy_to: 'sensor.stroom_teruglevering' }] }] : [], device_consumption: [] };
