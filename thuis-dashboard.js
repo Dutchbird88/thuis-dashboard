@@ -2005,7 +2005,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '535';
+const CARD_VERSION = '536';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5704,6 +5704,7 @@ const CXSTYLE = `
   .cxhh { display: flex; justify-content: space-between; align-items: baseline; padding: 13px 16px 4px; } .cxhh b { font-size: 16px; font-weight: 700; } .cxhh span { color: #8b97ab; font-size: 13px; }
   .cxrc .cxev { margin: 0; border: 0; border-radius: 0; background: none; padding: 9px 14px 9px 10px; } .cxrc .cxev + .cxev { border-top: 1px solid rgba(115,155,215,.12); } .cxrc .cxth { height: 50px; } .cxrc .cxev.on { background: linear-gradient(90deg, rgba(52,136,244,.16), rgba(52,136,244,.05)); } /* v477: blauw alleen bij de opname die speelt */ #cFull .cxti span:empty { display: none; }
   .cxrc .cxnone { margin: 10px 16px 16px; text-align: left; }
+  .cxdg { padding: 10px 16px 13px; border-top: 1px solid rgba(115,155,215,.12); color: #8b97ab; font-size: 11.5px; line-height: 1.45; word-break: break-word; } .cxdg b { color: #c9d3e2; font-weight: 600; } .cxdg div + div { margin-top: 4px; }
   .cxpro { padding: 12px 16px 13px; border-top: 1px solid rgba(115,155,215,.12); color: #8b97ab; font-size: 13px; text-align: center; } /* v476: alleen een hint, geen link (de HA-app opent geen andere apps) */
   #cFull.cxh .cxti, #cFull.cxh .cxcams, #cFull.cxh .cxv, #cFull.cxh .cxctl, #cFull.cxh .cxhb { display: none; } /* v471: geschiedenis zoals bij beweging */
   .cxhist .hh { margin-top: 2px; } .cxhist .mostrip { height: 24px; border-radius: 7px; } .cxhist .molog { margin-top: 10px; } .cxhist .mostrip i { width: 3px; margin-left: -1px; border-radius: 1px; }
@@ -6317,6 +6318,7 @@ class ThuisCard extends HTMLElement {
     this.$('cxFs').addEventListener('click', () => { const v = this._videos()[0], b = this.$('cfLive'); try { if (v?.webkitEnterFullscreen) v.webkitEnterFullscreen(); else (v || b).requestFullscreen?.(); } catch (e) { /* niet ondersteund */ } });
     this.$('cxBody').addEventListener('click', async (e) => {
       if (e.target.closest('#cxHBack')) { this._cxHistOn = false; this.$('cFull').classList.remove('cxh'); this._cxDraw(); return; }
+      if (e.target.closest('.cxhh')) { this._cxDiagOn = !this._cxDiagOn; if (this._cxDiagOn && this._ufpC) for (const k in this._ufpC) delete this._ufpC[k]; (this._cxIds?.length ? this._cxIds : [this._cxId]).forEach((id) => { const c = this._cxC?.[id]; if (c?.ev) this._cxUfp(id, c.ev).catch(() => {}); }); this._cxDraw(); return; }
       const r = e.target.closest('[data-i]'); if (!r) return; const ev = this._cxRows?.[+r.dataset.i]; if (!ev) return;
       if (this._cxHistOn) { this._cxHistOn = false; this.$('cFull').classList.remove('cxh'); }
       if (ev.cam && ev.cam !== this._cxId) await this._openCam(ev.cam); // gebeurtenis van een andere camera: eerst naar die camera
@@ -6821,9 +6823,11 @@ class ThuisCard extends HTMLElement {
   // v464: plaatjes per gebeurtenis uit de media-browser van UniFi Protect (console → camera → alle gebeurtenissen → afgelopen 7 dagen);
   // koppelen op tijdstip (± 90 s) en dag; ophalen met inloggegevens (blob), anders blijft het icoon staan
   async _cxUfp(id, evs) {
-    if (!evs?.length || !this._hass?.callWS || !this._hass.fetchWithAuth) return;
+    const DG = (this._ufpDiag ||= {}), dg = (t) => { DG[id] = t; }; // v536: wat er gebeurde, zichtbaar na een tik op "Recent"
+    if (!evs?.length) return dg('geen gebeurtenissen');
+    if (!this._hass?.callWS) return dg('geen verbinding met HA');
     const dv = this._hass.devices?.[this._hass.entities?.[id]?.device_id] || {}, want = String(dv.name_by_user || dv.name || '').toLowerCase().trim();
-    if (!want) return;
+    if (!want) return dg('geen apparaatnaam');
     const C = (this._ufpC ||= {});
     let list = C[id] && Date.now() - C[id].at < 120000 ? C[id].list : null;
     if (!list) {
@@ -6834,6 +6838,7 @@ class ThuisCard extends HTMLElement {
       const findCam = (arr) => arr.find((c) => String(c.title || '').toLowerCase().trim() === want) || arr.find((c) => String(c.title || '').toLowerCase().includes(want));
       // v479: de map "Last 7 Days" per camera onthouden (localStorage thuis-ufp-pad): daarna 1 opvraging in plaats van 5
       let P = {}; try { P = JSON.parse(localStorage.getItem('thuis-ufp-pad') || '{}'); } catch (e) { /* */ }
+      let step = 'onthouden map';
       try {
         // v535: van elk item tijd, plaatje en opname; tijd uit de titel, anders uit het event-id van UniFi (24 hex, de eerste 8 = unix-seconden)
         const parse = (arr) => arr.map((c) => {
@@ -6851,26 +6856,38 @@ class ThuisCard extends HTMLElement {
         // v535: levert de onthouden map niets bruikbaars meer (bijv. na een update van HA), dan opnieuw zoeken vanaf het begin
         if (leaf.length && !parse(leaf).length) { leaf = []; delete P[id]; }
         if (!leaf.length) {
-          const root = await br('media-source://unifiprotect');
-          let cam = findCam(kids(root));
-          if (!cam) for (const n of kids(root).slice(0, 3)) { if (!n.can_expand) continue; cam = findCam(kids(await br(n.media_content_id))); if (cam) break; }
+          step = 'mediabron UniFi Protect';
+          const root = await br('media-source://unifiprotect'), seen = [];
+          let cam = findCam(kids(root)); seen.push(...kids(root).map((c) => c.title));
+          step = 'console';
+          if (!cam) for (const n of kids(root).slice(0, 3)) { if (!n.can_expand) continue; const k2 = kids(await br(n.media_content_id)); seen.push(...k2.map((c) => c.title)); cam = findCam(k2); if (cam) break; }
+          if (!cam) dg(`camera "${want}" niet gevonden in de mediabron (gezien: ${seen.slice(0, 8).join(', ') || 'niets'})`);
           if (cam) {
+            step = 'camera';
             const r1 = await br(cam.media_content_id), all = kids(r1).find((c) => /:all$/.test(c.media_content_id) || /^(all|alle)/i.test(c.title || '')) || kids(r1)[0];
+            step = 'map Alle';
             const r2 = all ? await br(all.media_content_id) : null, rng = kids(r2).find((c) => /recent:7$/.test(c.media_content_id) || /\b7\b/.test(c.title || '')) || kids(r2)[0];
+            step = 'map 7 dagen';
             leaf = rng ? kids(await br(rng.media_content_id)) : [];
+            if (!leaf.length) dg(`camera gevonden, maar geen gebeurtenissen (mappen: ${kids(r1).map((c) => c.title).slice(0, 5).join(', ') || '–'} › ${kids(r2).map((c) => c.title).slice(0, 5).join(', ') || '–'})`);
             if (rng && leaf.length) { P[id] = rng.media_content_id; try { localStorage.setItem('thuis-ufp-pad', JSON.stringify(P)); } catch (e) { /* */ } }
           }
         }
         list = parse(leaf);
-        if (!list.length && leaf.length) console.warn('thuis-dashboard: geen plaatjes uit UniFi Protect', { items: leaf.length, metPlaatje: leaf.filter((c) => c.thumbnail).length });
-      } catch (e) { list = []; }
+        if (!list.length && leaf.length) {
+          const x = leaf[0] || {};
+          dg(`${leaf.length} gebeurtenissen, ${leaf.filter((c) => c.thumbnail).length} met plaatje, geen tijd te lezen (voorbeeld: "${String(x.title || '').slice(0, 40)}" · ${String(x.media_content_id || '').replace(/^media-source:\/\/unifiprotect\//, '').slice(0, 50)})`);
+          console.warn('thuis-dashboard: geen plaatjes uit UniFi Protect', { items: leaf.length, metPlaatje: leaf.filter((c) => c.thumbnail).length });
+        }
+        if (list.length) dg(`${list.length} gebeurtenissen in de mediabron`);
+      } catch (e) { list = []; dg(`fout bij ${step}: ${String(e?.message || e?.code || e).slice(0, 100)}`); }
       C[id] = { at: Date.now(), list };
     }
     if (!list.length) return;
     const blob = (r) => (r?.ok && /^image\//.test(r.headers.get('content-type') || '') ? r.blob() : null), url = (b) => (b && b.size > 100 ? URL.createObjectURL(b) : null);
     // v535: eerst met de inlog van HA; lukt dat niet, dan via een ondertekend adres (auth/sign_path)
     const signed = (u) => this._hass.callWS({ type: 'auth/sign_path', path: u, expires: 300 }).then((r) => fetch(this._hass.hassUrl ? this._hass.hassUrl(r.path) : r.path)).then(blob).then(url).catch(() => null);
-    const I = (this._ufpImg ||= {}), load = (u) => (I[u] ||= this._hass.fetchWithAuth(u).then(blob).then(url).catch(() => null).then((v) => v || (u.startsWith('/') ? signed(u) : null)));
+    const I = (this._ufpImg ||= {}), load = (u) => (I[u] ||= (this._hass.fetchWithAuth ? this._hass.fetchWithAuth(u).then(blob).then(url).catch(() => null) : Promise.resolve(null)).then((v) => v || (u.startsWith('/') ? signed(u) : null)));
     const todo = [];
     for (const e of evs.slice(0, 80)) {
       if (e.src) continue;
@@ -6879,10 +6896,14 @@ class ThuisCard extends HTMLElement {
       const hit = list.reduce((a, x) => (diff(x) < (a ? diff(a) : Infinity) ? x : a), null);
       if (hit && diff(hit) <= 90) { e.cid = hit.cid; todo.push([e, hit.thumb]); }
     }
+    const base = String(DG[id] || '').replace(/ · .*$/, '');
+    let ok = 0, bad = 0;
+    dg(`${base} · ${todo.length} van ${Math.min(evs.length, 80)} gekoppeld`);
     for (let i = 0; i < todo.length;) {
       const n = i === 0 ? 5 : 8, part = todo.slice(i, i + n); i += n; // v479: eerst de 5 nieuwste (die staan in Recent), dan de rest
       const res = await Promise.all(part.map(([, u]) => load(u)));
-      part.forEach(([e], k) => { if (res[k]) e.src = res[k]; });
+      part.forEach(([e], k) => { if (res[k]) { e.src = res[k]; ok++; } else bad++; });
+      dg(`${base} · ${todo.length} van ${Math.min(evs.length, 80)} gekoppeld · plaatjes ${ok} geladen${bad ? `, ${bad} mislukt` : ''}`);
       if (this._cxId) this._cxDraw();
     }
   }
@@ -6915,7 +6936,8 @@ class ThuisCard extends HTMLElement {
     const rows = ev.map((e, i) => `<div class="cxev${e.cid ? ' pl' : ''}${this._cxPlaying === e.cid && e.cid ? ' on' : ''}" data-i="${this._cxRows.push(e) - 1}"><div class="cxth">${img(e)}${e.cid ? `<b class="cxpi">${PL}</b>` : ''}</div><span class="cxic ${cls(e.kind)}">${CXR(e.kind)}</span><div style="min-width:0"><b>${e.lb}</b><small>${cxEsc([ids.length > 1 ? cn(e.cam) : this._hass?.areas?.[(this._hass?.devices?.[this._hass?.entities?.[e.cam]?.device_id] || {}).area_id]?.name, dur(e)].filter(Boolean).join(' · '))}</small></div><em>${when(e.t)}</em></div>`).join('');
     const none = ids.every((id) => C[id]?.none) ? (ids.length > 1 ? "Deze camera's geven geen detecties door aan Home Assistant." : 'Deze camera geeft geen detecties door aan Home Assistant.') : loading ? 'Gebeurtenissen laden…' : 'Geen gebeurtenissen in de afgelopen 7 dagen.';
     const ufp = ids.some((id) => this._hass?.entities?.[id]?.platform === 'unifiprotect');
-    body.innerHTML = `<div class="cxrc"><div class="cxhh"><b>Recent</b><span>${ids.length > 1 ? "Alle camera's" : 'Laatste 5'}</span></div>${rows || `<div class="cxnone">${none}</div>`}${ufp ? '<div class="cxpro">Bekijk de volledige historie in de Protect-app</div>' : ''}</div>`;
+    const dgn = this._cxDiagOn ? `<div class="cxdg">${ids.map((id) => `<div><b>${cxEsc(cn(id))}</b> ${cxEsc(this._ufpDiag?.[id] || (this._hass?.entities?.[id]?.platform === 'unifiprotect' ? 'nog niet gezocht' : 'geen UniFi Protect'))}</div>`).join('')}<div>Thuis Dashboard v${CARD_VERSION}</div></div>` : ''; // v536: tik op "Recent" = diagnose plaatjes
+    body.innerHTML = `<div class="cxrc"><div class="cxhh"><b>Recent</b><span>${ids.length > 1 ? "Alle camera's" : 'Laatste 5'}</span></div>${rows || `<div class="cxnone">${none}</div>`}${ufp ? '<div class="cxpro">Bekijk de volledige historie in de Protect-app</div>' : ''}${dgn}</div>`;
   }
 
   // v465: opname van een gebeurtenis afspelen in het grote beeld (UniFi Protect via media_source/resolve_media); het live beeld pauzeert

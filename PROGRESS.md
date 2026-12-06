@@ -406,6 +406,7 @@
 | v533 | Vluchtkaart (telefoon) weer in de opbouw van de apparaatkaarten (H1): rechts groot hoe lang nog met de landingstijd en afwijking, onderin de balk met een vliegtuigje. |
 | v534 | Nu (telefoon): zonadvies onder Vandaag opgewekt/Zelfvoorzienend: verwachte zon per uur en de beste tijd om te wassen of te laden (overdag vandaag, daarna morgen). |
 | v535 | Camera (telefoon): plaatjes in Recent robuuster ophalen uit UniFi Protect (tijd uit het event-id, plaatje-adres zelf maken, onthouden map vernieuwen, ondertekend adres als terugval). |
+| v536 | Camera (telefoon): tik op "Recent" toont een diagnose per camera (wat er in de mediabron van UniFi Protect gevonden is, gekoppeld en geladen); laden ook zonder `fetchWithAuth`. |
 
 ## Volgende stappen
 
