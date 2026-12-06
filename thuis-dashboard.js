@@ -607,7 +607,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .mhome .th .label { display: none; } .znu .mhome .th.th { display: none; } .znu:not(.scn) .xhead { margin-bottom: 24px; } .znu .xhead #date { margin-top: 3px; line-height: 16px; } .znu .xhead h1 { line-height: 1.1; } .znu .xhead #date .pstat { gap: 7px; padding-left: 49px; } .znu .xhead #date .dot { width: 7px; height: 7px; flex: none; } .znu .mhome .th { justify-content: flex-end; margin-bottom: 4px; }
   .znu .mduo.mob { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .znu .mduo .tile { padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; min-height: 104px; } .znu .mduo .tile[hidden] { display: none; }
   .znu .msa.mob { padding: 14px 16px 12px; } .znu .msa[hidden] { display: none; } .znu .msah { display: flex; align-items: center; gap: 13px; } .znu .msah svg { width: 36px; height: 36px; flex: none; } .znu .msah div { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .znu .msah b { font-size: 16.5px; font-weight: 650; } .znu .msah span { font-size: 13px; color: var(--muted); } .znu .msah em { font-style: normal; color: #FFD54F; font-weight: 600; }
-  .znu .msab { display: flex; align-items: flex-end; gap: 5px; height: 56px; margin-top: 12px; } .znu .msab i { flex: 1; border-radius: 4px 4px 1px 1px; background: rgba(255,213,79,.28); } .znu .msab i.best { background: #FFD54F; } .znu .msab i.past { background: rgba(255,255,255,.10); }
+  .znu .msab { display: flex; align-items: flex-end; gap: 5px; height: 56px; margin-top: 12px; } .znu .msab i { flex: 1; border-radius: 4px 4px 1px 1px; background: rgba(255,213,79,.28); } .znu .msab i.best { background: #FFD54F; } .znu .msab i.past { background: rgba(255,255,255,.10); } .znu .msa.dim .msab i:not(.past) { background: rgba(255,213,79,.22); } .znu .msa.dim .msah svg { filter: saturate(.35) brightness(.85); }
   .znu .msax { display: flex; gap: 5px; margin-top: 5px; } .znu .msax span { flex: 1; text-align: center; font-size: 11px; color: var(--muted); white-space: nowrap; }
   .znu .moh { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; } .znu .moh svg { width: 20px; height: 20px; flex: none; } .znu .mduo:has(.mzt[hidden]) .mopt { grid-column: 1 / -1; }
   .znu .mob2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; } .znu .mob2 b { font-size: 26px; font-weight: 700; line-height: 1; } .znu .mob2 b small { font-size: 14px; color: var(--muted); font-weight: 600; }
@@ -615,7 +615,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .mos2 { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
   .znu .mzw { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .znu .mzr { position: relative; width: 54px; height: 54px; flex: none; } .znu .mzr svg { width: 54px; height: 54px; }
   .znu .mzr b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; } .znu .mzr b small { font-size: 10px; font-weight: 600; }
-  .znu .mzx { min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.6; } .znu .mzx span { display: block; white-space: nowrap; } .znu .mzx i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fe39a; margin-right: 6px; vertical-align: 1px; } .znu .mzx i.n { background: var(--grid-in); }
+  .znu .mzx { min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.6; } .znu .mzx span { display: block; white-space: nowrap; } .znu .mzx i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fe39a; margin-right: 6px; vertical-align: 1px; } .znu .mzx i.n { background: var(--grid-in); } .znu .mzx span.l { padding-left: 13px; margin: -3px 0 4px; font-size: 11px; } .znu .mzx span.l:last-child { margin-bottom: 0; }
   .znu .mopg { font-size: 13px; color: var(--muted); } .znu .mopg b { font-size: 15px; color: var(--text); font-weight: 700; margin-right: 2px; }
   .znu .msum.ml.ml { display: flex; gap: 20px; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
   .znu .mdst b, .znu .msum b { display: block; font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.2; } .znu .mdst b small, .znu .msum b small { font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -1762,23 +1762,24 @@ class ZonnepanelenCard extends HTMLElement {
     let p = null, day = 'Vandaag';
     if (td && td.mx > 0 && now < td.we - 30 * 60000) p = td; else if (tm) { p = tm; day = 'Morgen'; }
     if (!p) { el.hidden = true; return; }
-    const kwh = day === 'Morgen' ? (fc0.tomorrow ?? p.tot) : (fc0.today ?? p.tot), cap = (this._config.max_power || 2500) / 1000, r = p.mx / cap;
+    const kwh = p.tot || (day === 'Morgen' ? fc0.tomorrow : fc0.today) || 0, cap = (this._config.max_power || 2500) / 1000, r = p.mx / cap;
     const word = kwh < 0.3 ? 'nauwelijks zon' : r >= 0.45 ? 'zonnig' : r >= 0.2 ? 'wisselend' : 'weinig zon';
     const hh = (t) => `${String(new Date(t).getHours()).padStart(2, '0')}:00`;
     const SUN = '<svg viewBox="0 0 48 48"><defs><radialGradient id="msag" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs><circle cx="24" cy="24" r="10" fill="url(#msag)"/><g stroke="#f7b733" stroke-width="3.2" stroke-linecap="round">' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path transform="rotate(${a} 24 24)" d="M24 4.5v4"/>`).join('') + '</g></svg>';
     let t1, t2 = '';
+    const dim = word === 'weinig zon';
     if (kwh < 0.3) t1 = `${day} ${word}`;
     else {
       t1 = `${day} ${word} · ${fmt(kwh, 1)} kWh`;
-      t2 = day === 'Vandaag' && now >= p.ws ? `Nu goed om te wassen of laden, tot <em>${hh(p.we)}</em>` : `Beste tijd voor wassen of laden: <em>${hh(p.ws)}–${hh(p.we)}</em>`;
+      t2 = dim ? '' : day === 'Vandaag' && now >= p.ws ? `Nu goed om te wassen of laden, tot <em>${hh(p.we)}</em>` : `Beste tijd voor wassen of laden: <em>${hh(p.ws)}–${hh(p.we)}</em>`;
     }
     let bars = '';
     if (kwh >= 0.3 && p.hs.length) {
-      bars = `<div class="msab">${p.hs.map(([t, v]) => `<i class="${t + HOUR <= now && day === 'Vandaag' ? 'past' : t >= p.ws && t < p.we ? 'best' : ''}" style="height:${Math.max(3, Math.round(v / p.mx * 54))}px"></i>`).join('')}</div>`
+      bars = `<div class="msab">${p.hs.map(([t, v]) => `<i class="${t + HOUR <= now && day === 'Vandaag' ? 'past' : !dim && t >= p.ws && t < p.we ? 'best' : ''}" style="height:${Math.max(3, Math.round(v / p.mx * 54))}px"></i>`).join('')}</div>`
         + `<div class="msax">${p.hs.map(([t]) => `<span>${new Date(t).getHours() % 2 ? '' : String(new Date(t).getHours()).padStart(2, '0')}</span>`).join('')}</div>`;
     }
     const html = `<div class="msah">${SUN}<div><b>${t1}</b>${t2 ? `<span>${t2}</span>` : ''}</div></div>${bars}`;
-    el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html;
+    el.hidden = false; el.classList.toggle('dim', dim); if (el.innerHTML !== html) el.innerHTML = html;
   }
 
   _drawCharts() {
@@ -1859,7 +1860,7 @@ class ZonnepanelenCard extends HTMLElement {
     }
 
     const peak = pts.reduce((m, p) => (p.pk > (m?.pk ?? -1) ? p : m), null);
-    const fc0 = this._forecast(), fcToday = fc0.today;
+    const fc0 = this._forecast(), fcP = (this._fcPts || []).filter((p) => p.s >= day0 && p.s < dayAdd(day0, 1)), fcToday = phone && fcP.length ? fcP.reduce((a, p) => a + p.v * (p.e - p.s) / HOUR / 1000, 0) : fc0.today;
     // v305 (telefoon): na zonsondergang de verwachting voor morgen in plaats van die van vandaag
     const tmrw = matchMedia('(max-width: 600px)').matches && this._hass?.states[this._config.sun]?.state === 'below_horizon' && fc0.tomorrow != null;
     const tk = this._todayKwh(), lab = this.shadowRoot.querySelector('.tday .th .ml');
@@ -1869,11 +1870,11 @@ class ZonnepanelenCard extends HTMLElement {
     // v400 (telefoon): tegels Vandaag opgewekt (met gisteren) en Zelfvoorzienend (ring); eigen gebruik = opgewekt − teruggeleverd, tegenover afname van het net
     const dst = this.$('mDst'); if (dst) dst.hidden = true;
     const oT = this.$('mOpt'), zT = this.$('mZt');
-    if (oT) { const yd = (this._dayValues() || []).find((d) => d.t === dayAdd(startOfDay(Date.now()), -1))?.v, dp = tk != null && yd > 0 ? Math.round((tk - yd) / yd * 100) : null;
-      const h = `<div class="moh">Vandaag opgewekt</div><div class="mob2"><b class="num">${tk != null ? fmt(tk, 1) : '—'}<small> kWh</small></b>${dp != null ? `<span class="mdp${dp < 0 ? ' dn' : ''}">${dp < 0 ? '↓' : '↑'} ${dp > 0 ? '+' : ''}${dp}%</span>` : ''}</div>${yd != null ? `<div class="mos2">t.o.v. gisteren (${fmt(yd, 1)} kWh)</div>` : ''}`;
+    if (oT) { const yd = (this._dayValues() || []).find((d) => d.t === dayAdd(startOfDay(Date.now()), -1))?.v, dp = tk != null && yd >= 0.5 ? Math.round((tk - yd) / yd * 100) : null;
+      const h = `<div class="moh">Vandaag opgewekt</div><div class="mob2"><b class="num">${tk != null ? fmt(tk, 1) : '—'}<small> kWh</small></b>${dp != null ? `<span class="mdp${dp < 0 ? ' dn' : ''}">${dp < 0 ? '↓' : '↑'} ${dp > 0 ? '+' : ''}${dp}%</span>` : ''}</div>${yd != null ? `<div class="mos2">${dp != null ? `t.o.v. gisteren (${fmt(yd, 1)} kWh)` : `gisteren ${fmt(yd, 1)} kWh`}</div>` : ''}`;
       if (oT.innerHTML !== h) oT.innerHTML = h; }
     if (zT) { const g = this._gDay, own = tk != null && g ? Math.max(0, tk - g.exp) : null, tot = own != null ? own + g.imp : 0, pc = tot > 0 ? Math.round(own / tot * 100) : null;
-      const C = 2 * Math.PI * 30, h = pc == null ? '' : `<div class="moh">Zelfvoorzienend</div><div class="mzw"><div class="mzr"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" style="stroke:var(--grid-in)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="#6fe39a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * pc / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><b class="num">${pc}<small>%</small></b></div><div class="mzx"><span><i></i>${fmt(own, 1)} kWh zon</span><span><i class="n"></i>${fmt(g.imp, 1)} kWh net</span></div></div>`;
+      const C = 2 * Math.PI * 30, h = pc == null ? '' : `<div class="moh">Zelfvoorzienend</div><div class="mzw"><div class="mzr"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" style="stroke:var(--grid-in)" stroke-width="8"/><circle cx="38" cy="38" r="30" fill="none" stroke="#6fe39a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * pc / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/></svg><b class="num">${pc}<small>%</small></b></div><div class="mzx"><span><i></i>${fmt(own, 1)} kWh</span><span class="l">eigen zon</span><span><i class="n"></i>${fmt(g.imp, 1)} kWh</span><span class="l">van het net</span></div></div>`;
       if (zT.innerHTML !== h) zT.innerHTML = h; zT.hidden = !h; }
     this.$('peak').innerHTML = (phone ? '' : (peak && peak.pk > 0 ? `<span class="pkinfo">Piek <b class="num">${fmt(peak.pk)} W</b> om ${fmtTime(peak.t)}</span>` : ''))
       + (tmrw && !phone ? `<span class="fcleg">morgen <b class="num">${fmt(fc0.tomorrow, 1)} kWh</b></span>` : fcLine ? `<span class="fcleg"><i></i>verwacht${fcToday != null ? ` <b class="num">${fmt(fcToday, 1)} kWh</b>` : ''}</span>` : '');
@@ -2005,7 +2006,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '539';
+const CARD_VERSION = '540';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
