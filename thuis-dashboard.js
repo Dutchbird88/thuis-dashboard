@@ -327,7 +327,7 @@ const go = (b) => {
 };
 
 const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, Roboto, sans-serif"; // v546: systeemletter (SF Pro op iPhone/Mac)
-const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; }`;
+const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }`; // v547: kruisje (✕) weer even groot als vóór v546
 const STYLE = `
 ${FONTCSS}
 :host {
@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '546';
+const CARD_VERSION = '547';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {

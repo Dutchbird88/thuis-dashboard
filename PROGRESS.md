@@ -417,6 +417,7 @@
 | v544 | Nu (telefoon): grafiek Vandaag toont in blauw wat je zelf van je zonnestroom gebruikt, met het percentage erboven (zoals Homey). |
 | v545 | Nu (telefoon): "zelf gebruikt" weer uit de grafiek Vandaag gehaald (te druk). |
 | v546 | Lettertype overal (telefoon en computer): systeemletter SF Pro (iPhone/Mac), Segoe UI (Windows) via `FONT`/`FONTCSS`; was Roboto van HA. |
+| v547 | Kruisje (✕) in de vensters weer even groot: sluitknoppen houden de letter van HA (SF Pro tekent ✕ kleiner). |
 
 ## Volgende stappen
 
