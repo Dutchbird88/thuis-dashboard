@@ -416,6 +416,7 @@
 | v543 | Sneller openen: Energie toont meteen de laatste gegevens; Thuis meteen de agenda (verjaardag, vlucht) en de weersverwachting. |
 | v544 | Nu (telefoon): grafiek Vandaag toont in blauw wat je zelf van je zonnestroom gebruikt, met het percentage erboven (zoals Homey). |
 | v545 | Nu (telefoon): "zelf gebruikt" weer uit de grafiek Vandaag gehaald (te druk). |
+| v546 | Lettertype overal (telefoon en computer): systeemletter SF Pro (iPhone/Mac), Segoe UI (Windows) via `FONT`/`FONTCSS`; was Roboto van HA. |
 
 ## Volgende stappen
 

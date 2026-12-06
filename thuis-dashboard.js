@@ -326,7 +326,10 @@ const go = (b) => {
   window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
 };
 
+const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, Roboto, sans-serif"; // v546: systeemletter (SF Pro op iPhone/Mac)
+const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; }`;
 const STYLE = `
+${FONTCSS}
 :host {
   --bg: #0a111d; --tile: #0f1828; --tile2: #132036; --line: rgba(130,170,255,.11);
   --text: #eef1f6; --muted: #8b95a7; --faint: #4f5868;
@@ -336,7 +339,7 @@ const STYLE = `
 * { box-sizing: border-box; }
 .wrap {
   min-height: calc(100vh - var(--header-height, 56px)); color: var(--text); padding: 28px 24px 40px;
-  font-family: var(--ha-font-family-body, Roboto, 'Segoe UI', system-ui, sans-serif);
+  font-family: inherit;
   background:
     radial-gradient(900px 420px at 12% -8%, rgba(255,150,40,.13), transparent 65%),
     radial-gradient(700px 380px at 95% 0%, rgba(90,140,255,.07), transparent 60%),
@@ -2031,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '545';
+const CARD_VERSION = '546';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -2250,6 +2253,7 @@ const GLASS2 = `
 }
 `;
 const VSTYLE = `
+${FONTCSS}
 :host { --imp: #a855f7; --exp: #22d37f; --gas: #f0245a; --water: #38bdf8; }
 .vwrap { background: radial-gradient(900px 420px at 12% -8%, rgba(168,85,247,.08), transparent 65%), var(--bg); }
 /* telefoon: Vandaag als tegels en een compact Net nu */
@@ -3624,6 +3628,7 @@ const ADEFAULTS = {
 };
 
 const ASTYLE = `
+${FONTCSS}
 :host { --car: #5ee1d0; --heat: #ff9a4d; --cool: #6fb7ff; }
 .awrap { background: radial-gradient(900px 460px at 30% -10%, rgba(94,225,208,.10), transparent 65%), var(--bg); }
 @media (max-width: 600px) { .awrap { background: radial-gradient(520px 360px at 30% 300px, rgba(94,225,208,.09), transparent 70%), var(--bg) !important; } }
@@ -4940,6 +4945,7 @@ const TDEFAULTS = {
 };
 
 const TSTYLE = `
+${FONTCSS}
 .twrap { padding-bottom: 12px; --heat: #ff9a4d; --water: #38bdf8; background: radial-gradient(900px 500px at 15% -10%, rgba(80,120,220,.10), transparent 65%), radial-gradient(800px 500px at 95% 0%, rgba(60,140,200,.08), transparent 60%), var(--bg); padding-top: 34px; }
 .thead { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; margin-bottom: 15px; }
 .thead > .xtabs { justify-self: center; align-self: start; } /* zelfde hoogte en afstand tot de vakken als op de andere tabbladen */
