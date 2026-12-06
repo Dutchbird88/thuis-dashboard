@@ -414,6 +414,7 @@
 | v541 | Nu (telefoon): zonadvies alleen bij zonnig of wisselend weer, met een kleinere kop en lagere staafjes. |
 | v542 | Nu (telefoon): Vandaag opgewekt met balk t.o.v. de verwachting; de pagina toont bij openen meteen de laatste gegevens. |
 | v543 | Sneller openen: Energie toont meteen de laatste gegevens; Thuis meteen de agenda (verjaardag, vlucht) en de weersverwachting. |
+| v544 | Nu (telefoon): grafiek Vandaag toont in blauw wat je zelf van je zonnestroom gebruikt, met het percentage erboven (zoals Homey). |
 
 ## Volgende stappen
 

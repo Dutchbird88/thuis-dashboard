@@ -614,7 +614,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .moh { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; } .znu .moh svg { width: 20px; height: 20px; flex: none; } .znu .mduo:has(.mzt[hidden]) .mopt { grid-column: 1 / -1; }
   .znu .mob2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; } .znu .mob2 b { font-size: 26px; font-weight: 700; line-height: 1; } .znu .mob2 b small { font-size: 14px; color: var(--muted); font-weight: 600; }
   .znu .mdp { font-size: 12px; font-weight: 700; color: #6fe39a; background: rgba(79,208,127,.14); border-radius: 99px; padding: 3px 8px; } .znu .mdp.dn { color: #c7cfdd; background: rgba(255,255,255,.08); }
-  .znu .mos2 { font-size: 11.5px; color: var(--muted); margin-top: 6px; } .znu .mfcb { height: 6px; border-radius: 3px; background: rgba(255,255,255,.10); margin-top: 10px; overflow: hidden; } .znu .mfcb i { display: block; height: 100%; border-radius: 3px; background: #FFB547; }
+  .znu .mos2 { font-size: 11.5px; color: var(--muted); margin-top: 6px; } .znu .zgl[hidden] { display: none; } .znu .zgl { font-size: 12.5px; color: var(--muted); margin: -2px 0 6px; } .znu .zgl i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5AA0F2; margin-right: 6px; } .znu .zgl b { color: #e8edf5; font-weight: 600; } .znu .mfcb { height: 6px; border-radius: 3px; background: rgba(255,255,255,.10); margin-top: 10px; overflow: hidden; } .znu .mfcb i { display: block; height: 100%; border-radius: 3px; background: #FFB547; }
   .znu .mzw { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .znu .mzr { position: relative; width: 54px; height: 54px; flex: none; } .znu .mzr svg { width: 54px; height: 54px; }
   .znu .mzr b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; } .znu .mzr b small { font-size: 10px; font-weight: 600; }
   .znu .mzx { min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.6; } .znu .mzx span { display: block; white-space: nowrap; } .znu .mzx i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6fe39a; margin-right: 6px; vertical-align: 1px; } .znu .mzx i.n { background: var(--grid-in); } .znu .mzx span.l { padding-left: 13px; margin: -3px 0 4px; font-size: 11px; } .znu .mzx span.l:last-child { margin-bottom: 0; }
@@ -1416,10 +1416,10 @@ class ZonnepanelenCard extends HTMLElement {
     if (!o) try { const j = JSON.parse(localStorage.getItem('thuis-nu') || 'null'); if (j?.k === this._nuKey()) o = j; } catch (e) { /* geen opslag */ }
     if (!o || o.d0 !== startOfDay(Date.now())) return;
     this._todayPts = o.today || []; this._days = o.days || []; this._fcPts = o.fc || []; this._peak = o.peak ?? null;
-    if (o.gDay) this._gDay = o.gDay; if (o.gIds) this._gIds = o.gIds;
+    if (o.gDay) this._gDay = o.gDay; if (o.gIds) this._gIds = o.gIds; if (o.gExp) this._gExp = o.gExp;
   }
   _nuSave() {
-    const o = { k: this._nuKey(), d0: startOfDay(Date.now()), today: this._todayPts, days: this._days, fc: this._fcPts, peak: this._peak, gDay: this._gDay, gIds: this._gIds };
+    const o = { k: this._nuKey(), d0: startOfDay(Date.now()), today: this._todayPts, days: this._days, fc: this._fcPts, peak: this._peak, gDay: this._gDay, gIds: this._gIds, gExp: this._gExp };
     NUC.set(o.k, o); try { localStorage.setItem('thuis-nu', JSON.stringify(o)); } catch (e) { /* vol of geblokkeerd */ }
   }
 
@@ -1441,7 +1441,10 @@ class ZonnepanelenCard extends HTMLElement {
       const ids = [...this._gIds.imp, ...this._gIds.exp]; if (!ids.length) return;
       const r = await this._hass.callWS({ type: 'recorder/statistics_during_period', start_time: new Date(startOfDay(Date.now())).toISOString(), statistic_ids: ids, period: '5minute', types: ['change'], units: STAT_UNITS });
       const sum = (list) => list.reduce((n, id) => n + (r?.[id] || []).reduce((m, x) => m + (x.change || 0), 0), 0);
-      this._gDay = { imp: sum(this._gIds.imp), exp: sum(this._gIds.exp) }; this._nuSave();
+      this._gDay = { imp: sum(this._gIds.imp), exp: sum(this._gIds.exp) };
+      // v544: teruglevering per 5 minuten (kWh), voor "zelf gebruikt" in de grafiek Vandaag
+      const ex = new Map(); for (const id of this._gIds.exp) for (const x of r?.[id] || []) { const t = ts(x.start); ex.set(t, (ex.get(t) || 0) + Math.max(0, x.change || 0)); }
+      this._gExp = [...ex]; this._nuSave(); this._drawToday();
     } catch (er) { /* geen statistieken */ } finally { this._gdBusy = false; }
   }
   // v396 (telefoon): de panelen lichten op het huis op zoals op de computer (zelfde vlakken en gloed, zonder labels)
@@ -1872,6 +1875,15 @@ class ZonnepanelenCard extends HTMLElement {
         : [{ t: t0, v: 0 }, ...fcVis, { t: t1, v: 0 }];
       fcLine = `<path d="${fp.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="rgba(255,226,160,.75)" stroke-width="1.6" stroke-dasharray="5 5" stroke-linejoin="round"/>`;
     }
+    // v544 (telefoon, keuze A, zoals Homey): blauw vlak = zelf gebruikt (opwek min teruglevering per 5 minuten)
+    let selfArea = '', selfLeg = '';
+    if (phone && this._gExp?.length && vis.length > 1) {
+      const ex = new Map(this._gExp), sp = vis.map((p) => { const e = ex.get(p.t - 150000); return { t: p.t, v: e == null ? p.v : Math.max(0, Math.min(p.v, p.v - e * 12000)) }; });
+      const sl = sp.map((p, i) => `${i ? 'L' : 'M'}${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
+      selfArea = `<defs><linearGradient id="gzb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5AA0F2" stop-opacity=".55"/><stop offset="1" stop-color="#5AA0F2" stop-opacity=".12"/></linearGradient></defs><path d="${sl}L${X(sp[sp.length - 1].t).toFixed(1)},${Y(0)}L${X(sp[0].t).toFixed(1)},${Y(0)}Z" fill="url(#gzb)"/><path d="${sl}" fill="none" stroke="#5AA0F2" stroke-width="2" stroke-linejoin="round"/>`;
+      const tkd = this._todayKwh(), g = this._gDay;
+      if (tkd > 0.05 && g) selfLeg = `<i></i><b>${Math.round(clamp((tkd - g.exp) / tkd, 0, 1) * 100)}%</b> zelf gebruikt`;
+    }
     let nowMark = '';
     if (live != null && now >= t0 && now <= t1) {
       const x = X(now).toFixed(1);
@@ -1913,6 +1925,7 @@ class ZonnepanelenCard extends HTMLElement {
         ${axes}
         <path d="${area}" fill="url(#ga)"/>
         ${fcLine}
+        ${selfArea}
         <path d="${line}" fill="none" stroke="url(#gl)" stroke-width="2.2" stroke-linejoin="round"/>
         ${nowMark}
         <line class="cursor" y1="${pad.t}" y2="${Y(0)}"/>
@@ -1921,6 +1934,8 @@ class ZonnepanelenCard extends HTMLElement {
       </svg>
       <div class="tip"></div>
       ${vis.length > 1 ? '' : '<div class="empty">Nog geen opwekking vandaag</div>'}`;
+    let zg = this.$('zgl'); if (!zg && selfLeg) { el.insertAdjacentHTML('beforebegin', '<div id="zgl" class="zgl"></div>'); zg = this.$('zgl'); }
+    if (zg) { zg.innerHTML = selfLeg; zg.hidden = !selfLeg; }
 
     const svg = el.querySelector('svg'), tip = el.querySelector('.tip');
     const cur = el.querySelector('.cursor'), dot = el.querySelector('.hdot');
@@ -2031,7 +2046,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '543';
+const CARD_VERSION = '544';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
