@@ -44,6 +44,14 @@ const areas = {
 const devices = {}, entities = {}, states = {};
 function dev(id, name, area, extra) { devices[id] = Object.assign({ id, name, name_by_user: null, area_id: area, model: 'Test', manufacturer: 'Test' }, extra || {}); }
 // ent(entity_id, state, attributen, { dev, name, hen, fn, pl, reg })  hen = has_entity_name
+// v539: verwachting: Buienradar alleen per dag (zoals de echte koppeling), de tweede bron ook per uur
+function wxFc(id, type) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  if (type === 'daily') return id === 'weather.buienradar' ? [['cloudy', 13, 8, 10, 0], ['rainy', 10, 6, 80, 4.2], ['rainy', 12, 7, 60, 2.1], ['partlycloudy', 15, 9, 20, 0], ['rainy', 11, 5, 70, 3]].map(([c, hi, lo, p, mm], i) => ({ datetime: new Date(d0.getTime() + i * 864e5 + 12 * 36e5).toISOString(), condition: c, temperature: hi, templow: lo, precipitation_probability: p, precipitation: mm })) : [];
+  if (id === 'weather.buienradar') return [];
+  const now = new Date(); now.setMinutes(0, 0, 0);
+  return [...Array(24)].map((_, i) => { const h = (now.getHours() + i) % 24, r = i >= 4 && i <= 6; return { datetime: new Date(now.getTime() + i * 36e5).toISOString(), condition: r ? 'rainy' : h >= 17 || h < 8 ? 'clear-night' : 'partlycloudy', temperature: Math.round(11 + 2 * Math.sin((h - 9) / 24 * 2 * Math.PI)), precipitation_probability: r ? 60 + i * 3 : 5, precipitation: r ? 0.6 : 0 }; });
+}
 function ent(id, state, attrs, r) {
   r = r || {}; const d = r.dev && devices[r.dev], dn = d ? (d.name_by_user || d.name) : '';
   const fn = r.fn !== undefined ? r.fn : (r.hen ? [dn, r.name].filter(Boolean).join(' ') : r.name);
@@ -61,7 +69,12 @@ dev('d_l5', 'Spiegellamp', 'bad'); ent('light.spiegellamp', 'off', { supported_c
 dev('d_c1', 'Rolluik woonkamer', 'woon'); ent('cover.rolluik_woonkamer', 'open', { current_position: 60, device_class: 'shutter', supported_features: 15 }, { dev: 'd_c1', hen: true });
 dev('d_c2', 'Rolluik slaapkamer', 'slaap'); ent('cover.rolluik_slaapkamer', 'closed', { current_position: 0, device_class: 'shutter', supported_features: 15 }, { dev: 'd_c2', hen: true });
 dev('d_th', 'Thermostaat', 'woon'); ent('climate.thermostaat', 'heat', { current_temperature: q.get('tok') ? 19.4 : 20.4, temperature: q.get('tok') ? 19 : 20.5, hvac_action: q.get('ww') ? 'idle' : q.get('tok') ? 'idle' : 'heating', burner_info: q.get('ww') ? '2' : undefined, min_temp: 6, max_temp: 30, target_temp_step: 0.5, preset_mode: 'home', preset_modes: ['home', 'away', 'sleep'], hvac_modes: ['off', 'heat'] }, { dev: 'd_th', hen: true });
-dev('d_wx', 'Buienradar', null); ent('weather.buienradar', q.get('wx') || 'partlycloudy', { temperature: 11.6, humidity: 80, wind_speed: 14, wind_bearing: 220, pressure: 1012, temperature_unit: '°C', wind_speed_unit: 'km/h' }, { dev: 'd_wx', hen: true, pl: 'buienradar' });
+dev('d_wx', 'Buienradar', null); ent('weather.buienradar', q.get('wx') || 'partlycloudy', { temperature: 11.6, apparent_temperature: 9.8, humidity: 80, wind_speed: 14, wind_gust_speed: 26, wind_bearing: 220, pressure: 1012, visibility: 12, visibility_unit: 'km', temperature_unit: '°C', wind_speed_unit: 'km/h' }, { dev: 'd_wx', hen: true, pl: 'buienradar' });
+// v539: weervenster: neerslag 24 uur, regen per 5 minuten (regen=1) en een tweede weerbron met een verwachting per uur
+ent('sensor.buienradar_regen_afgelopen_24_uur', '2.4', { unit_of_measurement: 'mm' }, { dev: 'd_wx', hen: true, pl: 'buienradar', tk: 'rainlast24hour', name: 'Regen afgelopen 24 uur' });
+ent('sensor.buienradar_windkracht', '3', { unit_of_measurement: 'Bft' }, { dev: 'd_wx', hen: true, pl: 'buienradar', tk: 'windforce', name: 'Windkracht' });
+if (q.get('regen')) ent('sensor.buienradar_regen_2u', '12:30;' + [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 80, 95, 105, 112, 108, 100, 92, 85, 77, 70, 0, 0, 0, 0].join(','), {}, { fn: 'Regen 2 uur' });
+ent('weather.forecast_thuis', 'cloudy', { temperature: 11, humidity: 82, pressure: 1012, wind_speed: 13, wind_bearing: 210 }, { fn: 'Forecast Thuis', pl: 'met' });
 ent('sensor.buienradar_temperature', '7.4', { unit_of_measurement: '°C', device_class: 'temperature', state_class: 'measurement' }, { dev: 'd_wx', hen: true, pl: 'buienradar', name: 'Temperatuur' }); // v460: buitentemperatuur voor gas tegenover het weer
 dev('d_sp', 'Koffiezetter', 'keuken'); ent('switch.koffiezetter', 'on', {}, { dev: 'd_sp', hen: true }); ent('sensor.koffiezetter_vermogen', '42', { device_class: 'power', unit_of_measurement: 'W' }, { dev: 'd_sp', hen: true, name: 'Vermogen' });
 dev('d_ms', 'Bewegingssensor', 'slaap'); ent('binary_sensor.bewegingssensor_beweging', 'off', { device_class: 'motion' }, { dev: 'd_ms', hen: true, name: 'Beweging' });
@@ -246,7 +259,7 @@ async function callWS(m) {
   // v461: historie van het weer (temperatuur in de attributen) en van temperatuursensoren, per uur
   if (m.type === 'history/history_during_period') {
     const t0 = new Date(m.start_time).getTime(), t1 = m.end_time ? new Date(m.end_time).getTime() : Date.now(), res = {};
-    (m.entity_ids || []).filter((id) => /^weather\.|temperat/.test(id)).forEach((id) => { const o = []; for (let t = t0; t < t1; t += H) { const v = +(7 + 5 * Math.sin(t / 4e8) + 2 * Math.sin(t / 7e7)).toFixed(1); o.push(id.startsWith('weather.') ? { s: 'cloudy', a: { temperature: v }, lu: t / 1000 } : { s: String(v), lu: t / 1000 }); } res[id] = o; });
+    (m.entity_ids || []).filter((id) => /^weather\.|temperat/.test(id)).forEach((id) => { const o = []; for (let t = t0; t < t1; t += H) { const v = +(7 + 5 * Math.sin(t / 4e8) + 2 * Math.sin(t / 7e7)).toFixed(1); o.push(id.startsWith('weather.') ? { s: 'cloudy', a: { temperature: v, pressure: +(1009 + (t - t0) / H * 0.02).toFixed(1) }, lu: t / 1000 } : { s: String(v), lu: t / 1000 }); } res[id] = o; });
     return res;
   }
   if (m.type === 'recorder/statistics_during_period') {
@@ -287,7 +300,7 @@ const hass = {
   states, entities, devices, areas, floors, language: 'nl', locale: { language: 'nl', number_format: 'language', time_format: '24' }, themes: {}, user: { name: 'Test', is_admin: true },
   config: { time_zone: 'Europe/Amsterdam', unit_system: { temperature: '°C', length: 'km' }, latitude: 0, longitude: 0, version: '2026.11.0' },
   callService: async (...a) => { (window.CALLS ||= []).push(a.slice(0, 3)); return {}; }, callApi, callWS,
-  connection: { subscribeMessage: async () => () => {}, sendMessagePromise: async (m) => callWS(m) },
+  connection: { subscribeMessage: async (cb, m) => { if (m?.type === 'weather/subscribe_forecast') setTimeout(() => cb({ forecast: wxFc(m.entity_id, m.forecast_type) }), 30); return () => {}; }, sendMessagePromise: async (m) => callWS(m) },
   hassUrl: (p) => p, fetchWithAuth: (p) => fetch(p),
 };
 const CONFIG = {

@@ -409,6 +409,7 @@
 | v536 | Camera (telefoon): tik op "Recent" toont een diagnose per camera (wat er in de mediabron van UniFi Protect gevonden is, gekoppeld en geladen); laden ook zonder `fetchWithAuth`. |
 | v537 | Camera: diagnose toont ook de nieuwste gebeurtenis in de mediabron en het tijdverschil van de nieuwste detecties. |
 | v538 | Camera: ook de map "Last 24 Hours" van UniFi Protect ophalen (de nieuwste gebeurtenissen ontbraken in "Last 7 Days"); gevonden plaatjes blijven ook na verversen staan. |
+| v539 | Weervenster vernieuwd (ontwerp A): samenvatting, regen komende 2 uur, per uur, regenkans per dag en tegels voor wind, zon, vochtigheid, luchtdruk, zicht en neerslag. |
 
 ## Volgende stappen
 

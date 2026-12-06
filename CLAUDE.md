@@ -205,6 +205,7 @@ Verdere regels:
 - Alles komt uit **één bron**: heeft Buienradar geen verwachting, dan komt alles van de andere weer-entiteit (bijvoorbeeld Met.no).
 - De temperatuur staat in hele graden. Onder de plaatsnaam (`weather_place`) staat de bron.
 
+- v539 (weervenster, ontwerp A, mockup goedgekeurd): samenvatting `.wqsum` (regen 2 uur, morgen, opvallend zachtere/koudere dag); "Regen komende 2 uur" uit `_rainSeries()` (`rain_now`, anders rechtstreeks `gpsgadget.buienradar.nl/data/raintext` met lat/lng op 2 decimalen, cache 5 min, bij fout 30 min niet opnieuw; zonder reeks alleen een zin uit de Buienradar-sensor `precipitation_forecast_total`); Per uur via `_fcHourly()` (eigen bron, anders de andere weerbron, bijv. Met.no: de Buienradar-koppeling levert alleen per dag); Komende dagen met regenkans (≥ 20%) en een stip op de temperatuur van nu; tegels `.wqt` Wind (kompas, Bft uit `_brVal('windforce')` of berekend), Zon (`sunRS` uit `_homeLL`, boog), Vochtigheid (dauwpunt berekend), Luchtdruk (meter 960–1060, verloop 3 uur via `_pTrendLoad`), Zicht, Neerslag (`rainlast24hour`, anders verwachting vandaag), UV als die er is. `_brVal(key, re)` zoekt Buienradar-sensoren op `translation_key`. Stijl `.wq*`. Mock: verwachting via `subscribeMessage` (`wxFc`), `weather.forecast_thuis` (per uur), `regen=1`; testviews `venster-weer(-regen)`.
 **Afval**
 
 - `_updWaste`, `_wasteList`, `_wasteSheet` en de constante `BINS`, met de types gft, pmd, papier en rest.

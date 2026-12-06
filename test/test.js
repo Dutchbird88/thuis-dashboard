@@ -34,6 +34,7 @@ const VIEWS = [
   ['venster-thermostaat-ok', 'card=thuis&tok=1', 390, (c) => c._openSheet('th')],
   ['venster-thermostaat-historie', 'card=thuis', 390, (c) => { c._openSheet('th'); c.shadowRoot.querySelector('#cvHb').click(); }],
   ['venster-afval', 'card=thuis', 390, (c) => c._openSheet('waste')],
+  ['venster-weer', 'card=thuis', 390, (c) => c._openSheet('wx')], ['venster-weer-regen', 'card=thuis&regen=1', 390, (c) => c._openSheet('wx')],
   ['venster-kamer', 'card=kamers', 390, (c) => c._openSheet('room', 0)],
   ['venster-homepod', 'card=kamers&hp=playing&art=1', 390, (c) => c._openSheet('hp', 'media_player.homepod')],
   ['venster-computer', 'card=thuis&wol=1', 390, (c) => c._openSheet('pc', 'button.computer_wekken')],
