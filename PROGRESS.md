@@ -413,6 +413,7 @@
 | v540 | Nu (telefoon): geen % na een donkere dag, Zelfvoorzienend met "eigen zon"/"van het net", zonadvies zonder advies bij weinig zon, verwachting overal uit dezelfde bron. |
 | v541 | Nu (telefoon): zonadvies alleen bij zonnig of wisselend weer, met een kleinere kop en lagere staafjes. |
 | v542 | Nu (telefoon): Vandaag opgewekt met balk t.o.v. de verwachting; de pagina toont bij openen meteen de laatste gegevens. |
+| v543 | Sneller openen: Energie toont meteen de laatste gegevens; Thuis meteen de agenda (verjaardag, vlucht) en de weersverwachting. |
 
 ## Volgende stappen
 

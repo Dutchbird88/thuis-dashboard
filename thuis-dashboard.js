@@ -98,6 +98,7 @@ const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const relTime = (t) => { const m = (Date.now() - t) / 6e4; if (m < 1) return 'zojuist'; if (m < 60) return `${Math.round(m)} min geleden`;
   const d = new Date(t), now = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = (day(now) - day(d)) / 864e5;
   return dd === 0 ? fmtTime(t) : dd === 1 ? `gisteren ${fmtTime(t)}` : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+const EGC = new Map(); // v543: laatste periode-gegevens van Energie
 const NUC = new Map(); // v542: laatste gegevens van de Nu-kaart per bron (blijft bewaard als HA de kaart opnieuw maakt)
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const dayAdd = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); }; // t + n kalenderdagen (23/25 uur rond zomer-/wintertijd)
@@ -2030,7 +2031,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '542';
+const CARD_VERSION = '543';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3032,9 +3033,27 @@ class VerbruikCard extends HTMLElement {
     return out;
   }
 
+  // v543: laatste periode-gegevens bewaren (geheugen + localStorage voor de standaard Dag), zodat Energie bij openen meteen gevuld is
+  _egCK() { const c = this._config; return [c.import, c.export, c.gas, c.water, c.power].join('|'); }
+  _egRestore(key) {
+    let o = EGC.get(this._egCK() + '#' + key);
+    if (!o && key === 'dag|0') try { const j = JSON.parse(localStorage.getItem('thuis-energie') || 'null'); if (j?.ck === this._egCK()) o = j; } catch (e) { /* geen opslag */ }
+    if (!o || o.key !== key || o.d0 !== startOfDay(Date.now())) return false;
+    this._egD = { ...o, tday: new Map(o.tday || []) };
+    try { this._egHead(); this._egDraw(); this._egCostBlock(); } catch (e) { /* tekent opnieuw na ophalen */ }
+    return true;
+  }
+  _egSave() {
+    const d = this._egD; if (!d) return;
+    const o = { ...d, ck: this._egCK(), d0: startOfDay(Date.now()), tday: [...(d.tday || [])] };
+    EGC.set(o.ck + '#' + d.key, o);
+    if (d.key === 'dag|0') try { localStorage.setItem('thuis-energie', JSON.stringify(o)); } catch (e) { /* vol of geblokkeerd */ }
+  }
+
   async _egLoad(force = false) {
     if (!this._hass || !this.$('eWs')) return;
     const p = this._ep || 'dag', o = this._eo || 0, key = `${p}|${o}`, now = Date.now();
+    if (this._egD?.key !== key) this._egRestore(key);
     const fresh = p === 'nu' ? 30000 : o === 0 ? 60000 : 30 * 60000;
     if (!force && this._egD?.key === key && now - this._egD.at < fresh) return;
     if (this._egBusy === key) return;
@@ -3042,7 +3061,7 @@ class VerbruikCard extends HTMLElement {
     try {
       const d = await this._egFetch(p, o);
       if (`${this._ep}|${this._eo}` !== key) return;
-      this._egD = { ...d, key, at: Date.now() };
+      this._egD = { ...d, key, at: Date.now() }; this._egSave();
       if (!this.shadowRoot.querySelector('.ecw.scrub')) this._egHead();
       this._egDraw();
       this._egCostBlock();
@@ -6086,7 +6105,7 @@ class ThuisCard extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     this._update();
-    if (first) { this._fetchAgenda(); this._hidPull(); }
+    if (first) { this._agendaRestore(); this._fetchAgenda(); this._hidPull(); }
     if (!this._unsubs && this.isConnected) this._subForecast();
     if (this._camEl) this._camEl.hass = hass;
     // camerascherm: alleen bijwerken als de camera zelf verandert (elke update laat beeld en geluid haperen)
@@ -6568,11 +6587,14 @@ class ThuisCard extends HTMLElement {
     // Buienradar heeft soms geen verwachting per uur: dan die van een andere weer-entiteit gebruiken
     const other = Object.keys(this._hass.states).find((k) => k.startsWith('weather.') && k !== id);
     this._fcSrc = {};
+    // v543: de laatste verwachting (hooguit 3 uur oud) meteen tonen tot de nieuwe binnen is
+    if (!this._fc_daily?.length) try { const j = JSON.parse(localStorage.getItem('thuis-weer') || 'null'); if (j?.id === id && Date.now() - j.at < 3 * HOUR) { this._fc_hourly = j.h || []; this._fc_daily = j.d || []; this._fcFrom = j.from || {}; this._updWeather(true); } } catch (e) { /* geen opslag */ }
     const sub = (ent, type) => conn.subscribeMessage((msg) => {
       (this._fcSrc[type] ||= {})[ent] = msg.forecast || [];
       const own = this._fcSrc[type][id] || [], alt = other ? this._fcSrc[type][other] || [] : [];
       const useOwn = (this._fcSrc.daily?.[id] || []).length || (this._fcSrc.hourly?.[id] || []).length;
       ['hourly', 'daily'].forEach((t) => { this['_fc_' + t] = (useOwn ? this._fcSrc[t]?.[id] : this._fcSrc[t]?.[other]) || []; (this._fcFrom ||= {})[t] = useOwn ? id : other; });
+      try { localStorage.setItem('thuis-weer', JSON.stringify({ id, at: Date.now(), h: (this._fc_hourly || []).slice(0, 48), d: this._fc_daily || [], from: this._fcFrom })); } catch (e) { /* vol of geblokkeerd */ }
       this._updWeather(true);
     }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: ent }).catch(() => null);
     this._unsubs = ['hourly', 'daily'].flatMap((type) => [sub(id, type), ...(other ? [sub(other, type)] : [])]);
@@ -7685,7 +7707,19 @@ class ThuisCard extends HTMLElement {
       .then((evs) => evs.map((e) => ({ ...e, cal: c })))
       .catch(() => [])));
     this._events = res.flat();
+    try { localStorage.setItem('thuis-agenda', JSON.stringify({ d0: startOfDay(Date.now()), cals: cals.map((c) => c.entity).join(), ev: this._events })); } catch (e) { /* vol of geblokkeerd */ }
     this._drawAgenda();
+  }
+  // v543: agenda van vandaag uit de opslag, zodat verjaardag- en vluchtkaart bij openen meteen staan
+  _agendaRestore() {
+    if (this._kmode || this._events) return;
+    try {
+      const j = JSON.parse(localStorage.getItem('thuis-agenda') || 'null'), cals = this._calendars();
+      if (j?.d0 === startOfDay(Date.now()) && j.cals === cals.map((c) => c.entity).join()) {
+        const by = new Map(cals.map((c) => [c.entity, c]));
+        this._events = (j.ev || []).map((e) => ({ ...e, cal: by.get(e.cal?.entity) || e.cal })); this._drawAgenda();
+      }
+    } catch (e) { /* geen opslag */ }
   }
   // v359: verjaardagen van vandaag uit de agenda (agenda of afspraak met jarig/verjaardag/birthday); leeftijd uit een jaartal of getal in de titel
   _updBday() {
