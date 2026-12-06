@@ -2005,7 +2005,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '536';
+const CARD_VERSION = '537';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6896,7 +6896,10 @@ class ThuisCard extends HTMLElement {
       const hit = list.reduce((a, x) => (diff(x) < (a ? diff(a) : Infinity) ? x : a), null);
       if (hit && diff(hit) <= 90) { e.cid = hit.cid; todo.push([e, hit.thumb]); }
     }
-    const base = String(DG[id] || '').replace(/ · .*$/, '');
+    // v537: diagnose: nieuwste gebeurtenis in de mediabron en per nieuwste detectie de dichtstbijzijnde (verschil in seconden)
+    const abs = list.filter((x) => x.at != null), nw = abs.length ? Math.max(...abs.map((x) => x.at)) : null;
+    const near = evs.slice(0, 3).map((e) => { const d = new Date(e.t), sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); let b = Infinity, bx = null; for (const x of list) { const v = x.at != null ? (x.at - e.t) / 1000 : x.sec != null ? x.sec - sec : Infinity; if (Math.abs(v) < Math.abs(b)) { b = v; bx = x; } } return `${fmtTime(e.t)} ${e.kind}: ${bx ? `${b > 0 ? '+' : ''}${Math.round(b)} s${bx.at == null ? ' (titel)' : ''}` : '–'}`; }).join(', ');
+    const base = String(DG[id] || '').replace(/ [·(].*$/, '') + (nw ? ` (nieuwste ${new Date(nw).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}; ${list.length - abs.length} zonder id-tijd)` : ' (geen id-tijd)') + ` · ${near}`;
     let ok = 0, bad = 0;
     dg(`${base} · ${todo.length} van ${Math.min(evs.length, 80)} gekoppeld`);
     for (let i = 0; i < todo.length;) {
