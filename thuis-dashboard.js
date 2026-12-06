@@ -2005,7 +2005,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '537';
+const CARD_VERSION = '538';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6852,7 +6852,11 @@ class ThuisCard extends HTMLElement {
           return { at, sec: m ? h * 3600 + +m[2] * 60 + +(m[3] || 0) : null, days: dm ? [+dm[1], +dm[2], +dm[3]] : [], thumb, cid };
         }).filter(Boolean);
         let leaf = [];
-        if (P[id]) leaf = kids(await br(P[id]).catch(() => null));
+        // v538: ook de map "Last 24 Hours": daarin staan de nieuwste gebeurtenissen (die ontbraken in "Last 7 Days")
+        const merge = (a, b) => { const seen = new Set(a.map((c) => c.media_content_id)); return a.concat(b.filter((c) => !seen.has(c.media_content_id))); };
+        let n24 = 0;
+        if (P[id] && !(id + '|1' in P)) delete P[id]; // onthouden door een oudere versie: opnieuw zoeken (dan ook de map van 24 uur)
+        if (P[id]) { const l24 = P[id + '|1'] ? kids(await br(P[id + '|1']).catch(() => null)) : []; n24 = l24.length; leaf = merge(l24, kids(await br(P[id]).catch(() => null))); }
         // v535: levert de onthouden map niets bruikbaars meer (bijv. na een update van HA), dan opnieuw zoeken vanaf het begin
         if (leaf.length && !parse(leaf).length) { leaf = []; delete P[id]; }
         if (!leaf.length) {
@@ -6868,7 +6872,10 @@ class ThuisCard extends HTMLElement {
             step = 'map Alle';
             const r2 = all ? await br(all.media_content_id) : null, rng = kids(r2).find((c) => /recent:7$/.test(c.media_content_id) || /\b7\b/.test(c.title || '')) || kids(r2)[0];
             step = 'map 7 dagen';
-            leaf = rng ? kids(await br(rng.media_content_id)) : [];
+            const r24 = kids(r2).find((c) => /recent:1$/.test(c.media_content_id) || /\b24\b/.test(c.title || ''));
+            const l24 = r24 && r24 !== rng ? kids(await br(r24.media_content_id).catch(() => null)) : []; n24 = l24.length;
+            leaf = merge(l24, rng ? kids(await br(rng.media_content_id)) : []);
+            P[id + '|1'] = r24 ? r24.media_content_id : '';
             if (!leaf.length) dg(`camera gevonden, maar geen gebeurtenissen (mappen: ${kids(r1).map((c) => c.title).slice(0, 5).join(', ') || '–'} › ${kids(r2).map((c) => c.title).slice(0, 5).join(', ') || '–'})`);
             if (rng && leaf.length) { P[id] = rng.media_content_id; try { localStorage.setItem('thuis-ufp-pad', JSON.stringify(P)); } catch (e) { /* */ } }
           }
@@ -6879,7 +6886,7 @@ class ThuisCard extends HTMLElement {
           dg(`${leaf.length} gebeurtenissen, ${leaf.filter((c) => c.thumbnail).length} met plaatje, geen tijd te lezen (voorbeeld: "${String(x.title || '').slice(0, 40)}" · ${String(x.media_content_id || '').replace(/^media-source:\/\/unifiprotect\//, '').slice(0, 50)})`);
           console.warn('thuis-dashboard: geen plaatjes uit UniFi Protect', { items: leaf.length, metPlaatje: leaf.filter((c) => c.thumbnail).length });
         }
-        if (list.length) dg(`${list.length} gebeurtenissen in de mediabron`);
+        if (list.length) dg(`${list.length} gebeurtenissen in de mediabron (24 uur: ${n24})`);
       } catch (e) { list = []; dg(`fout bij ${step}: ${String(e?.message || e?.code || e).slice(0, 100)}`); }
       C[id] = { at: Date.now(), list };
     }
@@ -6888,24 +6895,27 @@ class ThuisCard extends HTMLElement {
     // v535: eerst met de inlog van HA; lukt dat niet, dan via een ondertekend adres (auth/sign_path)
     const signed = (u) => this._hass.callWS({ type: 'auth/sign_path', path: u, expires: 300 }).then((r) => fetch(this._hass.hassUrl ? this._hass.hassUrl(r.path) : r.path)).then(blob).then(url).catch(() => null);
     const I = (this._ufpImg ||= {}), load = (u) => (I[u] ||= (this._hass.fetchWithAuth ? this._hass.fetchWithAuth(u).then(blob).then(url).catch(() => null) : Promise.resolve(null)).then((v) => v || (u.startsWith('/') ? signed(u) : null)));
+    evs = this._cxC?.[id]?.ev || evs; // v538: altijd de huidige gebeurtenissen (de lijst kan intussen ververst zijn)
+    const HT = (this._ufpHit ||= {}), hk = (e) => `${id}|${e.kind}|${e.t}`;
     const todo = [];
     for (const e of evs.slice(0, 80)) {
       if (e.src) continue;
       const d = new Date(e.t), sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
       const diff = (x) => (x.at != null ? Math.abs(x.at - e.t) / 1000 : x.sec != null && (!x.days.length || x.days.includes(d.getDate())) ? Math.abs(x.sec - sec) : Infinity);
       const hit = list.reduce((a, x) => (diff(x) < (a ? diff(a) : Infinity) ? x : a), null);
-      if (hit && diff(hit) <= 90) { e.cid = hit.cid; todo.push([e, hit.thumb]); }
+      if (hit && diff(hit) <= 90) { e.cid = hit.cid; (HT[hk(e)] ||= {}).cid = hit.cid; todo.push([e, hit.thumb]); }
     }
     // v537: diagnose: nieuwste gebeurtenis in de mediabron en per nieuwste detectie de dichtstbijzijnde (verschil in seconden)
     const abs = list.filter((x) => x.at != null), nw = abs.length ? Math.max(...abs.map((x) => x.at)) : null;
-    const near = evs.slice(0, 3).map((e) => { const d = new Date(e.t), sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); let b = Infinity, bx = null; for (const x of list) { const v = x.at != null ? (x.at - e.t) / 1000 : x.sec != null ? x.sec - sec : Infinity; if (Math.abs(v) < Math.abs(b)) { b = v; bx = x; } } return `${fmtTime(e.t)} ${e.kind}: ${bx ? `${b > 0 ? '+' : ''}${Math.round(b)} s${bx.at == null ? ' (titel)' : ''}` : '–'}`; }).join(', ');
-    const base = String(DG[id] || '').replace(/ [·(].*$/, '') + (nw ? ` (nieuwste ${new Date(nw).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}; ${list.length - abs.length} zonder id-tijd)` : ' (geen id-tijd)') + ` · ${near}`;
+    const near = evs.slice(0, 3).map((e) => { const d = new Date(e.t), sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); let b = Infinity; for (const x of list) { const v = x.at != null ? (x.at - e.t) / 1000 : x.sec != null && (!x.days.length || x.days.includes(d.getDate())) ? x.sec - sec : Infinity; if (Math.abs(v) < Math.abs(b)) b = v; } return `${fmtTime(e.t)}: ${Number.isFinite(b) ? `${b > 0 ? '+' : ''}${Math.round(b)} s` : 'niets'}`; }).join(', ');
+    const td = new Date().getDate(), tday = list.filter((x) => x.sec != null && x.days.includes(td)).map((x) => x.sec), last = tday.length ? Math.max(...tday) : null;
+    const base = String(DG[id] || '').replace(/ · .*$/, '') + (nw ? ` · nieuwste ${new Date(nw).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : last != null ? ` · nieuwste vandaag ${String(Math.floor(last / 3600)).padStart(2, '0')}:${String(Math.floor(last / 60) % 60).padStart(2, '0')}` : '') + ` · ${near}`;
     let ok = 0, bad = 0;
     dg(`${base} · ${todo.length} van ${Math.min(evs.length, 80)} gekoppeld`);
     for (let i = 0; i < todo.length;) {
       const n = i === 0 ? 5 : 8, part = todo.slice(i, i + n); i += n; // v479: eerst de 5 nieuwste (die staan in Recent), dan de rest
       const res = await Promise.all(part.map(([, u]) => load(u)));
-      part.forEach(([e], k) => { if (res[k]) { e.src = res[k]; ok++; } else bad++; });
+      part.forEach(([e], k) => { if (res[k]) { e.src = res[k]; HT[hk(e)].src = res[k]; ok++; } else bad++; });
       dg(`${base} · ${todo.length} van ${Math.min(evs.length, 80)} gekoppeld · plaatjes ${ok} geladen${bad ? `, ${bad} mislukt` : ''}`);
       if (this._cxId) this._cxDraw();
     }
@@ -6917,6 +6927,8 @@ class ThuisCard extends HTMLElement {
     const dur = (e) => { const s = Math.round(((e.end ?? now) - e.t) / 1000); return e.end == null ? 'nu' : s < 60 ? `${Math.max(1, s)} s` : `${Math.round(s / 60)} min`; };
     const PL = '<svg viewBox="0 0 24 24"><path d="M7.75 5.5v13l11-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'; // v473: driehoek optisch in het midden (zwaartepunt iets rechts van het midden)
     this._cxRows = [];
+    const HT = this._ufpHit || {}; // v538: gevonden plaatjes en opnames ook op ververste gebeurtenissen zetten
+    [...new Set([...ids, this._cxId])].forEach((id) => (C[id]?.ev || []).forEach((e) => { const h = HT[`${id}|${e.kind}|${e.t}`]; if (h) { e.cid ||= h.cid; e.src ||= h.src; } }));
     if (this._cxHistOn) {
       const c = C[this._cxId], ev = c?.ev || [], ticks = '<div class="pticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>';
       let h = '';
