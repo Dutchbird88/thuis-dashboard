@@ -405,6 +405,7 @@
 | v532 | Vluchtkaart (telefoon) als Live Activity (ontwerp D): kop met logo, vluchtnummer en status, route groot (AMS → BCN met Nederlandse stadsnamen) met de lijn en "nog …" ertussen, onderin vertrek- en landingstijd. |
 | v533 | Vluchtkaart (telefoon) weer in de opbouw van de apparaatkaarten (H1): rechts groot hoe lang nog met de landingstijd en afwijking, onderin de balk met een vliegtuigje. |
 | v534 | Nu (telefoon): zonadvies onder Vandaag opgewekt/Zelfvoorzienend: verwachte zon per uur en de beste tijd om te wassen of te laden (overdag vandaag, daarna morgen). |
+| v535 | Camera (telefoon): plaatjes in Recent robuuster ophalen uit UniFi Protect (tijd uit het event-id, plaatje-adres zelf maken, onthouden map vernieuwen, ondertekend adres als terugval). |
 
 ## Volgende stappen
 

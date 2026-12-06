@@ -2005,7 +2005,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '534';
+const CARD_VERSION = '535';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6835,8 +6835,21 @@ class ThuisCard extends HTMLElement {
       // v479: de map "Last 7 Days" per camera onthouden (localStorage thuis-ufp-pad): daarna 1 opvraging in plaats van 5
       let P = {}; try { P = JSON.parse(localStorage.getItem('thuis-ufp-pad') || '{}'); } catch (e) { /* */ }
       try {
+        // v535: van elk item tijd, plaatje en opname; tijd uit de titel, anders uit het event-id van UniFi (24 hex, de eerste 8 = unix-seconden)
+        const parse = (arr) => arr.map((c) => {
+          const cid = String(c.media_content_id || ''), em = cid.match(/unifiprotect\/([^:/]+):event:([0-9a-f]+)$/i);
+          const thumb = c.thumbnail || (em ? `/api/unifiprotect/thumbnail/${em[1]}/${em[2]}` : null);
+          if (!thumb) return null;
+          const at = em && /^[0-9a-f]{24}$/i.test(em[2]) ? parseInt(em[2].slice(0, 8), 16) * 1000 : null;
+          const t = String(c.title || ''), m = t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i), dm = t.match(/(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})/);
+          if (!m && !at) return null;
+          let h = m ? +m[1] : 0; if (m?.[4] && /pm/i.test(m[4]) && h < 12) h += 12; if (m?.[4] && /am/i.test(m[4]) && h === 12) h = 0;
+          return { at, sec: m ? h * 3600 + +m[2] * 60 + +(m[3] || 0) : null, days: dm ? [+dm[1], +dm[2], +dm[3]] : [], thumb, cid };
+        }).filter(Boolean);
         let leaf = [];
         if (P[id]) leaf = kids(await br(P[id]).catch(() => null));
+        // v535: levert de onthouden map niets bruikbaars meer (bijv. na een update van HA), dan opnieuw zoeken vanaf het begin
+        if (leaf.length && !parse(leaf).length) { leaf = []; delete P[id]; }
         if (!leaf.length) {
           const root = await br('media-source://unifiprotect');
           let cam = findCam(kids(root));
@@ -6848,23 +6861,23 @@ class ThuisCard extends HTMLElement {
             if (rng && leaf.length) { P[id] = rng.media_content_id; try { localStorage.setItem('thuis-ufp-pad', JSON.stringify(P)); } catch (e) { /* */ } }
           }
         }
-        list = leaf.filter((c) => c.thumbnail).map((c) => {
-          const t = String(c.title || ''), m = t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?/i), dm = t.match(/(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})/);
-          if (!m) return null;
-          let h = +m[1]; if (m[4] && /pm/i.test(m[4]) && h < 12) h += 12; if (m[4] && /am/i.test(m[4]) && h === 12) h = 0;
-          return { sec: h * 3600 + +m[2] * 60 + +(m[3] || 0), days: dm ? [+dm[1], +dm[2], +dm[3]] : [], thumb: c.thumbnail, cid: c.media_content_id };
-        }).filter(Boolean);
+        list = parse(leaf);
+        if (!list.length && leaf.length) console.warn('thuis-dashboard: geen plaatjes uit UniFi Protect', { items: leaf.length, metPlaatje: leaf.filter((c) => c.thumbnail).length });
       } catch (e) { list = []; }
       C[id] = { at: Date.now(), list };
     }
     if (!list.length) return;
-    const I = (this._ufpImg ||= {}), load = (u) => (I[u] ||= this._hass.fetchWithAuth(u).then((r) => (r.ok && /^image\//.test(r.headers.get('content-type') || '') ? r.blob() : null)).then((b) => (b && b.size > 100 ? URL.createObjectURL(b) : null)).catch(() => null));
+    const blob = (r) => (r?.ok && /^image\//.test(r.headers.get('content-type') || '') ? r.blob() : null), url = (b) => (b && b.size > 100 ? URL.createObjectURL(b) : null);
+    // v535: eerst met de inlog van HA; lukt dat niet, dan via een ondertekend adres (auth/sign_path)
+    const signed = (u) => this._hass.callWS({ type: 'auth/sign_path', path: u, expires: 300 }).then((r) => fetch(this._hass.hassUrl ? this._hass.hassUrl(r.path) : r.path)).then(blob).then(url).catch(() => null);
+    const I = (this._ufpImg ||= {}), load = (u) => (I[u] ||= this._hass.fetchWithAuth(u).then(blob).then(url).catch(() => null).then((v) => v || (u.startsWith('/') ? signed(u) : null)));
     const todo = [];
     for (const e of evs.slice(0, 80)) {
       if (e.src) continue;
       const d = new Date(e.t), sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
-      const hit = list.filter((x) => (!x.days.length || x.days.includes(d.getDate()))).sort((a, b) => Math.abs(a.sec - sec) - Math.abs(b.sec - sec))[0];
-      if (hit && Math.abs(hit.sec - sec) <= 90) { e.cid = hit.cid; todo.push([e, hit.thumb]); }
+      const diff = (x) => (x.at != null ? Math.abs(x.at - e.t) / 1000 : x.sec != null && (!x.days.length || x.days.includes(d.getDate())) ? Math.abs(x.sec - sec) : Infinity);
+      const hit = list.reduce((a, x) => (diff(x) < (a ? diff(a) : Infinity) ? x : a), null);
+      if (hit && diff(hit) <= 90) { e.cid = hit.cid; todo.push([e, hit.thumb]); }
     }
     for (let i = 0; i < todo.length;) {
       const n = i === 0 ? 5 : 8, part = todo.slice(i, i + n); i += n; // v479: eerst de 5 nieuwste (die staan in Recent), dan de rest
