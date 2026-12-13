@@ -424,6 +424,7 @@
 | v551 | Vluchtkaart (telefoon, keuze A): gate achter de status uit Flightradar24 (gepland = vertrekgate, onderweg = aankomstgate, geland = bagageband, anders aankomstgate); alleen als die bekend is. |
 | v552 | Vluchtkaart (telefoon): gate als geel bordje (zoals Schiphol) rechts onder de grote tijd; gepland vertrekgate, onderweg/geland aankomstgate (geen bagageband); onderweg de landingstijd naast de status. |
 | v553 | Vluchtkaart (telefoon, keuze A): vliegtuigje op de voortgangsbalk 28 px (was 22), precies in het midden van de balk. |
+| v554 | Vluchtkaart (telefoon): bordje "Gate D7" zoals Schiphol (woord Gate gewoon, code vet); geland met gate: "Geland · Op tijd" (of de afwijking) naast de status, rechts alleen tijd en bordje. |
 
 ## Volgende stappen
 

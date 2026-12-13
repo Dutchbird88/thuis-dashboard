@@ -166,6 +166,7 @@ Verdere regels:
 
 **Vluchtkaart (v423, alleen telefoon)**
 
+- v554 (mockup akkoord): bordje = "Gate <b>D7</b>" zoals op Schiphol (`.gbd` tekst `#2F3740`, "Gate" 500, code 800); geland met gate: rechts alleen tijd en bordje, links "Geland · Op tijd" / "· 16 min eerder" / oranje "· 25 min later" (`.fgt .fl8`); zonder gate de oude regels.
 - v553 (keuze A): vliegtuigje op de balk `.fpb svg` 28 px (margin −14/−15 px, `clamp(14px, …)`), verticaal precies in het midden van de balk (gemeten). Getoond en niet gekozen: 34 px (B).
 - v552 (keuze A met aanpassingen van de gebruiker, vervangt de tekst van v551): de gate als geel bordje zoals op Schiphol (`.gbd`, `#F5C84C`, zwarte vette letters, 22 px hoog) rechts onder de grote tijd op de plek van de eerste regel; gepland = `airport_origin_gate`, onderweg en geland = `airport_destination_gate` (geen bagageband, gebruiker); onderweg staat "· Landt HH:MM" dan naast de status (`.fgt`), zodat de kaart niet hoger wordt. Zonder gate de gewone regel. Getoond en niet gekozen: B (bordje met tekst ernaast).
 - v551 (keuze A, mockup): achter de status `.fgt` "· Gate D7" uit Flightradar24 (`airport_origin_gate` bij gepland, `airport_destination_gate` onderweg, `airport_destination_baggage` = "Band 2" na de landing, anders de aankomstgate; voorloopnullen weg, ook bewaard in `thuis-vlucht`); zonder waarde niets. Schiphol.nl zelf uitlezen kan niet (CORS; de Schiphol-API vraagt een sleutel). Getoond en niet gekozen: B (extra regel vertrek-/aankomstgate onderin).

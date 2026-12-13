@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '553';
+const CARD_VERSION = '554';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5842,7 +5842,7 @@ const HPSTYLE = `
   #flt#flt.was:has(> .wx.ok) { background: #1e3b2b !important; border-color: #33604a !important; } #flt#flt.was:has(.wx)::before, #flt#flt.was:has(.wx)::after { display: none !important; }
   /* v533 (keuze H1): opbouw van de apparaatkaarten, balk met vliegtuigje */
   .wx.flx .wxi svg { width: 44px; height: 44px; } .wx.flx .flogo { display: block; width: 44px; height: 44px; border-radius: 12px; background: #fff; overflow: hidden; padding: 5px; box-sizing: border-box; } .wx.flx .flogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .wx.nw.flx .wxm .st { color: #85ADE3; } .wx.nw.flx.off .wxm .st { color: #9AA8BA; } .wx.nw.flx.ok .wxm .st { color: #8BE6AC; } .wx.nw.flx .wxm .st .fgt { color: #C3CDDB; font-weight: 500; margin-left: -2px; } .wx.nw.flx .wxs .gbd { display: inline-flex; align-items: center; height: 22px; margin: 3px 0 1px; padding: 0 7px; border-radius: 5px; background: #F5C84C; color: #111; font-style: normal; font-weight: 800; font-size: 14px; letter-spacing: .2px; line-height: 1; }
+  .wx.nw.flx .wxm .st { color: #85ADE3; } .wx.nw.flx.off .wxm .st { color: #9AA8BA; } .wx.nw.flx.ok .wxm .st { color: #8BE6AC; } .wx.nw.flx .wxm .st .fgt { color: #C3CDDB; font-weight: 500; margin-left: -2px; } .wx.nw.flx .wxs .gbd { display: inline-flex; align-items: center; height: 22px; margin: 3px 0 1px; padding: 0 7px; border-radius: 5px; background: #F5C84C; color: #111; font-style: normal; font-weight: 500; font-size: 14px; letter-spacing: .2px; line-height: 1; gap: 4px; color: #2F3740; } .wx.nw.flx .wxs .gbd b { display: inline; font-size: inherit; font-weight: 800; color: #2F3740; } .wx.nw.flx .wxm .st .fgt .fl8 { color: #EBA879; font-weight: 600; }
   .wx.nw.flx .wxs > span b.fe { color: #8BE6AC; font-weight: 600; } .wx.nw.flx .wxs > span b.fl8 { color: #EBA879; font-weight: 600; }
   .wx.nw.flx .wxb.fpb { position: relative; overflow: visible !important; } .wx.nw.flx .wxb.fpb i { background: #94BBEE !important; } .wx.nw.flx.ok .wxb.fpb i { background: #8BE6AC !important; }
   .wx.nw.flx .wxb.fpb svg { position: absolute; top: 50%; width: 28px !important; height: 28px !important; margin: -14px 0 0 -15px; fill: #fff; filter: drop-shadow(0 0 3px #0f1828) drop-shadow(0 0 2px #0f1828); } /* vliegtuig in de svg gedraaid (v431: geen CSS-rotatie, Safari) */
@@ -8661,13 +8661,15 @@ class ThuisCard extends HTMLElement {
       // v552 (keuze A + aanpassingen): de gate als geel bordje zoals op Schiphol, rechts onder de grote tijd op de plek van de eerste regel; gepland = vertrekgate,
       // onderweg en geland = aankomstgate (geen bagageband); onderweg staat de landingstijd dan naast de status. Zonder gate blijft de gewone regel
       const gv = (v) => { const t = esc(v).trim(); return /^\d+$/.test(t) ? String(+t) : t; }, gate = landed || flying ? gv(f?.airport_destination_gate) : gv(f?.airport_origin_gate);
-      const gb = gate ? `<span class="gbd">${gate}</span>` : '';
-      const lines = landed ? [gb || `Geland · ${since < 1 ? 'zojuist' : `${wxDur(since)} geleden`}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>']
+      const gb = gate ? `<span class="gbd">Gate <b>${gate}</b></span>` : '';
+      // v554: geland met gate: "Op tijd" of de afwijking naast de status, rechts alleen de tijd en het bordje
+      const stx = !gate ? '' : flying ? `· Landt ${dt(arr)}` : landed ? `· ${!dl ? 'Op tijd' : delay > 0 ? `<span class="fl8">${delay} min later</span>` : `${-delay} min eerder`}` : '';
+      const lines = landed ? (gb ? [gb] : [`Geland · ${since < 1 ? 'zojuist' : `${wxDur(since)} geleden`}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>'])
         : flying ? [gb || `Landt ${dt(arr)}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>']
         : [gb || `Vertrek · ${dep - now < 60000 ? 'nu' : `over ${wxDur((dep - now) / 60000)}`}`, dtx(Math.round((dep - sDep) / 60000))];
       const title = dcn || esc(dc) || esc(nice), sub2 = oc && dc ? `${esc(nice)} · ${esc(oc)} → ${esc(dc)}` : esc(nice);
       const bar = `<div class="wxb fpb"><i style="width:${pc}%"></i><svg style="left:clamp(14px, ${pc}%, calc(100% - 14px))" viewBox="0 -0.5 24 24"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>`;
-      html = `<div class="wx nw flx ${st}"><div class="wxi">${ic}</div><div class="wxm"><b>${title}</b><em>${sub2}</em><span class="st">${pill}${gate && flying ? `<span class="fgt">· Landt ${dt(arr)}</span>` : ''}</span></div><div class="wxs"><span class="big">${big}</span>${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${bar}</div>`;
+      html = `<div class="wx nw flx ${st}"><div class="wxi">${ic}</div><div class="wxm"><b>${title}</b><em>${sub2}</em><span class="st">${pill}${stx ? `<span class="fgt">${stx}</span>` : ''}</span></div><div class="wxs"><span class="big">${big}</span>${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${bar}</div>`;
       show = true; this._fltUrl = `https://www.flightradar24.com/${encodeURIComponent(String(f?.callsign || fno).replace(/\s/g, ''))}`; sig = `${fno}|${startOfDay(x.s)}|${st}`; break; // v425: weggeveegd komt terug bij een nieuwe stand (gepland → onderweg → geland)
     }
     box.hidden = !show;
