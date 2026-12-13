@@ -421,6 +421,7 @@
 | v548 | Neutrale en uitgeschakelde kaarten op Thuis/Kamers lichter (`#1a2740`→`#162236`, rand `#34465F`). |
 | v549 | v548 teruggedraaid (gebruiker: te licht); weer `#132036`→`#0f1828` zoals de tegels op Nu. |
 | v550 | Vensters op de telefoon donkerder: `#0a111d` (was `#111827`), zo donker als de pagina, zodat kaarten die uit staan loskomen (keuze B). |
+| v551 | Vluchtkaart (telefoon, keuze A): gate achter de status uit Flightradar24 (gepland = vertrekgate, onderweg = aankomstgate, geland = bagageband, anders aankomstgate); alleen als die bekend is. |
 
 ## Volgende stappen
 

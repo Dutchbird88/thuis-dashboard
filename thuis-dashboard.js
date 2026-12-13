@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '550';
+const CARD_VERSION = '551';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5842,7 +5842,7 @@ const HPSTYLE = `
   #flt#flt.was:has(> .wx.ok) { background: #1e3b2b !important; border-color: #33604a !important; } #flt#flt.was:has(.wx)::before, #flt#flt.was:has(.wx)::after { display: none !important; }
   /* v533 (keuze H1): opbouw van de apparaatkaarten, balk met vliegtuigje */
   .wx.flx .wxi svg { width: 44px; height: 44px; } .wx.flx .flogo { display: block; width: 44px; height: 44px; border-radius: 12px; background: #fff; overflow: hidden; padding: 5px; box-sizing: border-box; } .wx.flx .flogo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .wx.nw.flx .wxm .st { color: #85ADE3; } .wx.nw.flx.off .wxm .st { color: #9AA8BA; } .wx.nw.flx.ok .wxm .st { color: #8BE6AC; }
+  .wx.nw.flx .wxm .st { color: #85ADE3; } .wx.nw.flx.off .wxm .st { color: #9AA8BA; } .wx.nw.flx.ok .wxm .st { color: #8BE6AC; } .wx.nw.flx .wxm .st .fgt { color: #C3CDDB; font-weight: 500; margin-left: -2px; }
   .wx.nw.flx .wxs > span b.fe { color: #8BE6AC; font-weight: 600; } .wx.nw.flx .wxs > span b.fl8 { color: #EBA879; font-weight: 600; }
   .wx.nw.flx .wxb.fpb { position: relative; overflow: visible !important; } .wx.nw.flx .wxb.fpb i { background: #94BBEE !important; } .wx.nw.flx.ok .wxb.fpb i { background: #8BE6AC !important; }
   .wx.nw.flx .wxb.fpb svg { position: absolute; top: 50%; width: 22px !important; height: 22px !important; margin: -11px 0 0 -12px; fill: #fff; filter: drop-shadow(0 0 3px #0f1828) drop-shadow(0 0 2px #0f1828); } /* vliegtuig in de svg gedraaid (v431: geen CSS-rotatie, Safari) */
@@ -8616,7 +8616,7 @@ class ThuisCard extends HTMLElement {
       // v427: alleen de vlucht van deze afspraak (niet die van morgen met hetzelfde nummer): geplande vertrektijd binnen 12 uur van de afspraak
       let f = list.find((y) => [y.flight_number, y.callsign].some((v) => String(v || '').toUpperCase().replace(/\s/g, '') === fno) && (!y.time_scheduled_departure || Math.abs(y.time_scheduled_departure * 1000 - x.s) < 12 * HOUR));
       // v426: laatste live gegevens bewaren; na de landing haalt Flightradar24 (auto-cleanup) de vlucht uit de lijst
-      const KEEP = ['flight_number', 'callsign', 'airport_origin_timezone_offset', 'airport_destination_timezone_offset', 'airline_short', 'aircraft_model', 'airport_origin_code_iata', 'airport_origin_city', 'airport_origin_terminal', 'airport_destination_code_iata', 'airport_destination_city', 'time_scheduled_departure', 'time_scheduled_arrival', 'time_real_departure', 'time_estimated_departure', 'time_real_arrival', 'time_estimated_arrival', 'on_ground'];
+      const KEEP = ['flight_number', 'callsign', 'airport_origin_timezone_offset', 'airport_destination_timezone_offset', 'airline_short', 'aircraft_model', 'airport_origin_code_iata', 'airport_origin_city', 'airport_origin_terminal', 'airport_origin_gate', 'airport_destination_gate', 'airport_destination_baggage', 'airport_destination_code_iata', 'airport_destination_city', 'time_scheduled_departure', 'time_scheduled_arrival', 'time_real_departure', 'time_estimated_departure', 'time_real_arrival', 'time_estimated_arrival', 'on_ground'];
       let kept = {}; try { kept = JSON.parse(localStorage.getItem('thuis-vlucht') || '{}'); } catch (e) { /* geen opslag */ }
       // v432: na de landing stuurt Flightradar24 de vlucht soms zonder tijden; dan aanvullen met wat al bewaard was
       if (f && kept[fno]?.day === day0) { const m = { ...f }; KEEP.forEach((n) => { if (m[n] == null && kept[fno][n] != null) m[n] = kept[fno][n]; }); f = m; }
@@ -8661,9 +8661,12 @@ class ThuisCard extends HTMLElement {
       const lines = landed ? [`Geland · ${since < 1 ? 'zojuist' : `${wxDur(since)} geleden`}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>']
         : flying ? [`Landt ${dt(arr)}`, dl ? dtx(delay) : '<b class="fe">Op tijd</b>']
         : [`Vertrek · ${dep - now < 60000 ? 'nu' : `over ${wxDur((dep - now) / 60000)}`}`, dtx(Math.round((dep - sDep) / 60000))];
+      // v551 (keuze A): de gate achter de status: gepland = vertrekgate, onderweg = aankomstgate, geland = bagageband (anders de aankomstgate); alleen als Flightradar24 hem kent
+      const gv = (v) => { const t = esc(v).trim(); return /^\d+$/.test(t) ? String(+t) : t; }, gd = gv(f?.airport_destination_gate), bg = gv(f?.airport_destination_baggage);
+      const gate = landed ? (bg ? `Band ${bg}` : gd ? `Gate ${gd}` : '') : flying ? (gd ? `Gate ${gd}` : '') : (gv(f?.airport_origin_gate) ? `Gate ${gv(f?.airport_origin_gate)}` : '');
       const title = dcn || esc(dc) || esc(nice), sub2 = oc && dc ? `${esc(nice)} · ${esc(oc)} → ${esc(dc)}` : esc(nice);
       const bar = `<div class="wxb fpb"><i style="width:${pc}%"></i><svg style="left:clamp(11px, ${pc}%, calc(100% - 11px))" viewBox="0 -0.5 24 24"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>`;
-      html = `<div class="wx nw flx ${st}"><div class="wxi">${ic}</div><div class="wxm"><b>${title}</b><em>${sub2}</em><span class="st">${pill}</span></div><div class="wxs"><span class="big">${big}</span>${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${bar}</div>`;
+      html = `<div class="wx nw flx ${st}"><div class="wxi">${ic}</div><div class="wxm"><b>${title}</b><em>${sub2}</em><span class="st">${pill}${gate ? `<span class="fgt">· ${gate}</span>` : ''}</span></div><div class="wxs"><span class="big">${big}</span>${lines.filter(Boolean).map((l) => `<span>${l}</span>`).join('')}</div>${bar}</div>`;
       show = true; this._fltUrl = `https://www.flightradar24.com/${encodeURIComponent(String(f?.callsign || fno).replace(/\s/g, ''))}`; sig = `${fno}|${startOfDay(x.s)}|${st}`; break; // v425: weggeveegd komt terug bij een nieuwe stand (gepland → onderweg → geland)
     }
     box.hidden = !show;
