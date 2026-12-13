@@ -422,6 +422,7 @@
 | v549 | v548 teruggedraaid (gebruiker: te licht); weer `#132036`→`#0f1828` zoals de tegels op Nu. |
 | v550 | Vensters op de telefoon donkerder: `#0a111d` (was `#111827`), zo donker als de pagina, zodat kaarten die uit staan loskomen (keuze B). |
 | v551 | Vluchtkaart (telefoon, keuze A): gate achter de status uit Flightradar24 (gepland = vertrekgate, onderweg = aankomstgate, geland = bagageband, anders aankomstgate); alleen als die bekend is. |
+| v552 | Vluchtkaart (telefoon): gate als geel bordje (zoals Schiphol) rechts onder de grote tijd; gepland vertrekgate, onderweg/geland aankomstgate (geen bagageband); onderweg de landingstijd naast de status. |
 
 ## Volgende stappen
 
