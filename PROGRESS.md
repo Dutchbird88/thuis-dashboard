@@ -418,7 +418,8 @@
 | v545 | Nu (telefoon): "zelf gebruikt" weer uit de grafiek Vandaag gehaald (te druk). |
 | v546 | Lettertype overal (telefoon en computer): systeemletter SF Pro (iPhone/Mac), Segoe UI (Windows) via `FONT`/`FONTCSS`; was Roboto van HA. |
 | v547 | Kruisje (✕) in de vensters weer even groot: sluitknoppen houden de letter van HA (SF Pro tekent ✕ kleiner). |
-| v548 | Neutrale en uitgeschakelde kaarten op Thuis, Kamers en in het kamervenster iets lichter (`#1a2740`→`#162236`, rand `#34465F`, keuze A), zodat ze niet wegvallen tegen het venster. |
+| v548 | Neutrale en uitgeschakelde kaarten op Thuis/Kamers lichter (`#1a2740`→`#162236`, rand `#34465F`). |
+| v549 | v548 teruggedraaid (gebruiker: te licht); weer `#132036`→`#0f1828` zoals de tegels op Nu. |
 
 ## Volgende stappen
 
