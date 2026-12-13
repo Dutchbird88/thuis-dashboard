@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '549';
+const CARD_VERSION = '550';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -2384,7 +2384,7 @@ const EGSTYLE = `
   .ch svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; }
   .egbg { display: block; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
   .egbg.up { opacity: 1; pointer-events: auto; }
-  .egsh { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: calc(100vh - env(safe-area-inset-top, 0px) - 40px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: #111827; color: var(--text); border-radius: 26px 26px 0 0; border-top: 1px solid rgba(255,255,255,.08); padding: 8px 16px calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1); visibility: hidden; }
+  .egsh { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: calc(100vh - env(safe-area-inset-top, 0px) - 40px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; background: #0a111d; color: var(--text); border-radius: 26px 26px 0 0; border-top: 1px solid rgba(255,255,255,.08); padding: 8px 16px calc(28px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1); visibility: hidden; }
   .egsh.up { transform: none; visibility: visible; } .egsh::-webkit-scrollbar { display: none; }
   .egrab { width: 40px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.2); margin: 0 auto 10px; }
   .eshh { display: grid; grid-template-columns: 34px 1fr 36px; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 18px; } .eshh .gl3 { width: 30px; height: 30px; }
@@ -3876,7 +3876,7 @@ const AXSTYLE = `
   .axr .v { font-size: 15px; color: #9AA8BA; text-align: right; white-space: nowrap; } .axr .v.t { color: #83CFC3; } .axr .v.g { color: #8BE6AC; } .axr .v.o { color: #EBA879; } .axch { width: 12px; height: 12px; color: #56637a; }
   :host(:not([data-th])) .axsh { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none; }
   .axsh .axbg { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
-  .axsh .axpn { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; scrollbar-width: none; border-radius: 22px 22px 0 0; background: #111827; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; }
+  .axsh .axpn { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; scrollbar-width: none; border-radius: 22px 22px 0 0; background: #0a111d; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s .3s; }
   .axsh .axpn::-webkit-scrollbar { display: none; }
   :host(:not([data-th])) .axsh.open { pointer-events: auto; } .axsh.open .axbg { opacity: 1; } .axsh.open .axpn { transform: none; visibility: visible; transition-delay: 0s; }
   .axgrab { width: 38px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.2); margin: 0 auto 6px; }
@@ -5590,9 +5590,9 @@ const PRESETS = {
 
 /* rustiger (telefoon): effen vlakken, geen gekleurde gloed; kleur alleen waar hij iets betekent */
 const CALM = `@media (max-width: 600px) {
-  .sheet:not(.lamp):not(.therm), .sheet.full:not(.lamp):not(.therm) { background: #111827 !important; } /* v243: thermostaat en lamp houden hun eigen kleur */
+  .sheet:not(.lamp):not(.therm), .sheet.full:not(.lamp):not(.therm) { background: #0a111d !important; } /* v243: thermostaat en lamp houden hun eigen kleur */
   .cvh span { color: var(--muted) !important; font-weight: 500 !important; } .sheet.therm.hot .cvh span { color: rgba(255,255,255,.82) !important; }
-  :host(:not([data-th])) .sheet.full.therm, :host(:not([data-th])) .sheet.full.therm.hot { background: #111827 !important; } /* v530: thermostaat effen zoals de andere vensters; de boog krijgt de kleur */
+  :host(:not([data-th])) .sheet.full.therm, :host(:not([data-th])) .sheet.full.therm.hot { background: #0a111d !important; } /* v530: thermostaat effen zoals de andere vensters; de boog krijgt de kleur */
   :host(:not([data-th])) .therm.hot #thArc { filter: none; } :host(:not([data-th])) .therm.hot .tht { color: #ffb067 !important; } :host(:not([data-th])) .therm.hot .thl { color: rgba(255,255,255,.75); } :host(:not([data-th])) .therm.hot .thp { background: rgba(0,0,0,.25); }
   :host(:not([data-th])) .sheet.therm .hh button { color: #9AA8BA; }
   .was.xchg, .was.xchg.evon, .mstack > .was.xchg { background: #141c2b !important; border: 1px solid rgba(255,255,255,.07) !important; box-shadow: none !important; }
@@ -5762,7 +5762,7 @@ const CXSTYLE = `
 #cFull .cxgrab, #cFull .cxhb, #cFull .cxx, #cFull .cxti, .cxcams, .cxctl, .cxbody, .cxtag, .cxfs { display: none; } .cxv, .cxsh { display: contents; }
 @media (max-width: 600px) {
   #cFull.cfull { display: block; z-index: 60; padding: 0; overflow: hidden; background: rgba(3,6,12,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #f5f7fc; } /* v471: venster zoals lamp/rolluik */
-  .cxsh { display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100vh - env(safe-area-inset-top, 0px) - 30px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; border-radius: 28px 28px 0 0; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: #111827; border-top: 1px solid rgba(130,170,255,.18); box-shadow: 0 -20px 40px rgba(0,0,0,.5); color: var(--text, #f5f7fc); transition: transform .2s; animation: shup .28s cubic-bezier(.3,.7,.2,1); scrollbar-width: none; } .cxsh::-webkit-scrollbar { display: none; }
+  .cxsh { display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100vh - env(safe-area-inset-top, 0px) - 30px); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; border-radius: 28px 28px 0 0; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: #0a111d; border-top: 1px solid rgba(130,170,255,.18); box-shadow: 0 -20px 40px rgba(0,0,0,.5); color: var(--text, #f5f7fc); transition: transform .2s; animation: shup .28s cubic-bezier(.3,.7,.2,1); scrollbar-width: none; } .cxsh::-webkit-scrollbar { display: none; }
   #cFull .cxgrab { display: block; width: 40px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.25); margin: 0 auto 10px; }
   #cFull .cxhb { display: grid; } #cFull .cxx { display: grid; position: absolute; right: 16px; top: 14px; background: none; color: rgba(255,255,255,.7); font-size: 19px; }
   #cFull .cxti { display: block; } #cFull .cxti b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 34px; }
@@ -7297,7 +7297,7 @@ class ThuisCard extends HTMLElement {
     const line = seg.join(' '), last = P[P.length - 1];
     const band = (v, t) => (v < mx ? `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.1)" stroke-dasharray="3 4"/>${big ? `<text x="${W - 2}" y="${+y(v) - 4}" text-anchor="end" font-size="10" fill="#7f8aa0">${t}</text>` : ''}` : '');
     const ax = big ? [0, mx / 2, mx].map((v) => `<text x="0" y="${v ? +y(v) + 10 : H - 2}" font-size="9.5" fill="#6b7587">${fmt(v)}</text>`).join('') : '';
-    return `<svg class="lxsv" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="lxg${big ? 1 : 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc83d" stop-opacity=".32"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient></defs>${band(10, 'donker ↓')}${band(100, 'helder ↑')}${band(1000, 'zonnig ↑')}${ax}<path d="${line} V${H} H${x(Math.max(d0, P[0][0]))}Z" fill="url(#lxg${big ? 1 : 0})"/><path d="${line}" fill="none" stroke="#ffc83d" stroke-width="${big ? 2 : 1.6}" stroke-linejoin="round"/>${big && now < dayAdd(d0, 1) ? `<circle cx="${x(end)}" cy="${y(last[1])}" r="4" fill="#ffc83d" stroke="#111827" stroke-width="2"/>` : ''}</svg>`;
+    return `<svg class="lxsv" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="lxg${big ? 1 : 0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc83d" stop-opacity=".32"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient></defs>${band(10, 'donker ↓')}${band(100, 'helder ↑')}${band(1000, 'zonnig ↑')}${ax}<path d="${line} V${H} H${x(Math.max(d0, P[0][0]))}Z" fill="url(#lxg${big ? 1 : 0})"/><path d="${line}" fill="none" stroke="#ffc83d" stroke-width="${big ? 2 : 1.6}" stroke-linejoin="round"/>${big && now < dayAdd(d0, 1) ? `<circle cx="${x(end)}" cy="${y(last[1])}" r="4" fill="#ffc83d" stroke="#0a111d" stroke-width="2"/>` : ''}</svg>`;
   }
   // fases (donker/schemerig/helder/zonnig); korte uitschieters (< 10 min) tellen niet als wissel
   _luxPhases(pts, d0, end) {
@@ -9078,7 +9078,7 @@ class ThuisCard extends HTMLElement {
         const step = hi - lo > 5 ? 2 : 1;
         for (let v = lo; v <= hi; v += step) svgS += `<line x1="0" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.06)"/><text x="${W - PR + 6}" y="${(Y(v) + 3.5).toFixed(1)}">${v}°</text>`;
         svgS += `<path d="${dl} L${xe.toFixed(1)} ${B} L${pts[0][0].toFixed(1)} ${B}Z" fill="url(#thgF)"/>${dt ? `<path d="${dt}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.4" stroke-dasharray="3 4"/>` : ''}<path d="${dl}" fill="none" stroke="url(#thgL)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-        if (!off) svgS += `<g id="thgNow"><line x1="${xe.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.18)"/><circle cx="${xe.toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="5" fill="#ffb067" stroke="#111827" stroke-width="2.5"/></g>`;
+        if (!off) svgS += `<g id="thgNow"><line x1="${xe.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.18)"/><circle cx="${xe.toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="5" fill="#ffb067" stroke="#0a111d" stroke-width="2.5"/></g>`;
         // strook: ketel aan
         svgS += `<rect x="0" y="${B + 10}" width="${W - PR}" height="8" rx="4" fill="rgba(255,255,255,.06)"/>`;
         for (const s of P) if (s.heat) svgS += `<rect x="${X(s.t).toFixed(1)}" y="${B + 10}" width="${Math.max(1.5, X(s.e) - X(s.t)).toFixed(1)}" height="8" fill="#ff9a4d"/>`;
@@ -9086,7 +9086,7 @@ class ThuisCard extends HTMLElement {
         const pg = []; for (const s of P) { const l = pg[pg.length - 1]; if (l && l.p === s.pre) l.e = s.e; else pg.push({ p: s.pre, t: s.t, e: s.e }); }
         for (const g of pg) { const c = PC(g.p); if (!c) continue; const x0 = X(g.t) + 1, w = X(g.e) - X(g.t) - 2; if (w < 1) continue; svgS += `<rect x="${x0.toFixed(1)}" y="${B + 24}" width="${w.toFixed(1)}" height="18" rx="${Math.min(6, w / 2).toFixed(1)}" fill="${c[2]}" opacity=".9"/>`; if (w > c[0].length * 6.2 + 8) svgS += `<text x="${(x0 + w / 2).toFixed(1)}" y="${B + 36.5}" text-anchor="middle" class="pl">${c[0]}</text>`; }
         for (const hr of [0, 6, 12, 18, 24]) svgS += `<text x="${clamp(X(d0 + hr * HOUR), 12, W - PR - 12).toFixed(1)}" y="${Hh - 4}" text-anchor="middle">${hr}:00</text>`;
-        svgS += `<g id="thgX" style="display:none"><line y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.55)"/><circle r="5.5" fill="#fff" stroke="#111827" stroke-width="2"/></g>`;
+        svgS += `<g id="thgX" style="display:none"><line y1="${PT}" y2="${B}" stroke="rgba(255,255,255,.55)"/><circle r="5.5" fill="#fff" stroke="#0a111d" stroke-width="2"/></g>`;
         geo = { X, Y, W, PR, d0, d1, sm };
       } else geo = null;
       // wijzigingen van deze dag
