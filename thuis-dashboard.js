@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '563';
+const CARD_VERSION = '564';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6123,6 +6123,7 @@ const HPSTYLE = `
   .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
   .rlq.one { grid-template-columns: 1fr; margin-bottom: 6px; } .rlq button.dim { opacity: .45; }
+  #llB .lt.lb .mi2 svg { filter: none !important; transition: none !important; will-change: auto; } /* v564: Safari tekende de lampjes half met drop-shadow op veel tegels */
   .llh { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 10px; font-size: 17px; font-weight: 600; color: #E6ECF5; } .llh span { font-size: 13.5px; font-weight: 600; color: #FFD54F; } .llh span.g { color: #9AA8BA; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
@@ -8967,8 +8968,6 @@ class ThuisCard extends HTMLElement {
       this._cvHist = false; this._llOn = null;
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
         <div class="rlq one"><button id="llOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg><span>Alles uit</span></button></div><div id="llB"></div>`;
-      // v563: Safari tekende de lampjes in de bovenste tegels soms niet (venster schuift nog in); na het inschuiven opnieuw tekenen
-      [450, 1200].forEach((ms) => setTimeout(() => { const B = this.$('llB'); if (this._sheet === 'll' && B) { B._h = null; this._updLlSheet(); } }, ms));
       this.$('llOff').addEventListener('click', () => { const ids = this._llList().filter((s) => this._ltIsOn(s)).map((s) => s.entity_id); if (ids.length) this._hass.callService('light', 'turn_off', { entity_id: ids }); });
     } else if (kind === 'rl') {
       this._cvHist = false; this._rlDrag = null;
