@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '565';
+const CARD_VERSION = '566';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3853,7 +3853,7 @@ const AXSTYLE = `
   .axbk { all: unset; cursor: pointer; display: flex; align-items: center; color: #7cb6ff; font-size: 17px; font-weight: 500; margin-left: -6px; -webkit-tap-highlight-color: transparent; } .axbk svg { width: 22px; height: 22px; }
   .axlk { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; background: rgba(139,230,172,.12); color: #8BE6AC; font-size: 13px; font-weight: 600; cursor: pointer; } .axlk svg { width: 14px; height: 14px; }
   .axlk.open { background: rgba(235,168,121,.14); color: #EBA879; } .axlk:empty { display: none; }
-  .axttl { text-align: center; margin-top: 6px; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
+  .axnav { display: none !important; } .axttl { text-align: center; margin-top: 14px; display: flex; flex-direction: column; align-items: center; } .axttl .axlk { margin-top: 10px; } .axttl p:empty { display: none; } .axttl .axlk + p { margin-top: 8px; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
   .axttl p { margin: 3px 0 0; color: #9AA8BA; font-size: 15px; font-weight: 500; } .axttl p.t { color: #83CFC3; }
   .axhero { position: relative; height: 176px; display: grid; place-items: center; margin: 6px 0 4px; }
   .axhero::before { content: ''; position: absolute; inset: 10% 8% 0; background: radial-gradient(50% 42% at 50% 70%, rgba(47,212,189,.22), transparent 72%); opacity: 0; transition: opacity 1s; }
@@ -3944,8 +3944,8 @@ class AutoCard extends HTMLElement {
       <div class="wrap awrap"><div class="inner">
         ${headerHtml('auto')}
         <div class="ax">
-          <div class="axnav"><button class="axbk" id="axBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>Thuis</button><span class="axlk" id="axLk"></span></div>
-          <div class="axttl"><h2>${c.name}</h2><p id="axSub"></p></div>
+          <div class="axnav"><button class="axbk" id="axBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>Thuis</button></div>
+          <div class="axttl"><h2>${c.name}</h2><span class="axlk" id="axLk"></span><p id="axSub"></p></div>
           <div class="axhero" id="axHero"><img src="${c.image}" alt=""></div>
           <div class="axbat" id="axBat"><b id="axSoc">—</b><span id="axRng"></span></div>
           <div class="axbar" id="axBar"><i id="axBarI" style="width:0"></i><u id="axLim" hidden></u></div>
@@ -4262,7 +4262,7 @@ class AutoCard extends HTMLElement {
     const dur = (h) => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
     // kop
     const sub = st.charging ? `Laden${hrs != null ? ` · vol om ${fmtTime(Date.now() + hrs * 3600000)}` : ''}` : st.paused ? 'Laden gepauzeerd' : st.plugged ? (st.finished ? 'Vol · aangesloten' : 'Aangesloten')
-      : speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : `Geparkeerd${zone ? ` · ${zone}` : ''}`;
+      : speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : ''; // v566: geparkeerd = geen regel (gebruiker)
     set('axSub', sub); this.$('axSub').classList.toggle('t', st.charging);
     this.$('axHero').classList.toggle('ch', st.charging);
     const lkd = this._axLocked(), lockSt = lkd == null ? null : lkd ? 'off' : 'on', open = lkd === false;
@@ -4276,7 +4276,7 @@ class AutoCard extends HTMLElement {
     const limId = ['number', 'sensor'].map((d) => ['laadlimiet', 'charge_limit', 'soc_limit', 'laadlimiet_soc'].map((k) => e(d, k))).flat().find((id) => this._num(id) != null);
     const lim = limId ? this._num(limId) : null, u = this.$('axLim');
     u.hidden = !(lim > 0 && lim < 100); if (!u.hidden) u.style.left = `${lim}%`;
-    set('axBl1', st.charging ? `${pkw ? `${fmt(pkw, 1)} kW` : 'Laden'}${hrs != null ? ` · nog ${dur(hrs)}` : ''}` : st.paused ? 'Gepauzeerd' : st.plugged ? 'Aangesloten' : 'Niet aangesloten');
+    set('axBl1', st.charging ? `${pkw ? `${fmt(pkw, 1)} kW` : 'Laden'}${hrs != null ? ` · nog ${dur(hrs)}` : ''}` : st.paused ? 'Gepauzeerd' : st.plugged ? 'Aangesloten' : ''); // v566: niet aangesloten = geen regel
     set('axBl2', u.hidden ? '' : `limiet ${fmt(lim)}%`);
     // snelknoppen
     const tg = (id, cls, label) => { const b = this.$(id); ['ok', 'wr', 'on'].forEach((k) => b.classList.toggle(k, cls === k)); const sp = b.querySelector('span'); if (sp.textContent !== label) sp.textContent = label; };
@@ -4308,8 +4308,8 @@ class AutoCard extends HTMLElement {
     set('axRb2', !tv.length ? '' : bad ? 'Controleer' : 'In orde'); this.$('axRb2').className = `v ${bad ? 'o' : 'g'}`;
     // deuren en ramen
     const doors = this._on(e('binary_sensor', 'deuren_open')), tOpen = trunk?.state === 'on', anyOpen = doors || wins || tOpen;
-    set('axRd1', anyOpen ? [doors && 'deuren', wins && 'ramen', tOpen && 'kofferbak'].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase()) + ' open' : 'Alles dicht');
-    set('axRd2', lockSt == null ? '' : open ? 'Open' : 'Op slot'); this.$('axRd2').className = `v ${open ? 'o' : 'g'}`;
+    set('axRd1', anyOpen ? [doors && 'deuren', wins && 'ramen', tOpen && 'kofferbak'].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase()) + ' open' : 'Deuren en ramen');
+    set('axRd2', anyOpen ? 'Open' : 'Alles dicht'); this.$('axRd2').className = `v ${anyOpen ? 'o' : 'g'}`; // v566: het slot staat al onder de titel en op de knop
     set('axRdI', AXI.lock(open));
     // locatie
     this.$('axRl').hidden = !trk;

@@ -436,6 +436,7 @@
 | v563 | Lampenvenster: lampjes in de bovenste tegels ontbraken soms op de iPhone; na het inschuiven (450 ms en 1,2 s) wordt de lijst opnieuw getekend. |
 | v564 | Lampenvenster: geen gloedfilter (drop-shadow) op de lampjes; Safari tekende ze half. Het opnieuw tekenen van v563 is weg. |
 | v565 | Lampenvenster per ruimte (volgorde van Kamers): ruimtes met licht aan eerst, daarin eerst wat aan staat; ruimtenaam uit de lampnaam; ruimtes zonder licht aan ingeklapt als "Uit in N ruimtes". Geen aantal en geen Uit-knop per ruimte (gebruiker). |
+| v566 | Auto-pagina (telefoon): knop ‹ Thuis weg, "Op slot" onder de titel, geen "Geparkeerd · …" en geen "Niet aangesloten" (alleen bij laden/rijden/aangesloten een regel), Bediening rechts "Alles dicht"/"Open" in plaats van het slot. |
 
 ## Volgende stappen
 
