@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '564';
+const CARD_VERSION = '565';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6124,7 +6124,10 @@ const HPSTYLE = `
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
   .rlq.one { grid-template-columns: 1fr; margin-bottom: 6px; } .rlq button.dim { opacity: .45; }
   #llB .lt.lb .mi2 svg { filter: none !important; transition: none !important; will-change: auto; } /* v564: Safari tekende de lampjes half met drop-shadow op veel tegels */
-  .llh { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 10px; font-size: 17px; font-weight: 600; color: #E6ECF5; } .llh span { font-size: 13.5px; font-weight: 600; color: #FFD54F; } .llh span.g { color: #9AA8BA; }
+  .llh { margin: 18px 2px 10px; font-size: 17px; font-weight: 600; color: #E6ECF5; } .llh.llg { color: #9AA8BA; margin-top: 24px; }
+  .lloff { all: unset; box-sizing: border-box; width: 100%; margin-top: 20px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid #2E3E55; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .lloff b { display: block; font-size: 15px; font-weight: 600; color: #fff; } .lloff div > span { display: block; font-size: 13px; color: #9AA8BA; margin-top: 2px; } .lloff i { margin-left: auto; font-style: normal; color: #9AA8BA; font-size: 22px; }
+  .lloff .ri { flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.06); display: grid; place-items: center; } .lloff .ri svg { width: 28px; height: 28px; opacity: .6; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
@@ -8819,16 +8822,25 @@ class ThuisCard extends HTMLElement {
     const seen = new Set();
     return L.map((s) => s && this._state(s.entity_id)).filter((s) => s && !s.entity_id.startsWith('missing:') && !seen.has(s.entity_id) && seen.add(s.entity_id));
   }
+  // v565: per ruimte (volgorde van Kamers); ruimtes met licht aan eerst, daarin eerst wat aan staat; ruimtes zonder licht aan ingeklapt onderaan. Indeling ligt vast zolang het venster open is.
+  _llLayout() {
+    let rs = []; try { rs = (this._rooms() || []).filter((r) => r.lights?.length); } catch (e) { /* geen kamers */ }
+    const seen = new Set(), on = (id) => this._ltIsOn(this._state(id) || {}), G = [];
+    const add = (name, ids) => { ids = ids.filter((id) => this._state(id) && !id.startsWith('missing:') && !seen.has(id) && seen.add(id)); if (ids.length) G.push({ name, ids: [...ids.filter(on), ...ids.filter((id) => !on(id))], on: ids.some(on) }); };
+    rs.forEach((r) => add(r.name, r.lights.map((x) => x.entity_id)));
+    add(rs.length ? 'Overig' : '', this._lightIds());
+    return { lit: G.filter((g) => g.on), dark: G.filter((g) => !g.on) };
+  }
   _updLlSheet() {
     const B = this.$('llB'); if (!B) return;
-    const L = this._llList(); if (!this._llOn) this._llOn = new Set(L.filter((s) => this._ltIsOn(s)).map((s) => s.entity_id));
-    const on = L.filter((s) => this._llOn.has(s.entity_id)), off = L.filter((s) => !this._llOn.has(s.entity_id));
-    const ri = this._roomIdx; this._roomIdx = -1;
-    const T = (a) => a.map((s) => this._ltTile(s)).join('');
-    const h = (on.length ? `<div class="llh">Aan<span>${on.length}</span></div><div class="lights">${T(on)}</div>` : '') + (off.length ? `<div class="llh">Uit<span class="g">${off.length}</span></div><div class="lights">${T(off)}</div>` : '');
-    this._roomIdx = ri;
-    if (B._h !== h) { B._h = h; B.innerHTML = h || '<div class="wempty">Geen lampen gevonden</div>'; this._bindTiles(B, 'll'); }
-    const n = L.filter((s) => this._ltIsOn(s)).length, sub = !L.length ? '' : !n ? 'Alles uit' : `${n} aan · ${L.length - n} uit`;
+    const Lo = (this._llLay ||= this._llLayout()), esc = (t) => String(t || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const tile = (id, room) => { const st = this._state(id); if (!st) return ''; let n = (this._nm(st) || id).replace(/^Hue /, ''); if (room) { const re = new RegExp(`^${reEsc(room)}\\s+`, 'i'); if (re.test(n) && n.replace(re, '')) n = n.replace(re, ''); } return this._ltTile(st, esc(n.charAt(0).toUpperCase() + n.slice(1))); };
+    const grp = (g) => `${g.name ? `<div class="llh">${esc(g.name)}</div>` : ''}<div class="lights">${g.ids.map((id) => tile(id, g.name)).join('')}</div>`;
+    let h = Lo.lit.map(grp).join('');
+    if (Lo.dark.length) h += this._llOpen ? `<div class="llh llg">Uit</div>${Lo.dark.map(grp).join('')}`
+      : `<button class="lloff" id="llMore"><span class="ri">${gBulb(false)}</span><div><b>Uit in ${Lo.dark.length} ${Lo.dark.length === 1 ? 'ruimte' : 'ruimtes'}</b><span>${esc(Lo.dark.map((g) => g.name || 'Lampen').join(', '))}</span></div><i>›</i></button>`;
+    if (B._h !== h) { B._h = h; B.innerHTML = h || '<div class="wempty">Geen lampen gevonden</div>'; this._bindTiles(B, 'll'); this.$('llMore')?.addEventListener('click', () => { this._llOpen = true; this._updLlSheet(); }); }
+    const L = [...Lo.lit, ...Lo.dark].flatMap((g) => g.ids), n = L.filter((id) => this._ltIsOn(this._state(id) || {})).length, sub = !L.length ? '' : !n ? 'Alles uit' : `${n} aan · ${L.length - n} uit`;
     if (this.$('llS').textContent !== sub) this.$('llS').textContent = sub;
     this.$('llOff')?.classList.toggle('dim', !n);
   }
@@ -8965,7 +8977,7 @@ class ThuisCard extends HTMLElement {
       };
       sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', () => { y0 = null; this._cvDrag = null; this._updSheet(); });
     } else if (kind === 'll') {
-      this._cvHist = false; this._llOn = null;
+      this._cvHist = false; if (!this._llKeep) { this._llLay = null; this._llOpen = false; } this._llKeep = false;
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
         <div class="rlq one"><button id="llOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg><span>Alles uit</span></button></div><div id="llB"></div>`;
       this.$('llOff').addEventListener('click', () => { const ids = this._llList().filter((s) => this._ltIsOn(s)).map((s) => s.entity_id); if (ids.length) this._hass.callService('light', 'turn_off', { entity_id: ids }); });
@@ -9436,7 +9448,7 @@ class ThuisCard extends HTMLElement {
     // paneel geopend vanuit een kamer: terug naar die kamer
     const back = this._sheet !== 'room' ? this._roomBack : null;
     this._roomBack = null;
-    if (back === 'll') { this.$('sheet').classList.remove('therm', 'hot', 'lamp'); this._cvDrag = null; this._openSheet('ll'); return; }
+    if (back === 'll') { this.$('sheet').classList.remove('therm', 'hot', 'lamp'); this._cvDrag = null; this._llKeep = true; this._openSheet('ll'); return; }
     if (back != null) { if (this._sheet === 'th' && this._tMark) this._tMark.after(this.$('tTile')); this.$('sheet').classList.remove('therm', 'hot', 'lamp'); this._cvDrag = null; this._thArc = null; this._openSheet('room', back); return; }
     if (this._sheet === 'th' && this._tMark) this._tMark.after(this.$('tTile'));
     this._sheet = null;
@@ -9910,8 +9922,8 @@ class ThuisCard extends HTMLElement {
     }));
   }
   // lamp- en rolluiktegels zoals bij Bediening (telefoon): tik = eigen paneel, tik op het rondje = aan/uit of open/dicht, lang = HA-venster
-  _ltTile(s) {
-    const a = s.attributes, isOn = this._ltIsOn(s), col = this._lightColor(a), name = this._shortName(this._nm(s) || s.entity_id);
+  _ltTile(s, nm) {
+    const a = s.attributes, isOn = this._ltIsOn(s), col = this._lightColor(a), name = nm ?? this._shortName(this._nm(s) || s.entity_id);
     return `<div class="lt lb${isOn ? ' on' : ''}" data-id="${s.entity_id}" style="--lc:${col};--a:${isOn ? (0.12 + 0.28 * (a.brightness ?? 255) / 255).toFixed(3) : 0};--k:${((a.brightness ?? 255) / 255).toFixed(2)}"><i class="mi2">${gBulb(isOn)}</i><div class="n">${name}</div><div class="ms">${isOn ? (a.brightness != null ? `${Math.round(a.brightness / 2.55)}%` : 'Aan') : 'Uit'}</div></div>`;
   }
   _cvTile(x) { return `<div class="cv${x.pos < 99 ? ' on' : ''}" data-id="${x.id}" style="--a:${(0.24 + 0.36 * (100 - x.pos) / 100).toFixed(3)}"><i class="mi2">${gBlind(x.pos)}</i><b>${x.name}</b><span>${this._coverTxt(x)}</span></div>`; }

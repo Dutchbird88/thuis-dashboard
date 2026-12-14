@@ -435,6 +435,7 @@
 | v562 | Lampenvenster (telefoon, keuze A): tik op de pil Lampen (Thuis en Kamers) = venster met Alles uit, dan de lampen die aan staan en de rest; tegels zoals Bediening, sluiten van het lampvenster gaat terug naar dit venster. |
 | v563 | Lampenvenster: lampjes in de bovenste tegels ontbraken soms op de iPhone; na het inschuiven (450 ms en 1,2 s) wordt de lijst opnieuw getekend. |
 | v564 | Lampenvenster: geen gloedfilter (drop-shadow) op de lampjes; Safari tekende ze half. Het opnieuw tekenen van v563 is weg. |
+| v565 | Lampenvenster per ruimte (volgorde van Kamers): ruimtes met licht aan eerst, daarin eerst wat aan staat; ruimtenaam uit de lampnaam; ruimtes zonder licht aan ingeklapt als "Uit in N ruimtes". Geen aantal en geen Uit-knop per ruimte (gebruiker). |
 
 ## Volgende stappen
 
