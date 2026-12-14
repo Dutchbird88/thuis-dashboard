@@ -440,6 +440,7 @@
 | v567 | Auto-pagina (telefoon) zoals de Tesla-app: titel links, batterijtje met bereik en % eronder (teal bij laden, tik = Laden), regel alleen bij laden/rijden/aangesloten ("Laden · 3,7 kW · vol om …"); groot getal, balk en Op slot weg. |
 | v568 | Auto-pagina: knop Klimaat oranje bij verwarmen en blauw bij koelen; titel iets hoger; tik op de autofoto = Bediening. |
 | v569 | Auto-pagina: titel op dezelfde hoogte en in dezelfde maat (26 px, halfvet) als Kamers, Nu en Energie. |
+| v570 | Vensters (telefoon, keuze B): sluiten (✕) en historie als ronde knop van 38 px, wit op licht glas, in alle vensters (Thuis, Kamers, camera, Energie, Auto). |
 
 ## Volgende stappen
 

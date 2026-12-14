@@ -327,7 +327,14 @@ const go = (b) => {
 };
 
 const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, Roboto, sans-serif"; // v546: systeemletter (SF Pro op iPhone/Mac)
-const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }`; // v547: kruisje (✕) weer even groot als vóór v546
+// v570: sluitknop (✕) als lijntekening, zodat hij in alle vensters even groot en duidelijk is
+const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
+@media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
+  :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.14) !important; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; }
+  :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx { right: 14px !important; top: 12px !important; } :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { left: 14px !important; top: 12px !important; }
+  :host(:not([data-th])) .xsv { width: 18px; height: 18px; display: block; } :host(:not([data-th])) .sheet .cvhb svg, :host(:not([data-th])) #cFull .cxhb svg { width: 21px !important; height: 21px !important; }
+}`; // v547: kruisje (✕) weer even groot als vóór v546
 const STYLE = `
 ${FONTCSS}
 :host {
@@ -2034,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '569';
+const CARD_VERSION = '570';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3326,7 +3333,7 @@ class VerbruikCard extends HTMLElement {
 
   _egOpen(title, icon, html) {
     const sh = this.$('egSh');
-    sh.innerHTML = `<div class="egrab"></div><div class="eshh">${icon}<b>${title}</b><button class="ex" id="egX" aria-label="Sluiten">✕</button></div>${html}`;
+    sh.innerHTML = `<div class="egrab"></div><div class="eshh">${icon}<b>${title}</b><button class="ex" id="egX" aria-label="Sluiten">${XSVG}</button></div>${html}`;
     sh.scrollTop = 0;
     this.$('egBg').classList.add('up'); sh.classList.add('up');
     this.$('egX').addEventListener('click', () => this._egClose());
@@ -4058,7 +4065,7 @@ class AutoCard extends HTMLElement {
         </div>
         <div class="foot" id="foot"></div>
       </div>
-      <div class="axsh" id="axSh"><div class="axbg" id="axBg"></div><div class="axpn" id="axPn"><div class="axgrab"></div><button class="axx" id="axX" aria-label="Sluiten">✕</button><div class="axh"><b id="axHt"></b><span id="axHs"></span></div><div class="axbody" id="axBody"></div></div></div></div>`;
+      <div class="axsh" id="axSh"><div class="axbg" id="axBg"></div><div class="axpn" id="axPn"><div class="axgrab"></div><button class="axx" id="axX" aria-label="Sluiten">${XSVG}</button><div class="axh"><b id="axHt"></b><span id="axHs"></span></div><div class="axbody" id="axBody"></div></div></div></div>`;
     this.shadowRoot.querySelectorAll('[data-e]').forEach((n) =>
       n.addEventListener('click', (ev) => { ev.stopPropagation(); this._moreInfo(n.dataset.e); }));
     this.$('kMinus').addEventListener('click', () => this._klStep(-1));
@@ -6284,7 +6291,7 @@ class ThuisCard extends HTMLElement {
               <div class="cam" id="cam"><div class="live" id="camLive"></div><div class="hit" id="camHit"></div><div class="tag" id="camTag"><i class="dotl"></i></div></div>
               <div class="thumbs" id="thumbs"></div>
               <div class="cfull" id="cFull" hidden><div class="cft"><b id="cfName"></b><span class="cfl"><i></i>live</span><button class="cfs" id="cfS" aria-label="Geluid"></button><button id="cfX" aria-label="Sluiten">✕</button></div>
-                <div class="cxsh" id="cxSh"><div class="cxgrab"></div><button class="cvhb cxhb" id="cxHist" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button class="shx cxx" id="cxX" aria-label="Sluiten">✕</button>
+                <div class="cxsh" id="cxSh"><div class="cxgrab"></div><button class="cvhb cxhb" id="cxHist" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button><button class="shx cxx" id="cxX" aria-label="Sluiten">${XSVG}</button>
                 <div class="cvh cxti"><b id="cxName"></b><span id="cxSub"></span></div>
                 <div class="cxcams" id="cxCams"></div>
                 <div class="cxv"><div class="cfbig" id="cfLive"></div><div class="cxpb" id="cxPb" hidden></div><span class="cxtag" id="cxTag"><i></i>Live</span><button class="cxfs" id="cxFs" aria-label="Volledig scherm">${CXI.full}</button></div>
@@ -8938,7 +8945,7 @@ class ThuisCard extends HTMLElement {
       const a = this._state(id)?.attributes || {}, modes = a.supported_color_modes || [];
       const ct = modes.some((m) => ['color_temp', 'hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m)), col = modes.some((m) => ['hs', 'xy', 'rgb', 'rgbw', 'rgbww'].includes(m));
       const K = [[2200, '#ffb04a'], [2700, '#ffd28a'], [4000, '#fff1d6'], [6000, '#e8f1ff']];
-      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b id="cvN"></b><span id="cvS"></span></div>
+      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b id="cvN"></b><span id="cvS"></span></div>
         <div class="cvsl lsl" id="cvSl"><div class="lsf" id="cvF"></div><span class="cvi lsi">${MBULB}</span></div>
         ${ct ? `<div class="lcols" id="lCols">${K.map(([k, c]) => `<button data-k="${k}" style="--c:${c}" aria-label="${k} K"></button>`).join('')}${col ? '<button class="more" data-more="1" aria-label="Kleur"></button>' : ''}</div>` : ''}
         <div class="lpw"><button id="lPw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span id="lPwT">Uit</span></button></div>`;
@@ -8967,7 +8974,7 @@ class ThuisCard extends HTMLElement {
       const dn = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>';
       const sp = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4.5" y="4.5" width="15" height="15" rx="3.2"/></svg>';
       this._cvHist = false;
-      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b id="cvN"></b><span id="cvS"></span></div>
+      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b id="cvN"></b><span id="cvS"></span></div>
         <div class="cvsl" id="cvSl"><div class="cvf" id="cvF"></div><span class="cvi" id="cvI"></span></div>
         <div class="cvb"><button data-a="open_cover">${up}<span>Open</span></button><button data-a="stop_cover">${sp}<span>Stop</span></button><button data-a="close_cover">${dn}<span>Dicht</span></button></div>`;
       body.querySelectorAll('.cvb button').forEach((b) => b.addEventListener('click', () => this._hass.callService('cover', b.dataset.a, { entity_id: this._cvId })));
@@ -8989,12 +8996,12 @@ class ThuisCard extends HTMLElement {
       sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', () => { y0 = null; this._cvDrag = null; this._updSheet(); });
     } else if (kind === 'll') {
       this._cvHist = false; if (!this._llKeep) { this._llLay = null; this._llOpen = false; } this._llKeep = false;
-      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
         <div class="rlq one"><button id="llOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg><span>Alles uit</span></button></div><div id="llB"></div>`;
       this.$('llOff').addEventListener('click', () => { const ids = this._llList().filter((s) => this._ltIsOn(s)).map((s) => s.entity_id); if (ids.length) this._hass.callService('light', 'turn_off', { entity_id: ids }); });
     } else if (kind === 'rl') {
       this._cvHist = false; this._rlDrag = null;
-      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Rolluiken</b><span id="rlS"></span></div>
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Rolluiken</b><span id="rlS"></span></div>
         <div class="rlq"><button data-a="open_cover">${gBlind(100)}<span>Alles open</span></button><button data-a="close_cover">${gBlind(0)}<span>Alles dicht</span></button></div>
         <div class="rlg" id="rlG"></div><div class="rlh">Tik = open of dicht · veeg omhoog of omlaag = stand</div>`;
       body.querySelectorAll('.rlq button').forEach((b) => b.addEventListener('click', () => { const ids = this._rlList().map((x) => x.id); if (ids.length) this._hass.callService('cover', b.dataset.a, { entity_id: ids }); }));
@@ -9003,7 +9010,7 @@ class ThuisCard extends HTMLElement {
       const MI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
       const PL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
       const PW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg>';
-      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Thermostaat</b><span id="thS"></span></div>
+      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Thermostaat</b><span id="thS"></span></div>
         <div class="thd" id="thD"><svg id="thArc" viewBox="0 0 290 262"></svg><div class="thc"><div class="thn" id="thN"></div><div class="thl" id="thL"></div><div class="tht" id="thT"></div></div></div>
         <div class="cvb thb"><button id="thMin" aria-label="Lager">${MI}</button><button class="tpow" id="thPow" aria-label="Aan/uit">${PW}</button><button id="thPlus" aria-label="Hoger">${PL}</button></div>
         <div class="thsel" id="thSel"><button class="thp" id="thP"></button><div class="thm" id="thM"></div></div>`;
@@ -9034,7 +9041,7 @@ class ThuisCard extends HTMLElement {
       arc.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
     } else if (kind === 'hp') {
       this._cvHist = false;
-      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b id="hpN"></b><span id="hpS"></span></div>
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b id="hpN"></b><span id="hpS"></span></div>
         <div class="hpsh"><div id="hpArt"></div><div class="tt" id="hpT"></div><div class="ar" id="hpA"></div>
         <div class="prog" id="hpP"><i></i></div><div class="tm2" id="hpTm"><span></span><span></span></div>
         <div class="ctl"><button data-a="media_previous_track" aria-label="Vorige">${HPI.prev}</button><button class="main" data-a="media_play_pause" id="hpPP" aria-label="Afspelen of pauzeren"></button><button data-a="media_next_track" aria-label="Volgende">${HPI.next}</button></div>
@@ -9053,28 +9060,28 @@ class ThuisCard extends HTMLElement {
       clearInterval(this._hpTimer); this._hpTimer = setInterval(() => { if (this._sheet === 'hp') this._updHpSheet(); else { clearInterval(this._hpTimer); this._hpTimer = null; } }, 1000);
     } else if (kind === 'mo') {
       this._cvHist = false;
-      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b id="moN"></b><span id="moS"></span></div><div class="pcs mos" id="moB"></div>`;
+      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b id="moN"></b><span id="moS"></span></div><div class="pcs mos" id="moB"></div>`;
       this.$('cvHb').addEventListener('click', () => this._moLog());
       this._moScrub = false;
       this._updMoSheet();
     } else if (kind === 'pc') {
       this._cvHist = false;
-      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b id="pcN"></b><span id="pcS"></span></div><div class="pcs" id="pcB"></div>`;
+      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b id="pcN"></b><span id="pcS"></span></div><div class="pcs" id="pcB"></div>`;
       this.$('cvHb').addEventListener('click', () => this._pcLog());
       this._updPcSheet();
     } else if (kind === 'waste') {
       this._cvHist = false;
-      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Afval</b><span>Komende twee weken</span></div><div id="wsB"><div class="hnone">Laden…</div></div>`;
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Afval</b><span>Komende twee weken</span></div><div id="wsB"><div class="hnone">Laden…</div></div>`;
       setTimeout(() => this._wasteSheet(), 0);
     } else if (kind === 'ppl') {
       this._cvHist = false; this._pplMapEl = null;
-      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Aanwezigheid</b><span id="pplS"></span></div>
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Aanwezigheid</b><span id="pplS"></span></div>
         <div class="pmap" id="pplMap"><div class="hnone">Kaart laden…</div></div><div class="pwho" id="pplWho"></div><div id="pplTl"><div class="hnone">Laden…</div></div>`;
       const pm = this.$('pplMap'); pm.addEventListener('touchmove', (e) => { e.stopPropagation(); if (e.cancelable && e.touches.length === 1 && !e.target.closest?.('ha-map, .leaflet-container, canvas')) e.preventDefault(); }, { passive: false });
       setTimeout(() => { this._pplMap(); this._pplLog(); }, 0);
     } else if (kind === 'room') {
       this._cvHist = false; this._roomBack = null; this._roomIdx = id; this._rmKey = null;
-      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b id="rmN"></b><span id="rmS"></span></div><div id="rmB"></div>`;
+      body.innerHTML = `${HB}<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b id="rmN"></b><span id="rmS"></span></div><div id="rmB"></div>`;
       this.$('cvHb').addEventListener('click', () => this._roomHistory(id));
     } else {
       body.innerHTML = '<div id="shWx"></div>';
@@ -9654,7 +9661,7 @@ class ThuisCard extends HTMLElement {
     if (num(a.uv_index) != null) tile('UV-index', `<b>${fmt(a.uv_index)}</b>`, a.uv_index < 3 ? 'Laag' : a.uv_index < 6 ? 'Matig' : a.uv_index < 8 ? 'Hoog' : 'Zeer hoog');
     const feels = num(a.apparent_temperature);
     const html = `<div class="shtop"><div><div class="shwx">${I(ic)}<b>${fmt(a.temperature)}°</b><span class="shpl">${this._config.weather_place ? `<em>${this._config.weather_place}</em>` : ''}${srcTxt}</span></div><div class="shcond">${label}</div>
-        <div class="shmm">${feels != null ? `voelt als ${fmt(feels)}° · ` : ''}<span class="lo">↓ ${this.$('wLo').textContent}</span> <span class="hi">↑ ${this.$('wHi').textContent}</span></div></div><button class="shx" aria-label="Sluiten">✕</button></div>
+        <div class="shmm">${feels != null ? `voelt als ${fmt(feels)}° · ` : ''}<span class="lo">↓ ${this.$('wLo').textContent}</span> <span class="hi">↑ ${this.$('wHi').textContent}</span></div></div><button class="shx" aria-label="Sluiten">${XSVG}</button></div>
       ${sum.length ? `<div class="wqsum">${sum.join(' ')}</div>` : ''}${rain}${hour}${daily}${T.length ? `<div class="wqg">${T.join('')}</div>` : ''}
       <button class="shrbtn" id="shRb">Buienradar bekijken</button><div class="shrad" id="shRad" hidden><iframe title="Buienradar"></iframe><i class="home"></i></div>`;
     const box = this.$('shWx');
