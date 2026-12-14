@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '560';
+const CARD_VERSION = '561';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6123,12 +6123,11 @@ const HPSTYLE = `
   .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
-  /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes, puntjes van de camera in het beeld */
+  /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
   :host(:not([data-th])) #mTh #mPre { position: absolute; top: 14px; right: 14px; margin: 0; opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; }
   :host(:not([data-th])) .maf.quiet b { font-size: 18px; font-weight: 600; color: #C9D3E2; } :host(:not([data-th])) .maf.quiet .mbin { opacity: .3; }
   :host(:not([data-th])) .twrap .th:not(#notTile .th) .label { font-size: 18px; font-weight: 600; letter-spacing: 0; color: #E6ECF5; }
-  :host(:not([data-th])) #camTile { position: relative; } :host(:not([data-th])) #camTile .thumbs { position: absolute; left: 50%; right: auto; transform: translateX(-50%); bottom: 10px; margin: 0; z-index: 5; width: auto; padding: 5px 8px; border-radius: 10px; background: rgba(0,0,0,.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); } :host(:not([data-th])) #camTile .thumbs:has(> .thumb:only-child) { display: none; }
   /* v557 (keuze A): rolluikvenster in de stijl van het lampvenster, met blauw licht, donkere schuif en knoppen van 72 px */
   :host(:not([data-th])) .sheet.full.cvsh { background: radial-gradient(520px 420px at 75% 8%, rgba(90,150,255,.24), transparent 70%), radial-gradient(500px 420px at 10% 95%, rgba(70,110,220,.14), transparent 70%), linear-gradient(180deg, #16223a, #0d1320) !important; }
   :host(:not([data-th])) .sheet.cvsh .cvsl { background: rgba(0,0,0,.35); }
