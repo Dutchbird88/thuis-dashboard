@@ -445,6 +445,7 @@
 | v572 | Kamervenster: standaardscènes van Hue ook verborgen als de Hue-ruimte anders heet dan de kamer (bijv. "Overloop Lentebloesem" bij Zolder); de naam uit de scène-id wordt vooraan weggehaald. |
 | v573 | Sluit- en historieknoppen in de vensters (telefoon, keuze A): glas zoals de tabbalk (blauwgrijs, blur, dunne rand, glanslijn, zachte schaduw). |
 | v574 | Sluit- en historieknoppen (keuze C): zacht neutraal glas zonder schaduw, zoals iOS (het blauwgrijze glas van v573 oogde nep op het warme lampvenster). |
+| v575 | Statuspillen op Thuis (telefoon) in hun geheel 10% kleiner (`zoom: .9`), zodat de volgende pil zichtbaar in beeld komt i.p.v. een dun randje. |
 
 ## Volgende stappen
 
