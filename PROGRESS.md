@@ -430,6 +430,7 @@
 | v557 | Rolluikvenster (telefoon, keuze A): stijl van het lampvenster met blauw licht (`.sheet.cvsh`), donkere schuif, knoppen 72 px; vervangt de lichte schuif van v556. |
 | v558 | Rolluikenvenster (telefoon, keuze A): ramen als rolluik (kast boven, geleiders opzij, geribbelde blauwe lamellen, onderlat, geen tussenstijl); tik = omlaag, volgende tik = omhoog (`_rlTap`, ook tijdens bewegen omkeren, geen Stop). |
 | v559 | Rolluikenvenster: Stop-knopje weer zichtbaar tijdens bewegen; tik op Stop = stoppen, tik elders op het raam = omkeren. |
+| v560 | Thuis (telefoon) rustiger: huisje in de thermostaattegel grijs in de hoek, Geen afval gedempt, kopjes 18 px halfvet, puntjes van de camera in het beeld (bij één camera verborgen). |
 
 ## Volgende stappen
 
