@@ -127,6 +127,7 @@ Verdere regels:
 - Slimme stekkers verschijnen automatisch als pil: een switch met vermogensmeter, of met "plug", "stopcontact" of "grillplats" in de naam.
 - Camera-apparaten krijgen één pil met de laatste detectie. Die detecties tellen **niet** als bewegings- of rookmelder en geven geen alarm.
 - Apparaten die niets doen staan als "Stand-by" in een lijst.
+- Scènes in het kamervenster: `scene.<slug>_*` (slug = `scenes` uit de kamer of de kamernaam); de standaardscènes van Hue (`HUE_SCENES`) staan achter "meer" (`_rmAllSc`). v572: `strip` haalt zowel de kamernaam als de naam uit de slug vooraan weg (Hue-ruimte "Overloop" in kamer "Zolder"), anders werden "Overloop Lentebloesem" enz. als eigen scènes getoond.
 - In de kamer van de laadpaal (Oprit) zijn de scènes verborgen en staat de laadkaart met de knoppen Laden, Pauze en Stop.
 
 **Apparaten**

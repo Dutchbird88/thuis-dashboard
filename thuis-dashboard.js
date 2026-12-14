@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '571';
+const CARD_VERSION = '572';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -9777,7 +9777,9 @@ class ThuisCard extends HTMLElement {
       if (r.humidity) { const v = parseFloat(st(r.humidity)?.state); if (!isNaN(v)) hum = v; }
       const apps = (r.apps || []).map((k) => { const box = this.$(k); if (!box || box.hidden) return null; return { k, box, txt: k === 'evc' ? (box.querySelector('.xbig')?.textContent || '') : box.querySelector('.tm')?.textContent || box.querySelector('.rt b')?.textContent || '' }; }).filter(Boolean);
       const slug = r.scenes || r.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-      const strip = (n) => { const re = new RegExp(`^${reEsc(r.name)}\\s+`, 'i'); let t = n.replace(re, ''); if (re.test(t) && t.replace(re, '')) t = t.replace(re, ''); t = t || r.name; return t.charAt(0).toUpperCase() + t.slice(1); };
+      // v572: ook de naam van de Hue-ruimte (uit de scène-id, bijv. "Overloop" bij Zolder) vooraan weghalen, anders herkent het filter de standaardscènes niet
+      const pre = [r.name, slug.replace(/_/g, ' ')].filter((v, i, A) => v && A.indexOf(v) === i).map(reEsc).join('|');
+      const strip = (n) => { const re = new RegExp(`^(${pre})\\s+`, 'i'); let t = n.replace(re, ''); if (re.test(t) && t.replace(re, '')) t = t.replace(re, ''); t = t || r.name; return t.charAt(0).toUpperCase() + t.slice(1); };
       const scenes = sceneIds.filter((k) => k.startsWith(`scene.${slug}_`)).map((k) => { const x = st(k); return { id: k, name: strip(this._nm(x) || k), t: Date.parse(x.state) || 0 }; })
         .map((x) => ({ ...x, own: !HUE_SCENES.includes(x.name.toLowerCase()) && !/^nieuw/i.test(x.name) && !/^\d+$/.test(x.name) }));
       const E = this._hass.entities || {}, S = this._hass.states;
