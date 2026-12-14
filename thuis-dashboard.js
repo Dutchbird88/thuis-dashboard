@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '567';
+const CARD_VERSION = '568';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3853,7 +3853,7 @@ const AXSTYLE = `
   .axbk { all: unset; cursor: pointer; display: flex; align-items: center; color: #7cb6ff; font-size: 17px; font-weight: 500; margin-left: -6px; -webkit-tap-highlight-color: transparent; } .axbk svg { width: 22px; height: 22px; }
   .axlk { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; background: rgba(139,230,172,.12); color: #8BE6AC; font-size: 13px; font-weight: 600; cursor: pointer; } .axlk svg { width: 14px; height: 14px; }
   .axlk.open { background: rgba(235,168,121,.14); color: #EBA879; } .axlk:empty { display: none; }
-  .axnav { display: none !important; } .axttl { text-align: left; margin: 8px 4px 0; display: block; } .axttl .axlk { display: none !important; } .axttl h2 { font-size: 31px !important; text-align: left; }
+  .axnav { display: none !important; } .axttl { text-align: left; margin: -6px 4px 0; display: block; } .axttl .axlk { display: none !important; } .axttl h2 { font-size: 31px !important; text-align: left; }
   .axtb { display: flex; align-items: center; gap: 9px; margin-top: 6px; font-size: 19px; color: #C9D3E2; cursor: pointer; } .axtb b { font-weight: 600; } .axtb small { font-size: 15px; font-weight: 600; color: #8B95A7; }
   .axbi { position: relative; flex: none; width: 34px; height: 16px; border-radius: 5px; border: 1.5px solid #6E7A8C; box-sizing: border-box; padding: 2px; } .axbi::after { content: ''; position: absolute; right: -5px; top: 4px; width: 3px; height: 6px; border-radius: 0 2px 2px 0; background: #6E7A8C; }
   .axbi i { display: block; height: 100%; border-radius: 2px; background: #9AA8BA; } .axtb.ch .axbi i { background: #83CFC3; }
@@ -3870,7 +3870,7 @@ const AXSTYLE = `
   .axacts { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); margin-top: 26px; }
   .axa { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: #C3CDDB; font-weight: 500; -webkit-tap-highlight-color: transparent; } .axa[hidden] { display: none; }
   .axa i { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #F2F5FA; background: linear-gradient(180deg, rgba(64,78,102,.62), rgba(44,56,76,.62)); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.35); transition: transform .15s; } .axa i svg { width: 25px; height: 25px; }
-  .axa:active i { transform: scale(.94); } .axa.ok i { color: #8BE6AC; } .axa.wr i { color: #EBA879; } .axa.on i { color: #EBA879; background: linear-gradient(180deg, rgba(120,80,40,.62), rgba(80,52,28,.62)); } .axa.busy { opacity: .6; }
+  .axa:active i { transform: scale(.94); } .axa.ok i { color: #8BE6AC; } .axa.wr i { color: #EBA879; } .axa.on i { color: #EBA879; background: linear-gradient(180deg, rgba(120,80,40,.62), rgba(80,52,28,.62)); } .axa.cl i { color: #A9CAFF; background: linear-gradient(180deg, rgba(50,85,150,.62), rgba(32,58,102,.62)); } .axa.busy { opacity: .6; }
   .axver { text-align: center; font-size: 11.5px; color: #4f5b70; margin-top: 14px; } /* v524: versie zichtbaar, voor cacheproblemen */
   .axgrp { margin-top: 28px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; }
   .axr { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 12px; align-items: center; gap: 13px; padding: 12px 14px; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; } .axr[hidden] { display: none; }
@@ -4102,6 +4102,7 @@ class AutoCard extends HTMLElement {
     }));
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
     this.$('axTb').addEventListener('click', () => this._axOpen('ld'));
+    this.$('axHero').addEventListener('click', () => this._axOpen('vg')); this.$('axHero').style.cursor = 'pointer'; // v568: tik op de foto = Bediening (zoals Tesla)
   }
 
   // v519: venster (telefoon) in de stijl van de andere vensters; Locatie zet de bestaande kaart erin, Laden de laadsnelheid en de laadpaalregel
@@ -4287,7 +4288,7 @@ class AutoCard extends HTMLElement {
     set('axBl1', st.charging ? `${pkw ? `${fmt(pkw, 1)} kW` : 'Laden'}${hrs != null ? ` · nog ${dur(hrs)}` : ''}` : st.paused ? 'Gepauzeerd' : st.plugged ? 'Aangesloten' : ''); // v566: niet aangesloten = geen regel
     set('axBl2', u.hidden ? '' : `limiet ${fmt(lim)}%`);
     // snelknoppen
-    const tg = (id, cls, label) => { const b = this.$(id); ['ok', 'wr', 'on'].forEach((k) => b.classList.toggle(k, cls === k)); const sp = b.querySelector('span'); if (sp.textContent !== label) sp.textContent = label; };
+    const tg = (id, cls, label) => { const b = this.$(id); ['ok', 'wr', 'on', 'cl'].forEach((k) => b.classList.toggle(k, cls === k)); const sp = b.querySelector('span'); if (sp.textContent !== label) sp.textContent = label; };
     if (this._axLkBusy && lkd === this._axLkBusy.want) this._axLkBusy = null;
     tg('axALock', lockSt == null ? '' : open ? 'wr' : 'ok', this._axLkBusy ? (this._axLkBusy.want ? 'Vergrendelen…' : 'Ontgrendelen…') : lockSt == null ? 'Bediening' : open ? 'Open' : 'Vergrendeld');
     this.$('axALock').classList.toggle('busy', !!this._axLkBusy);
@@ -4295,7 +4296,9 @@ class AutoCard extends HTMLElement {
     const kl = this._kl(), klOn = kl && !['off', 'unavailable'].includes(kl.state);
     this.$('axAKl').hidden = !kl;
     this.$('axAKl').classList.toggle('busy', !!this._klBusy);
-    tg('axAKl', klOn ? 'on' : '', this._klBusy ? 'Bezig…' : klOn ? 'Klimaat aan' : 'Klimaat');
+    // v568: aan = oranje bij verwarmen, blauw bij koelen (hvac_action, anders de stand, anders doel tegenover binnen)
+    const ka = kl?.attributes || {}, kCool = klOn && (ka.hvac_action === 'cooling' || (ka.hvac_action !== 'heating' && (kl.state === 'cool' || (kl.state !== 'heat' && ka.temperature != null && ka.current_temperature != null && ka.temperature < ka.current_temperature))));
+    tg('axAKl', klOn ? (kCool ? 'cl' : 'on') : '', this._klBusy ? 'Bezig…' : klOn ? 'Klimaat aan' : 'Klimaat');
     const wins = this._on(e('binary_sensor', 'ramen_open')), trunk = this._state(e('binary_sensor', 'kofferbak'));
     ['axAHorn', 'axALight'].forEach((id) => { this.$(id).hidden = !this._state(e('button', this.$(id).dataset.press)); });
     this.$('axActs').style.setProperty('--n', [...this.$('axActs').children].filter((x) => !x.hidden).length);
