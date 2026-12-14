@@ -213,6 +213,12 @@ De verdiepingen staan op volgorde van laag naar hoog (begane grond, eerste, twee
     Zolder overloop: Zolder
 ```
 
+Op de telefoon opent een tik op de pil **Rolluiken** een venster met alle rolluiken als ramen: tik = open of dicht (of stop als hij beweegt), omhoog of omlaag vegen = stand. De volgorde kies je met `cover_order` (namen of entity-ids; niet genoemde rolluiken komen erachter):
+
+```yaml
+  cover_order: [Keuken, Woonkamer, cover.slaapkamer]
+```
+
 Wil je de kamers liever zelf vastleggen, dan kan dat met een lijst `rooms:`:
 
 ```yaml

@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '554';
+const CARD_VERSION = '555';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6098,6 +6098,31 @@ const HPSTYLE = `
   :host([data-th=l]) .hpsh .prog i, :host([data-th=l]) .hpsl i { background: #111318 !important; }
   :host([data-th=l]) .hpsh .tt { color: #111318; }
 }
+/* v555: rolluikenvenster (telefoon): ramen waarin het rolluik omlaag zakt */
+@media (max-width: 600px) {
+  .rlq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 18px; }
+  .rlq button { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 16px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid #2E3E55; font: inherit; font-weight: 600; font-size: 15px; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .rlq button:active { transform: scale(.97); }
+  .rlq svg { width: 24px; height: 24px; }
+  .rlg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
+  .rlt { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+  .rlw { position: relative; width: 100%; height: 128px; border-radius: 14px; padding: 7px; box-sizing: border-box; background: linear-gradient(180deg, #22324b, #1a283e); border: 1px solid #33465f; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; transition: transform .12s; }
+  .rlw:active { transform: scale(.97); } .rlt.drag .rlw { transform: none; border-color: #6E90D6; box-shadow: 0 0 0 3px rgba(110,144,214,.2); }
+  .rlgl { position: relative; height: 100%; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #2c4a72 0%, #1b3050 55%, #152540 100%); }
+  .rlgl::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.10) 38%, transparent 46%); }
+  .rlgl > i { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #22324b; z-index: 1; }
+  .rlb { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 2; background: repeating-linear-gradient(180deg, #5b7fbd 0 5px, #4a6dab 5px 6px, #3c5e9c 6px 7px); box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: height .5s ease; }
+  .rlt.drag .rlb { transition: none; }
+  .rlb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #9DBBEF; border-radius: 0 0 2px 2px; }
+  .rlt:not(.on) .rlb { box-shadow: none; } .rlt:not(.on) .rlb::after { display: none; }
+  .rlbx { position: absolute; left: 4px; right: 4px; top: 3px; height: 6px; border-radius: 3px; background: #3a4c66; z-index: 3; }
+  .rlp { position: absolute; inset: 0; display: grid; place-items: center; z-index: 4; font-size: 24px; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none; }
+  .rlx { display: none; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; font-size: 12.5px; font-weight: 600; color: #fff; height: 26px; padding: 0 11px; align-items: center; border-radius: 13px; background: rgba(10,17,29,.75); pointer-events: none; }
+  .rlt.mv .rlx { display: flex; }
+  .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
+  .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
+  .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
+}
 `;
 
 class ThuisCard extends HTMLElement {
@@ -6323,7 +6348,7 @@ class ThuisCard extends HTMLElement {
     let drag = null;
     const shReset = () => { shEl.style.transition = ''; shEl.style.transform = ''; shBg.style.transition = ''; shBg.style.opacity = ''; };
     shEl.addEventListener('touchstart', (e) => {
-      drag = e.touches.length === 1 && shEl.scrollTop <= 0 && !e.target.closest?.('.cvsl, #thArc, .tqch, .thgsv, .pmap, .hpsl, .mostrip')
+      drag = e.touches.length === 1 && shEl.scrollTop <= 0 && !e.target.closest?.('.cvsl, #thArc, .tqch, .thgsv, .pmap, .hpsl, .mostrip, .rlw')
         ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, on: false, v: 0, ly: e.touches[0].clientY, lt: e.timeStamp } : null;
     }, { passive: true });
     shEl.addEventListener('touchmove', (e) => {
@@ -8774,6 +8799,62 @@ class ThuisCard extends HTMLElement {
     el.addEventListener('click', (e) => { if (block) { block = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
+  // v555 (telefoon): venster met alle rolluiken als ramen (tik = open/dicht/stop, omhoog/omlaag vegen = stand); volgorde via cover_order (ids of namen) in de YAML
+  _rlList() {
+    let rmCv = []; try { rmCv = (this._rooms() || []).flatMap((r) => (r.covers || []).map((x) => x.id)); } catch (e) { /* geen kamers */ }
+    const L = [...new Set([...this._coverIds(), ...rmCv])].filter((id) => this._state(id)).map((id) => {
+      const st = this._state(id), a = st.attributes;
+      return { id, pos: a.current_position ?? (st.state === 'closed' ? 0 : 100), moving: ['opening', 'closing'].includes(st.state), up: st.state === 'opening', set: a.current_position != null && ((a.supported_features || 0) & 4) > 0, name: (this._nm(st) || id).replace(/^Rolluik(en)? /i, '').replace(/^./, (ch) => ch.toUpperCase()) };
+    });
+    const ord = (this._config.cover_order || []).map((x) => String(x).toLowerCase());
+    const rank = (x) => { const n = x.name.toLowerCase(), i = ord.findIndex((o) => o === x.id || o === n); if (i >= 0) return i; const j = ord.findIndex((o) => n.startsWith(o)); return j >= 0 ? j : ord.length; };
+    return L.map((x, i) => ({ x, i, r: rank(x) })).sort((a, b) => a.r - b.r || a.i - b.i).map((o) => o.x);
+  }
+  _updRlSheet() {
+    const g = this.$('rlG'); if (!g) return;
+    const L = this._rlList(), now = Date.now(), H = (this._rlHold ||= {});
+    const esc = (t) => String(t || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const ids = L.map((x) => x.id).join('|');
+    if (g._ids !== ids) {
+      g._ids = ids;
+      g.innerHTML = L.length ? L.map((x) => `<div class="rlt" data-id="${x.id}"><div class="rlw"><div class="rlgl"><i></i><div class="rlb"></div></div><span class="rlbx"></span><span class="rlp"></span><span class="rlx">Stop</span></div><span class="rln">${esc(x.name)}</span><span class="rls"></span></div>`).join('') : '<div class="wempty">Geen rolluiken gevonden</div>';
+      g.querySelectorAll('.rlt').forEach((t) => this._rlBind(t));
+    }
+    let open = 0, dn = 0;
+    L.forEach((x) => {
+      const t = g.querySelector(`.rlt[data-id="${CSS.escape(x.id)}"]`); if (!t) return;
+      const h = H[x.id]; if (h && (now - h.t > 8000 || (!x.moving && Math.abs(100 - x.pos - h.v) <= 2))) delete H[x.id];
+      const drag = this._rlDrag?.id === x.id, cl = drag ? this._rlDrag.v : H[x.id] ? H[x.id].v : 100 - x.pos;
+      if (x.pos < 99) dn++; else open++;
+      t.querySelector('.rlb').style.height = `${cl}%`;
+      t.classList.toggle('on', cl > 1 || x.moving); t.classList.toggle('mv', x.moving && !drag); t.classList.toggle('drag', drag);
+      t.querySelector('.rlp').textContent = drag ? `${cl}%` : '';
+      const s = drag ? 'Schuiven…' : x.moving ? (x.up ? 'Gaat open…' : 'Gaat dicht…') : cl <= 1 ? 'Open' : cl >= 99 ? 'Dicht' : `${cl}% dicht`;
+      const se = t.querySelector('.rls'); if (se.textContent !== s) se.textContent = s;
+    });
+    const sub = !L.length ? '' : !dn ? 'Alles open' : !open ? 'Alles dicht' : `${open} open · ${dn} dicht`;
+    if (this.$('rlS').textContent !== sub) this.$('rlS').textContent = sub;
+  }
+  _rlBind(t) {
+    const id = t.dataset.id, w = t.querySelector('.rlw');
+    w.addEventListener('touchmove', (e) => { if (this._rlDrag) e.preventDefault(); }, { passive: false });
+    let y0 = null, v0 = 0, moved = false;
+    w.addEventListener('pointerdown', (e) => { const x = this._rlList().find((y) => y.id === id); if (!x) return; y0 = e.clientY; v0 = this._rlHold?.[id]?.v ?? 100 - x.pos; moved = false; t._set = x.set; try { w.setPointerCapture(e.pointerId); } catch (er) { /* oud */ } });
+    w.addEventListener('pointermove', (e) => {
+      if (y0 == null || !t._set) return;
+      if (!moved && Math.abs(e.clientY - y0) > 6) moved = true;
+      if (moved) { const r = w.getBoundingClientRect(); this._rlDrag = { id, v: clamp(Math.round(v0 + (e.clientY - y0) / r.height * 100), 0, 100) }; this._updRlSheet(); }
+    });
+    w.addEventListener('pointerup', () => {
+      if (y0 == null) return; y0 = null;
+      if (!moved) { this._rlDrag = null; this._coverToggle(id); return; }
+      const v = this._rlDrag?.v ?? v0; this._rlDrag = null;
+      (this._rlHold ||= {})[id] = { v, t: Date.now() };
+      this._hass.callService('cover', 'set_cover_position', { entity_id: id, position: 100 - v });
+      this._updRlSheet();
+    });
+    w.addEventListener('pointercancel', () => { y0 = null; this._rlDrag = null; this._updRlSheet(); });
+  }
   _coverToggle(id) {
     const st = this._state(id); if (!st) return;
     const pos = st.attributes.current_position ?? (st.state === 'closed' ? 0 : 100), moving = ['opening', 'closing'].includes(st.state);
@@ -8785,7 +8866,7 @@ class ThuisCard extends HTMLElement {
     if (!this._mq?.matches) return;
     this._sheet = kind; this._shKey = null; this._cvId = id; this._thArc = null;
     const sh = this.$('sheet'), body = this.$('shBody');
-    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('therm', kind === 'th');
+    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('therm', kind === 'th');
     const HB = '<button class="cvhb" id="cvHb" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>';
     if (kind === 'lt') {
       this._cvHist = false;
@@ -8841,6 +8922,12 @@ class ThuisCard extends HTMLElement {
         setTimeout(() => { if (Date.now() - this._cvHold >= 2900) { this._cvDrag = null; this._updSheet(); } }, 3000);
       };
       sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', () => { y0 = null; this._cvDrag = null; this._updSheet(); });
+    } else if (kind === 'rl') {
+      this._cvHist = false; this._rlDrag = null;
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Rolluiken</b><span id="rlS"></span></div>
+        <div class="rlq"><button data-a="open_cover">${gBlind(100)}<span>Alles open</span></button><button data-a="close_cover">${gBlind(0)}<span>Alles dicht</span></button></div>
+        <div class="rlg" id="rlG"></div><div class="rlh">Tik = open of dicht · veeg omhoog of omlaag = stand</div>`;
+      body.querySelectorAll('.rlq button').forEach((b) => b.addEventListener('click', () => { const ids = this._rlList().map((x) => x.id); if (ids.length) this._hass.callService('cover', b.dataset.a, { entity_id: ids }); }));
     } else if (kind === 'th') {
       this._cvHist = false;
       const MI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>';
@@ -9315,6 +9402,7 @@ class ThuisCard extends HTMLElement {
     if (this._sheet === 'pc') { this._updPcSheet(); return; }
     if (this._sheet === 'mo') { this._updMoSheet(); return; }
     if (this._sheet === 'ppl') { this._updPplSheet(); return; }
+    if (this._sheet === 'rl') { this._updRlSheet(); return; }
     const sh = this.$('sheet');
     if (this._sheet === 'lt') {
       const st = this._state(this._cvId); if (!st || this._cvHist || !this.$('cvF')) return;
@@ -9760,9 +9848,9 @@ class ThuisCard extends HTMLElement {
     const ts = rooms.filter((x) => x.temp != null && !/buiten/i.test(x.floor)).map((x) => x.temp), tlo = ts.length ? Math.min(...ts) : ct, thi = ts.length ? Math.max(...ts) : ct;
     const trange = tlo == null ? '' : Math.abs(thi - tlo) < 0.05 ? `${fmtT(tlo)}°` : `${fmtT(tlo)} – ${fmtT(thi)}°`;
     const P = (k, col, ic, t, v, hot) => `<div class="mp${hot ? ' hot' : ''}" data-k="${k}" style="--c:${col}"><i class="g">${ic}</i><div><b>${t}</b><span>${v}</span></div></div>`;
-    const pills = P('', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) + (cv.length ? P('', '#5aa2ff', gBlind(cDn ? 0 : 100), 'Rolluiken', cDn ? `${cDn} dicht` : 'alles open', cDn > 0) : '')
+    const pills = P('', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) + (cv.length ? P('cv', '#5aa2ff', gBlind(cDn ? 0 : 100), 'Rolluiken', cDn ? `${cDn} dicht` : 'alles open', cDn > 0) : '')
       + (ct != null ? P('th', '#ff9a4d', `<svg viewBox="0 0 100 100"><use href="#${isHeating(cl.attributes) ? 'gFlame' : 'gTherm'}"/></svg>`, 'Klimaat', trange, isHeating(cl.attributes)) : '');
-    if (this.$('kPills')._k !== pills) { this.$('kPills')._k = pills; this.$('kPills').innerHTML = pills; this.$('kPills').querySelector('[data-k="th"]')?.addEventListener('click', () => this._openSheet('th')); }
+    if (this.$('kPills')._k !== pills) { this.$('kPills')._k = pills; this.$('kPills').innerHTML = pills; this.$('kPills').querySelector('[data-k="th"]')?.addEventListener('click', () => this._openSheet('th')); this.$('kPills').querySelector('[data-k="cv"]')?.addEventListener('click', () => this._openSheet('rl')); }
     if (html === this._rmListKey || this._kslDrag) return;
     this._rmListKey = html; box.innerHTML = html;
     box.querySelectorAll('.ksl').forEach((sl) => this._bindRoomSlider(sl));
@@ -10054,7 +10142,7 @@ class ThuisCard extends HTMLElement {
     const car = parseFloat(this._state(c.car_battery)?.state), chg = /charg|laden|laadt/i.test(this._state(c.car_charging)?.state || '');
     let html = (rNow || rm ? P('rain', '#38bdf8', u(rNow ? 'wRain' : 'gDrop'), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
       + (lights.length ? P('bed', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
-      + (covers.length ? P('bed', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
+      + (covers.length ? P('cv', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
       + P('nu', 'var(--sun)', pv > 5 ? u('gSun') : night ? u('wNight') : RIC.svg('sun', 'off'), 'Zon', pv > 5 ? pw : 'geen opwek', pv > 5)
       + (!isNaN(car) ? P('auto', '#5ee1d0', this._mq?.matches ? EVSEAL_PILL(c.car_color) : RIC.svg('car', chg ? 'teal' : 'on'), 'Auto', km != null ? `${fmt(km)} km${chg ? ' · laadt' : ''}` : `${Math.round(car)}%${chg ? ' · laadt' : ''}`, chg) : ''); // v519: altijd de actieradius (km), zonder percentage
     // v338 (telefoon): actieve pillen altijd vooraan, verder in de vaste volgorde
@@ -10069,7 +10157,8 @@ class ThuisCard extends HTMLElement {
     box.innerHTML = html;
     box.querySelectorAll('.mp').forEach((el) => el.addEventListener('click', () => {
       const k = el.dataset.k;
-      if (k === 'bed') this.$('bedTile').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (k === 'cv' && this._mq?.matches) this._openSheet('rl');
+      else if (k === 'bed' || k === 'cv') this.$('bedTile').scrollIntoView({ behavior: 'smooth', block: 'start' });
       else if (k === 'nu') this.shadowRoot.querySelector(`.xtabs [data-nav="${NAV.nu}"]`)?.click();
       else if (k === 'auto') go({ dataset: { nav: NAV.auto } });
       else this._moreInfo(c.rain_now);
