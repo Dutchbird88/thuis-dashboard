@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '558';
+const CARD_VERSION = '559';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6119,7 +6119,7 @@ const HPSTYLE = `
   .rlbx { position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 12px 12px 3px 3px; background: linear-gradient(180deg, #43577a, #2d3d58); box-shadow: 0 1px 0 rgba(0,0,0,.4); z-index: 3; }
   .rlp { position: absolute; inset: 0; display: grid; place-items: center; z-index: 4; font-size: 24px; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none; }
   .rlx { display: none; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; font-size: 12.5px; font-weight: 600; color: #fff; height: 26px; padding: 0 11px; align-items: center; border-radius: 13px; background: rgba(10,17,29,.75); pointer-events: none; }
-  .rlt.mv .rlx { display: none; }
+  .rlt.mv .rlx { display: flex; pointer-events: auto; }
   .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
@@ -8843,8 +8843,8 @@ class ThuisCard extends HTMLElement {
   _rlBind(t) {
     const id = t.dataset.id, w = t.querySelector('.rlw');
     w.addEventListener('touchmove', (e) => { if (this._rlDrag) e.preventDefault(); }, { passive: false });
-    let y0 = null, v0 = 0, moved = false;
-    w.addEventListener('pointerdown', (e) => { const x = this._rlList().find((y) => y.id === id); if (!x) return; y0 = e.clientY; v0 = this._rlHold?.[id]?.v ?? 100 - x.pos; moved = false; t._set = x.set; try { w.setPointerCapture(e.pointerId); } catch (er) { /* oud */ } });
+    let y0 = null, v0 = 0, moved = false, stopHit = false;
+    w.addEventListener('pointerdown', (e) => { stopHit = !!e.target.closest?.('.rlx'); const x = this._rlList().find((y) => y.id === id); if (!x) return; y0 = e.clientY; v0 = this._rlHold?.[id]?.v ?? 100 - x.pos; moved = false; t._set = x.set; try { w.setPointerCapture(e.pointerId); } catch (er) { /* oud */ } });
     w.addEventListener('pointermove', (e) => {
       if (y0 == null || !t._set) return;
       if (!moved && Math.abs(e.clientY - y0) > 6) moved = true;
@@ -8852,7 +8852,7 @@ class ThuisCard extends HTMLElement {
     });
     w.addEventListener('pointerup', () => {
       if (y0 == null) return; y0 = null;
-      if (!moved) { this._rlDrag = null; this._rlTap(id); return; }
+      if (!moved) { this._rlDrag = null; if (stopHit && t.classList.contains('mv')) this._hass.callService('cover', 'stop_cover', { entity_id: id }); else this._rlTap(id); return; }
       const v = this._rlDrag?.v ?? v0; this._rlDrag = null;
       (this._rlHold ||= {})[id] = { v, t: Date.now() };
       this._hass.callService('cover', 'set_cover_position', { entity_id: id, position: 100 - v });
