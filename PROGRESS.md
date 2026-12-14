@@ -441,6 +441,7 @@
 | v568 | Auto-pagina: knop Klimaat oranje bij verwarmen en blauw bij koelen; titel iets hoger; tik op de autofoto = Bediening. |
 | v569 | Auto-pagina: titel op dezelfde hoogte en in dezelfde maat (26 px, halfvet) als Kamers, Nu en Energie. |
 | v570 | Vensters (telefoon, keuze B): sluiten (✕) en historie als ronde knop van 38 px, wit op licht glas, in alle vensters (Thuis, Kamers, camera, Energie, Auto). |
+| v571 | Kamervenster (telefoon): kopjes 18 px halfvet en het huisje in de klimaattegel grijs, zoals op Thuis. |
 
 ## Volgende stappen
 
