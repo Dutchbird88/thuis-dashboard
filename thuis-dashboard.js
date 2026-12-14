@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '566';
+const CARD_VERSION = '567';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3853,7 +3853,11 @@ const AXSTYLE = `
   .axbk { all: unset; cursor: pointer; display: flex; align-items: center; color: #7cb6ff; font-size: 17px; font-weight: 500; margin-left: -6px; -webkit-tap-highlight-color: transparent; } .axbk svg { width: 22px; height: 22px; }
   .axlk { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; background: rgba(139,230,172,.12); color: #8BE6AC; font-size: 13px; font-weight: 600; cursor: pointer; } .axlk svg { width: 14px; height: 14px; }
   .axlk.open { background: rgba(235,168,121,.14); color: #EBA879; } .axlk:empty { display: none; }
-  .axnav { display: none !important; } .axttl { text-align: center; margin-top: 14px; display: flex; flex-direction: column; align-items: center; } .axttl .axlk { margin-top: 10px; } .axttl p:empty { display: none; } .axttl .axlk + p { margin-top: 8px; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
+  .axnav { display: none !important; } .axttl { text-align: left; margin: 8px 4px 0; display: block; } .axttl .axlk { display: none !important; } .axttl h2 { font-size: 31px !important; text-align: left; }
+  .axtb { display: flex; align-items: center; gap: 9px; margin-top: 6px; font-size: 19px; color: #C9D3E2; cursor: pointer; } .axtb b { font-weight: 600; } .axtb small { font-size: 15px; font-weight: 600; color: #8B95A7; }
+  .axbi { position: relative; flex: none; width: 34px; height: 16px; border-radius: 5px; border: 1.5px solid #6E7A8C; box-sizing: border-box; padding: 2px; } .axbi::after { content: ''; position: absolute; right: -5px; top: 4px; width: 3px; height: 6px; border-radius: 0 2px 2px 0; background: #6E7A8C; }
+  .axbi i { display: block; height: 100%; border-radius: 2px; background: #9AA8BA; } .axtb.ch .axbi i { background: #83CFC3; }
+  .ax .axbat, .ax .axbar, .ax .axbl { display: none !important; } .ax .axhero { margin-top: 22px; } .axttl p:empty { display: none; } .axttl p { margin-top: 6px !important; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
   .axttl p { margin: 3px 0 0; color: #9AA8BA; font-size: 15px; font-weight: 500; } .axttl p.t { color: #83CFC3; }
   .axhero { position: relative; height: 176px; display: grid; place-items: center; margin: 6px 0 4px; }
   .axhero::before { content: ''; position: absolute; inset: 10% 8% 0; background: radial-gradient(50% 42% at 50% 70%, rgba(47,212,189,.22), transparent 72%); opacity: 0; transition: opacity 1s; }
@@ -3945,7 +3949,7 @@ class AutoCard extends HTMLElement {
         ${headerHtml('auto')}
         <div class="ax">
           <div class="axnav"><button class="axbk" id="axBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>Thuis</button></div>
-          <div class="axttl"><h2>${c.name}</h2><span class="axlk" id="axLk"></span><p id="axSub"></p></div>
+          <div class="axttl"><h2>${c.name}</h2><span class="axlk" id="axLk"></span><div class="axtb" id="axTb"><span class="axbi"><i id="axBiI"></i></span><b id="axTbK"></b><small id="axTbP"></small></div><p id="axSub"></p></div>
           <div class="axhero" id="axHero"><img src="${c.image}" alt=""></div>
           <div class="axbat" id="axBat"><b id="axSoc">—</b><span id="axRng"></span></div>
           <div class="axbar" id="axBar"><i id="axBarI" style="width:0"></i><u id="axLim" hidden></u></div>
@@ -4097,6 +4101,7 @@ class AutoCard extends HTMLElement {
       bt.classList.add('busy'); bt.querySelector('span').textContent = 'Verstuurd'; setTimeout(() => { bt.classList.remove('busy'); bt.querySelector('span').textContent = bt.dataset.l; }, 4000);
     }));
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
+    this.$('axTb').addEventListener('click', () => this._axOpen('ld'));
   }
 
   // v519: venster (telefoon) in de stijl van de andere vensters; Locatie zet de bestaande kaart erin, Laden de laadsnelheid en de laadpaalregel
@@ -4261,9 +4266,12 @@ class AutoCard extends HTMLElement {
     const pkw = st.charging && cpW > 300 ? cpW / 1000 : null, hrs = pkw && remKwh != null ? remKwh / (pkw * c.efficiency) : null;
     const dur = (h) => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
     // kop
-    const sub = st.charging ? `Laden${hrs != null ? ` · vol om ${fmtTime(Date.now() + hrs * 3600000)}` : ''}` : st.paused ? 'Laden gepauzeerd' : st.plugged ? (st.finished ? 'Vol · aangesloten' : 'Aangesloten')
+    const sub = st.charging ? `Laden${pkw ? ` · ${fmt(pkw, 1)} kW` : ''}${hrs != null ? ` · vol om ${fmtTime(Date.now() + hrs * 3600000)}` : ''}` : st.paused ? 'Laden gepauzeerd' : st.plugged ? (st.finished ? 'Vol · aangesloten' : 'Aangesloten')
       : speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : ''; // v566: geparkeerd = geen regel (gebruiker)
     set('axSub', sub); this.$('axSub').classList.toggle('t', st.charging);
+    // v567 (Tesla-opzet): batterijtje met bereik en percentage onder de titel
+    set('axTbK', range != null ? `${fmt(range)} km` : soc != null ? `${Math.round(soc)}%` : '—'); set('axTbP', range != null && soc != null ? `${Math.round(soc)}%` : '');
+    this.$('axBiI').style.width = `${soc != null ? Math.max(4, Math.min(100, soc)) : 0}%`; this.$('axTb').classList.toggle('ch', !!st.charging);
     this.$('axHero').classList.toggle('ch', st.charging);
     const lkd = this._axLocked(), lockSt = lkd == null ? null : lkd ? 'off' : 'on', open = lkd === false;
     set('axLk', lockSt == null ? '' : `${axg(open ? 'open' : 'lock')}${open ? 'Open' : 'Op slot'}`);

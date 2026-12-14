@@ -437,6 +437,7 @@
 | v564 | Lampenvenster: geen gloedfilter (drop-shadow) op de lampjes; Safari tekende ze half. Het opnieuw tekenen van v563 is weg. |
 | v565 | Lampenvenster per ruimte (volgorde van Kamers): ruimtes met licht aan eerst, daarin eerst wat aan staat; ruimtenaam uit de lampnaam; ruimtes zonder licht aan ingeklapt als "Uit in N ruimtes". Geen aantal en geen Uit-knop per ruimte (gebruiker). |
 | v566 | Auto-pagina (telefoon): knop ‹ Thuis weg, "Op slot" onder de titel, geen "Geparkeerd · …" en geen "Niet aangesloten" (alleen bij laden/rijden/aangesloten een regel), Bediening rechts "Alles dicht"/"Open" in plaats van het slot. |
+| v567 | Auto-pagina (telefoon) zoals de Tesla-app: titel links, batterijtje met bereik en % eronder (teal bij laden, tik = Laden), regel alleen bij laden/rijden/aangesloten ("Laden · 3,7 kW · vol om …"); groot getal, balk en Op slot weg. |
 
 ## Volgende stappen
 
