@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '561';
+const CARD_VERSION = '562';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6122,6 +6122,8 @@ const HPSTYLE = `
   .rlt.mv .rlx { display: flex; pointer-events: auto; }
   .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
+  .rlq.one { grid-template-columns: 1fr; margin-bottom: 6px; } .rlq button.dim { opacity: .45; }
+  .llh { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 2px 10px; font-size: 17px; font-weight: 600; color: #E6ECF5; } .llh span { font-size: 13.5px; font-weight: 600; color: #FFD54F; } .llh span.g { color: #9AA8BA; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
@@ -8809,6 +8811,26 @@ class ThuisCard extends HTMLElement {
     el.addEventListener('click', (e) => { if (block) { block = false; e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
+  // v562 (telefoon, keuze A): venster met alle lampen; bovenaan Alles uit, dan Aan en Uit (indeling vast zolang het venster open is)
+  _llList() {
+    let L = []; try { L = (this._rooms() || []).flatMap((r) => r.lights || []); } catch (e) { /* geen kamers */ }
+    if (!L.length) L = this._lightIds().map((id) => this._state(id)).filter(Boolean);
+    const seen = new Set();
+    return L.map((s) => s && this._state(s.entity_id)).filter((s) => s && !s.entity_id.startsWith('missing:') && !seen.has(s.entity_id) && seen.add(s.entity_id));
+  }
+  _updLlSheet() {
+    const B = this.$('llB'); if (!B) return;
+    const L = this._llList(); if (!this._llOn) this._llOn = new Set(L.filter((s) => this._ltIsOn(s)).map((s) => s.entity_id));
+    const on = L.filter((s) => this._llOn.has(s.entity_id)), off = L.filter((s) => !this._llOn.has(s.entity_id));
+    const ri = this._roomIdx; this._roomIdx = -1;
+    const T = (a) => a.map((s) => this._ltTile(s)).join('');
+    const h = (on.length ? `<div class="llh">Aan<span>${on.length}</span></div><div class="lights">${T(on)}</div>` : '') + (off.length ? `<div class="llh">Uit<span class="g">${off.length}</span></div><div class="lights">${T(off)}</div>` : '');
+    this._roomIdx = ri;
+    if (B._h !== h) { B._h = h; B.innerHTML = h || '<div class="wempty">Geen lampen gevonden</div>'; this._bindTiles(B, 'll'); }
+    const n = L.filter((s) => this._ltIsOn(s)).length, sub = !L.length ? '' : !n ? 'Alles uit' : `${n} aan · ${L.length - n} uit`;
+    if (this.$('llS').textContent !== sub) this.$('llS').textContent = sub;
+    this.$('llOff')?.classList.toggle('dim', !n);
+  }
   // v555 (telefoon): venster met alle rolluiken als ramen (tik = open/dicht/stop, omhoog/omlaag vegen = stand); volgorde via cover_order (ids of namen) in de YAML
   _rlList() {
     let rmCv = []; try { rmCv = (this._rooms() || []).flatMap((r) => (r.covers || []).map((x) => x.id)); } catch (e) { /* geen kamers */ }
@@ -8885,7 +8907,7 @@ class ThuisCard extends HTMLElement {
     if (!this._mq?.matches) return;
     this._sheet = kind; this._shKey = null; this._cvId = id; this._thArc = null;
     const sh = this.$('sheet'), body = this.$('shBody');
-    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('cvsh', kind === 'cv'); sh.classList.toggle('therm', kind === 'th');
+    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl', 'll'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('cvsh', kind === 'cv'); sh.classList.toggle('therm', kind === 'th');
     const HB = '<button class="cvhb" id="cvHb" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>';
     if (kind === 'lt') {
       this._cvHist = false;
@@ -8941,6 +8963,11 @@ class ThuisCard extends HTMLElement {
         setTimeout(() => { if (Date.now() - this._cvHold >= 2900) { this._cvDrag = null; this._updSheet(); } }, 3000);
       };
       sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', () => { y0 = null; this._cvDrag = null; this._updSheet(); });
+    } else if (kind === 'll') {
+      this._cvHist = false; this._llOn = null;
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
+        <div class="rlq one"><button id="llOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg><span>Alles uit</span></button></div><div id="llB"></div>`;
+      this.$('llOff').addEventListener('click', () => { const ids = this._llList().filter((s) => this._ltIsOn(s)).map((s) => s.entity_id); if (ids.length) this._hass.callService('light', 'turn_off', { entity_id: ids }); });
     } else if (kind === 'rl') {
       this._cvHist = false; this._rlDrag = null;
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Rolluiken</b><span id="rlS"></span></div>
@@ -9408,6 +9435,7 @@ class ThuisCard extends HTMLElement {
     // paneel geopend vanuit een kamer: terug naar die kamer
     const back = this._sheet !== 'room' ? this._roomBack : null;
     this._roomBack = null;
+    if (back === 'll') { this.$('sheet').classList.remove('therm', 'hot', 'lamp'); this._cvDrag = null; this._openSheet('ll'); return; }
     if (back != null) { if (this._sheet === 'th' && this._tMark) this._tMark.after(this.$('tTile')); this.$('sheet').classList.remove('therm', 'hot', 'lamp'); this._cvDrag = null; this._thArc = null; this._openSheet('room', back); return; }
     if (this._sheet === 'th' && this._tMark) this._tMark.after(this.$('tTile'));
     this._sheet = null;
@@ -9422,6 +9450,7 @@ class ThuisCard extends HTMLElement {
     if (this._sheet === 'mo') { this._updMoSheet(); return; }
     if (this._sheet === 'ppl') { this._updPplSheet(); return; }
     if (this._sheet === 'rl') { this._updRlSheet(); return; }
+    if (this._sheet === 'll') { this._updLlSheet(); return; }
     const sh = this.$('sheet');
     if (this._sheet === 'lt') {
       const st = this._state(this._cvId); if (!st || this._cvHist || !this.$('cvF')) return;
@@ -9867,9 +9896,9 @@ class ThuisCard extends HTMLElement {
     const ts = rooms.filter((x) => x.temp != null && !/buiten/i.test(x.floor)).map((x) => x.temp), tlo = ts.length ? Math.min(...ts) : ct, thi = ts.length ? Math.max(...ts) : ct;
     const trange = tlo == null ? '' : Math.abs(thi - tlo) < 0.05 ? `${fmtT(tlo)}°` : `${fmtT(tlo)} – ${fmtT(thi)}°`;
     const P = (k, col, ic, t, v, hot) => `<div class="mp${hot ? ' hot' : ''}" data-k="${k}" style="--c:${col}"><i class="g">${ic}</i><div><b>${t}</b><span>${v}</span></div></div>`;
-    const pills = P('', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) + (cv.length ? P('cv', '#5aa2ff', gBlind(cDn ? 0 : 100), 'Rolluiken', cDn ? `${cDn} dicht` : 'alles open', cDn > 0) : '')
+    const pills = P('lt', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) + (cv.length ? P('cv', '#5aa2ff', gBlind(cDn ? 0 : 100), 'Rolluiken', cDn ? `${cDn} dicht` : 'alles open', cDn > 0) : '')
       + (ct != null ? P('th', '#ff9a4d', `<svg viewBox="0 0 100 100"><use href="#${isHeating(cl.attributes) ? 'gFlame' : 'gTherm'}"/></svg>`, 'Klimaat', trange, isHeating(cl.attributes)) : '');
-    if (this.$('kPills')._k !== pills) { this.$('kPills')._k = pills; this.$('kPills').innerHTML = pills; this.$('kPills').querySelector('[data-k="th"]')?.addEventListener('click', () => this._openSheet('th')); this.$('kPills').querySelector('[data-k="cv"]')?.addEventListener('click', () => this._openSheet('rl')); }
+    if (this.$('kPills')._k !== pills) { this.$('kPills')._k = pills; this.$('kPills').innerHTML = pills; this.$('kPills').querySelector('[data-k="th"]')?.addEventListener('click', () => this._openSheet('th')); this.$('kPills').querySelector('[data-k="cv"]')?.addEventListener('click', () => this._openSheet('rl')); this.$('kPills').querySelector('[data-k="lt"]')?.addEventListener('click', () => this._openSheet('ll')); }
     if (html === this._rmListKey || this._kslDrag) return;
     this._rmListKey = html; box.innerHTML = html;
     box.querySelectorAll('.ksl').forEach((sl) => this._bindRoomSlider(sl));
@@ -10160,7 +10189,7 @@ class ThuisCard extends HTMLElement {
     const km = this._carRange();
     const car = parseFloat(this._state(c.car_battery)?.state), chg = /charg|laden|laadt/i.test(this._state(c.car_charging)?.state || '');
     let html = (rNow || rm ? P('rain', '#38bdf8', u(rNow ? 'wRain' : 'gDrop'), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
-      + (lights.length ? P('bed', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
+      + (lights.length ? P('lt', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
       + (covers.length ? P('cv', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
       + P('nu', 'var(--sun)', pv > 5 ? u('gSun') : night ? u('wNight') : RIC.svg('sun', 'off'), 'Zon', pv > 5 ? pw : 'geen opwek', pv > 5)
       + (!isNaN(car) ? P('auto', '#5ee1d0', this._mq?.matches ? EVSEAL_PILL(c.car_color) : RIC.svg('car', chg ? 'teal' : 'on'), 'Auto', km != null ? `${fmt(km)} km${chg ? ' · laadt' : ''}` : `${Math.round(car)}%${chg ? ' · laadt' : ''}`, chg) : ''); // v519: altijd de actieradius (km), zonder percentage
@@ -10177,7 +10206,8 @@ class ThuisCard extends HTMLElement {
     box.querySelectorAll('.mp').forEach((el) => el.addEventListener('click', () => {
       const k = el.dataset.k;
       if (k === 'cv' && this._mq?.matches) this._openSheet('rl');
-      else if (k === 'bed' || k === 'cv') this.$('bedTile').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (k === 'lt' && this._mq?.matches) this._openSheet('ll');
+      else if (k === 'bed' || k === 'cv' || k === 'lt') this.$('bedTile').scrollIntoView({ behavior: 'smooth', block: 'start' });
       else if (k === 'nu') this.shadowRoot.querySelector(`.xtabs [data-nav="${NAV.nu}"]`)?.click();
       else if (k === 'auto') go({ dataset: { nav: NAV.auto } });
       else this._moreInfo(c.rain_now);

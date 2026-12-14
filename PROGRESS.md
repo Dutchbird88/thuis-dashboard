@@ -432,6 +432,7 @@
 | v559 | Rolluikenvenster: Stop-knopje weer zichtbaar tijdens bewegen; tik op Stop = stoppen, tik elders op het raam = omkeren. |
 | v560 | Thuis (telefoon) rustiger: huisje in de thermostaattegel grijs in de hoek, Geen afval gedempt, kopjes 18 px halfvet, puntjes van de camera in het beeld (bij één camera verborgen). |
 | v561 | Camerapuntjes weer onder het beeld (gebruiker); de andere punten van v560 blijven. |
+| v562 | Lampenvenster (telefoon, keuze A): tik op de pil Lampen (Thuis en Kamers) = venster met Alles uit, dan de lampen die aan staan en de rest; tegels zoals Bediening, sluiten van het lampvenster gaat terug naar dit venster. |
 
 ## Volgende stappen
 
