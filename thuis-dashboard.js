@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '556';
+const CARD_VERSION = '557';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6122,8 +6122,10 @@ const HPSTYLE = `
   .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
-  /* v556 (keuze B): schuif in het rolluikvenster licht doorschijnend (viel weg op de donkere vensters van v550) */
-  :host(:not([data-th])) .sheet:not(.lamp) .cvsl.cvsl { background: rgba(255,255,255,.09); box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); }
+  /* v557 (keuze A): rolluikvenster in de stijl van het lampvenster, met blauw licht, donkere schuif en knoppen van 72 px */
+  :host(:not([data-th])) .sheet.full.cvsh { background: radial-gradient(520px 420px at 75% 8%, rgba(90,150,255,.24), transparent 70%), radial-gradient(500px 420px at 10% 95%, rgba(70,110,220,.14), transparent 70%), linear-gradient(180deg, #16223a, #0d1320) !important; }
+  :host(:not([data-th])) .sheet.cvsh .cvsl { background: rgba(0,0,0,.35); }
+  :host(:not([data-th])) .sheet.cvsh .cvb button svg { width: 72px; height: 72px; padding: 20px; }
 }
 `;
 
@@ -8868,7 +8870,7 @@ class ThuisCard extends HTMLElement {
     if (!this._mq?.matches) return;
     this._sheet = kind; this._shKey = null; this._cvId = id; this._thArc = null;
     const sh = this.$('sheet'), body = this.$('shBody');
-    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('therm', kind === 'th');
+    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('cvsh', kind === 'cv'); sh.classList.toggle('therm', kind === 'th');
     const HB = '<button class="cvhb" id="cvHb" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>';
     if (kind === 'lt') {
       this._cvHist = false;

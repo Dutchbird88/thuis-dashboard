@@ -427,6 +427,7 @@
 | v554 | Vluchtkaart (telefoon): bordje "Gate D7" zoals Schiphol (woord Gate gewoon, code vet); geland met gate: "Geland · Op tijd" (of de afwijking) naast de status, rechts alleen tijd en bordje. |
 | v555 | Rolluikenvenster (telefoon, keuze A): tik op de pil Rolluiken (Thuis en Kamers) = venster met alle rolluiken als ramen (3 naast elkaar), Alles open/dicht, tik = open/dicht/stop, omhoog/omlaag vegen = stand; volgorde via `cover_order`. |
 | v556 | Rolluikvenster (telefoon, keuze B): schuif licht doorschijnend `rgba(255,255,255,.09)` met randje; viel weg op de donkere vensters van v550. |
+| v557 | Rolluikvenster (telefoon, keuze A): stijl van het lampvenster met blauw licht (`.sheet.cvsh`), donkere schuif, knoppen 72 px; vervangt de lichte schuif van v556. |
 
 ## Volgende stappen
 
