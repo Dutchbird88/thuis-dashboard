@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '562';
+const CARD_VERSION = '563';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -8967,6 +8967,8 @@ class ThuisCard extends HTMLElement {
       this._cvHist = false; this._llOn = null;
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">✕</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
         <div class="rlq one"><button id="llOff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/></svg><span>Alles uit</span></button></div><div id="llB"></div>`;
+      // v563: Safari tekende de lampjes in de bovenste tegels soms niet (venster schuift nog in); na het inschuiven opnieuw tekenen
+      [450, 1200].forEach((ms) => setTimeout(() => { const B = this.$('llB'); if (this._sheet === 'll' && B) { B._h = null; this._updLlSheet(); } }, ms));
       this.$('llOff').addEventListener('click', () => { const ids = this._llList().filter((s) => this._ltIsOn(s)).map((s) => s.entity_id); if (ids.length) this._hass.callService('light', 'turn_off', { entity_id: ids }); });
     } else if (kind === 'rl') {
       this._cvHist = false; this._rlDrag = null;

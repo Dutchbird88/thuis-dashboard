@@ -433,6 +433,7 @@
 | v560 | Thuis (telefoon) rustiger: huisje in de thermostaattegel grijs in de hoek, Geen afval gedempt, kopjes 18 px halfvet, puntjes van de camera in het beeld (bij één camera verborgen). |
 | v561 | Camerapuntjes weer onder het beeld (gebruiker); de andere punten van v560 blijven. |
 | v562 | Lampenvenster (telefoon, keuze A): tik op de pil Lampen (Thuis en Kamers) = venster met Alles uit, dan de lampen die aan staan en de rest; tegels zoals Bediening, sluiten van het lampvenster gaat terug naar dit venster. |
+| v563 | Lampenvenster: lampjes in de bovenste tegels ontbraken soms op de iPhone; na het inschuiven (450 ms en 1,2 s) wordt de lijst opnieuw getekend. |
 
 ## Volgende stappen
 
