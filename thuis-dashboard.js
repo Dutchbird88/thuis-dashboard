@@ -2034,7 +2034,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '557';
+const CARD_VERSION = '558';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6106,19 +6106,20 @@ const HPSTYLE = `
   .rlq svg { width: 24px; height: 24px; }
   .rlg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; }
   .rlt { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
-  .rlw { position: relative; width: 100%; height: 128px; border-radius: 14px; padding: 7px; box-sizing: border-box; background: linear-gradient(180deg, #22324b, #1a283e); border: 1px solid #33465f; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; transition: transform .12s; }
+  .rlw { position: relative; width: 100%; height: 128px; border-radius: 12px; padding: 15px 10px 8px; box-sizing: border-box; background: linear-gradient(180deg, #22324b, #1a283e); border: 1px solid #33465f; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; transition: transform .12s; }
   .rlw:active { transform: scale(.97); } .rlt.drag .rlw { transform: none; border-color: #6E90D6; box-shadow: 0 0 0 3px rgba(110,144,214,.2); }
-  .rlgl { position: relative; height: 100%; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #2c4a72 0%, #1b3050 55%, #152540 100%); }
+  .rlw::before, .rlw::after { content: ''; position: absolute; top: 13px; bottom: 5px; width: 5px; border-radius: 2px; background: linear-gradient(90deg, #24344d, #3a4d6b, #24344d); z-index: 3; } .rlw::before { left: 4px; } .rlw::after { right: 4px; }
+  .rlgl { position: relative; height: 100%; border-radius: 3px; overflow: hidden; background: linear-gradient(160deg, #2c4a72 0%, #1b3050 55%, #152540 100%); }
   .rlgl::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.10) 38%, transparent 46%); }
-  .rlgl > i { position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #22324b; z-index: 1; }
-  .rlb { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 2; background: repeating-linear-gradient(180deg, #5b7fbd 0 5px, #4a6dab 5px 6px, #3c5e9c 6px 7px); box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: height .5s ease; }
+  .rlgl > i { display: none; }
+  .rlb { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 2; background: repeating-linear-gradient(180deg, #7395cf 0, #5b7dba 3px, #4466a2 5.5px, #2b4576 6.5px, #2b4576 7px); box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: height .5s ease; }
   .rlt.drag .rlb { transition: none; }
-  .rlb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #9DBBEF; border-radius: 0 0 2px 2px; }
+  .rlb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(180deg, #a9c4f2, #7d9ad0); border-radius: 1px; }
   .rlt:not(.on) .rlb { box-shadow: none; } .rlt:not(.on) .rlb::after { display: none; }
-  .rlbx { position: absolute; left: 4px; right: 4px; top: 3px; height: 6px; border-radius: 3px; background: #3a4c66; z-index: 3; }
+  .rlbx { position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 12px 12px 3px 3px; background: linear-gradient(180deg, #43577a, #2d3d58); box-shadow: 0 1px 0 rgba(0,0,0,.4); z-index: 3; }
   .rlp { position: absolute; inset: 0; display: grid; place-items: center; z-index: 4; font-size: 24px; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); pointer-events: none; }
   .rlx { display: none; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; font-size: 12.5px; font-weight: 600; color: #fff; height: 26px; padding: 0 11px; align-items: center; border-radius: 13px; background: rgba(10,17,29,.75); pointer-events: none; }
-  .rlt.mv .rlx { display: flex; }
+  .rlt.mv .rlx { display: none; }
   .rln { max-width: 100%; font-size: 13px; font-weight: 600; color: #fff; text-align: center; line-height: 1.2; overflow-wrap: anywhere; }
   .rls { font-size: 12.5px; color: #9AA8BA; margin-top: -6px; } .rlt.on .rls { color: #A9CAFF; }
   .rlh { text-align: center; font-size: 12.5px; color: #7E8BA0; margin: 18px 0 4px; }
@@ -8851,13 +8852,22 @@ class ThuisCard extends HTMLElement {
     });
     w.addEventListener('pointerup', () => {
       if (y0 == null) return; y0 = null;
-      if (!moved) { this._rlDrag = null; this._coverToggle(id); return; }
+      if (!moved) { this._rlDrag = null; this._rlTap(id); return; }
       const v = this._rlDrag?.v ?? v0; this._rlDrag = null;
       (this._rlHold ||= {})[id] = { v, t: Date.now() };
       this._hass.callService('cover', 'set_cover_position', { entity_id: id, position: 100 - v });
       this._updRlSheet();
     });
     w.addEventListener('pointercancel', () => { y0 = null; this._rlDrag = null; this._updRlSheet(); });
+  }
+  // v558: tik in het rolluikenvenster = omlaag, volgende tik = omhoog (ook tijdens bewegen: omkeren in plaats van stoppen)
+  _rlTap(id) {
+    const st = this._state(id); if (!st) return;
+    const pos = st.attributes.current_position ?? (st.state === 'closed' ? 0 : 100), D = (this._rlDir ||= {});
+    const last = D[id] && Date.now() - D[id].t < 90000 ? D[id].d : null; // snelle tweede tik: HA meldt nog geen beweging
+    const up = st.state === 'closing' ? true : st.state === 'opening' ? false : last ? last === 'down' : pos <= 1;
+    D[id] = { d: up ? 'up' : 'down', t: Date.now() }; delete this._rlHold?.[id];
+    this._hass.callService('cover', up ? 'open_cover' : 'close_cover', { entity_id: id });
   }
   _coverToggle(id) {
     const st = this._state(id); if (!st) return;
