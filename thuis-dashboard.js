@@ -331,7 +331,7 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', syst
 const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
-  :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: linear-gradient(180deg, rgba(64,78,102,.62), rgba(44,56,76,.62)) !important; -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); border: 1px solid rgba(255,255,255,.12) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 12px rgba(0,0,0,.25) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v573 (keuze A): glas zoals de tabbalk */
+  :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx { right: 14px !important; top: 12px !important; } :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { left: 14px !important; top: 12px !important; }
   :host(:not([data-th])) .xsv { width: 18px; height: 18px; display: block; } :host(:not([data-th])) .sheet .cvhb svg, :host(:not([data-th])) #cFull .cxhb svg { width: 21px !important; height: 21px !important; }
 }`; // v547: kruisje (✕) weer even groot als vóór v546
@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '573';
+const CARD_VERSION = '574';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
