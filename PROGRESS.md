@@ -439,6 +439,7 @@
 | v566 | Auto-pagina (telefoon): knop ‹ Thuis weg, "Op slot" onder de titel, geen "Geparkeerd · …" en geen "Niet aangesloten" (alleen bij laden/rijden/aangesloten een regel), Bediening rechts "Alles dicht"/"Open" in plaats van het slot. |
 | v567 | Auto-pagina (telefoon) zoals de Tesla-app: titel links, batterijtje met bereik en % eronder (teal bij laden, tik = Laden), regel alleen bij laden/rijden/aangesloten ("Laden · 3,7 kW · vol om …"); groot getal, balk en Op slot weg. |
 | v568 | Auto-pagina: knop Klimaat oranje bij verwarmen en blauw bij koelen; titel iets hoger; tik op de autofoto = Bediening. |
+| v569 | Auto-pagina: titel op dezelfde hoogte en in dezelfde maat (26 px, halfvet) als Kamers, Nu en Energie. |
 
 ## Volgende stappen
 
