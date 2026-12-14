@@ -426,6 +426,7 @@
 | v553 | Vluchtkaart (telefoon, keuze A): vliegtuigje op de voortgangsbalk 28 px (was 22), precies in het midden van de balk. |
 | v554 | Vluchtkaart (telefoon): bordje "Gate D7" zoals Schiphol (woord Gate gewoon, code vet); geland met gate: "Geland · Op tijd" (of de afwijking) naast de status, rechts alleen tijd en bordje. |
 | v555 | Rolluikenvenster (telefoon, keuze A): tik op de pil Rolluiken (Thuis en Kamers) = venster met alle rolluiken als ramen (3 naast elkaar), Alles open/dicht, tik = open/dicht/stop, omhoog/omlaag vegen = stand; volgorde via `cover_order`. |
+| v556 | Rolluikvenster (telefoon, keuze B): schuif licht doorschijnend `rgba(255,255,255,.09)` met randje; viel weg op de donkere vensters van v550. |
 
 ## Volgende stappen
 

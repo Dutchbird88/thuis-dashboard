@@ -37,6 +37,7 @@ const VIEWS = [
   ['venster-weer', 'card=thuis', 390, (c) => c._openSheet('wx')], ['venster-weer-regen', 'card=thuis&regen=1', 390, (c) => c._openSheet('wx')],
   ['venster-kamer', 'card=kamers', 390, (c) => c._openSheet('room', 0)],
   ['venster-rolluiken', 'card=thuis', 390, (c) => c.shadowRoot.querySelector('#mPills [data-k="cv"]').click()],
+  ['venster-rolluik', 'card=thuis', 390, (c) => c._openSheet('cv', 'cover.rolluik_woonkamer')],
   ['venster-homepod', 'card=kamers&hp=playing&art=1', 390, (c) => c._openSheet('hp', 'media_player.homepod')],
   ['venster-computer', 'card=thuis&wol=1', 390, (c) => c._openSheet('pc', 'button.computer_wekken')],
   ['venster-computer-historie', 'card=thuis&wol=1', 390, (c) => { c._openSheet('pc', 'button.computer_wekken'); c.shadowRoot.querySelector('#cvHb').click(); }],

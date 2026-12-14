@@ -180,6 +180,7 @@ Verdere regels:
 **Rolluikenvenster (v555, alleen telefoon, keuze A uit de mockup)**
 
 - Tik op de pil Rolluiken (`data-k="cv"`, Thuis `#mPills` en Kamers `#kPills`) = venster `rl` (`_updRlSheet`); de computer scrollt nog naar `#bedTile`. Lijst `_rlList()` = `covers` + rolluiken uit de kamers, zonder verdeling per verdieping, volgorde `cover_order` (YAML: ids of namen, ook begin van de naam; rest erachter). Bovenaan Alles open / Alles dicht (`.rlq`), dan raster van 3 ramen (`.rlg`/`.rlt`/`.rlw`: kozijn, glas met middenstijl en glans, lamellen `.rlb` zakken van boven tot het percentage dicht, rolluikkast `.rlbx`). Tik = `_coverToggle` (beweegt: Stop-label `.rlx`), verticaal vegen (relatief, `_rlBind`, `touch-action: none`, uitgezonderd van vegen-sluiten) = `set_cover_position` (alleen met `current_position` en feature 4), `_rlHold` houdt de waarde 8 s vast. Ondertitel "X open · Y dicht"/"Alles open"/"Alles dicht". Stijl in `HPSTYLE`. Getoond en niet gekozen: tegels (A), lijst met knoppen (B), lijst met segmentknop (ontwerp van de gebruiker), rijen als schuif, schuif zoals de iPhone (B), knopjes Open/Dicht per verdieping. Testview `venster-rolluiken`.
+- v556 (keuze B): de schuif `.cvsl` in het rolluikvenster (`cv`) is licht doorschijnend `rgba(255,255,255,.09)` met randje `.10` (regel in `HPSTYLE`, niet in het lampvenster); met de donkere vensters van v550 viel hij weg. Getoond en niet gekozen: tegelkleur met rand (A). Testview `venster-rolluik`.
 
 **Wake on LAN** (v271, alleen telefoon; op de computer verborgen via `@media (min-width: 601px)`)
 
