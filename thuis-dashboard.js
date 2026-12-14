@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '575';
+const CARD_VERSION = '576';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6150,8 +6150,8 @@ const HPSTYLE = `
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
   :host(:not([data-th])) #mTh #mPre { position: absolute; top: 14px; right: 14px; margin: 0; opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; }
-  /* v575: statuspillen op Thuis in hun geheel 10% kleiner, zodat de volgende pil zichtbaar in beeld komt */
-  :host(:not([data-th])) #mPills .mp { zoom: .9; }
+  /* v575/v576: statuspillen op Thuis en Kamers in hun geheel 10% kleiner, zodat de volgende pil zichtbaar in beeld komt */
+  :host(:not([data-th])) :is(#mPills, #kview) .mp { zoom: .9; }
   :host(:not([data-th])) .maf.quiet b { font-size: 18px; font-weight: 600; color: #C9D3E2; } :host(:not([data-th])) .maf.quiet .mbin { opacity: .3; }
   :host(:not([data-th])) .sheet .kth.kth { font-size: 18px; font-weight: 600; letter-spacing: 0; color: #E6ECF5; } /* v571: kopjes in het kamervenster zoals op Thuis */
   :host(:not([data-th])) #rmTh .kpre { opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; } /* v571: huisje grijs zoals op Thuis */

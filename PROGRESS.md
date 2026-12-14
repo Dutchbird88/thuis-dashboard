@@ -446,6 +446,7 @@
 | v573 | Sluit- en historieknoppen in de vensters (telefoon, keuze A): glas zoals de tabbalk (blauwgrijs, blur, dunne rand, glanslijn, zachte schaduw). |
 | v574 | Sluit- en historieknoppen (keuze C): zacht neutraal glas zonder schaduw, zoals iOS (het blauwgrijze glas van v573 oogde nep op het warme lampvenster). |
 | v575 | Statuspillen op Thuis (telefoon) in hun geheel 10% kleiner (`zoom: .9`), zodat de volgende pil zichtbaar in beeld komt i.p.v. een dun randje. |
+| v576 | Statuspillen op Kamers (telefoon) ook 10% kleiner, gelijk aan Thuis. |
 
 ## Volgende stappen
 
