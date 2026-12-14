@@ -447,6 +447,7 @@
 | v574 | Sluit- en historieknoppen (keuze C): zacht neutraal glas zonder schaduw, zoals iOS (het blauwgrijze glas van v573 oogde nep op het warme lampvenster). |
 | v575 | Statuspillen op Thuis (telefoon) in hun geheel 10% kleiner (`zoom: .9`), zodat de volgende pil zichtbaar in beeld komt i.p.v. een dun randje. |
 | v576 | Statuspillen op Kamers (telefoon) ook 10% kleiner, gelijk aan Thuis. |
+| v577 | Pillen in het kamervenster (`.kspills`, sensoren, HomePod, computer, stekkers, camera) ook 10% kleiner, gelijk aan Thuis en Kamers. |
 
 ## Volgende stappen
 
