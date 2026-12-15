@@ -453,6 +453,7 @@
 | v580 | Meldingen ook in het kamervenster (telefoon): als losse kaart onder de pillen in de ruimte van het apparaat/de sensor (vinkje werkt op beide plekken); titel en tweede regel dichter op elkaar, glas van het zoutvaatje duidelijker. |
 | v581 | Auto-pagina (telefoon) zoals Tesla: aangesloten = laadkaart onder de snelknoppen (status, vol om, kW · +kWh · € · A, balk, schakelaar Zonneladen, Pauzeren/Hervatten · Stoppen), foto wisselt naar `image_charging` met groene ademende gloed over de kabel (`charge_cable`, begin vervaagd), foto 88% breed; regel Laden en de groene regel onder de titel verdwijnen tijdens aansluiten; laden = groen `#3BCE6B` op de Auto-pagina. |
 | v582 | Auto-pagina: foto groter (volle breedte, max. 420 px) met vervaagde randen (geen zichtbaar vlak meer), automatisch verversen van de auto zonder foutmelding van HA ("connection lost"). |
+| v583 | Auto-pagina: batterijregel onder de titel 5 px hoger (marge 1 px). |
 
 ## Volgende stappen
 

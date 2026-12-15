@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '582';
+const CARD_VERSION = '583';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3866,7 +3866,7 @@ const AXSTYLE = `
   .axlk { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; background: rgba(139,230,172,.12); color: #8BE6AC; font-size: 13px; font-weight: 600; cursor: pointer; } .axlk svg { width: 14px; height: 14px; }
   .axlk.open { background: rgba(235,168,121,.14); color: #EBA879; } .axlk:empty { display: none; }
   .axnav { display: none !important; } .axttl { text-align: left; margin: -20px 4px 0; display: block; } .axttl .axlk { display: none !important; } .axttl h2 { font-size: 26px !important; font-weight: 600 !important; letter-spacing: -.02em; text-align: left; } /* v569: zelfde hoogte en maat als de titels van Kamers, Nu en Energie */
-  .axtb { display: flex; align-items: center; gap: 9px; margin-top: 6px; font-size: 19px; color: #C9D3E2; cursor: pointer; } .axtb b { font-weight: 600; } .axtb small { font-size: 15px; font-weight: 600; color: #8B95A7; }
+  .axtb { display: flex; align-items: center; gap: 9px; margin-top: 1px; font-size: 19px; color: #C9D3E2; cursor: pointer; } .axtb b { font-weight: 600; } .axtb small { font-size: 15px; font-weight: 600; color: #8B95A7; }
   .axbi { position: relative; flex: none; width: 34px; height: 16px; border-radius: 5px; border: 1.5px solid #6E7A8C; box-sizing: border-box; padding: 2px; } .axbi::after { content: ''; position: absolute; right: -5px; top: 4px; width: 3px; height: 6px; border-radius: 0 2px 2px 0; background: #6E7A8C; }
   .axbi i { display: block; height: 100%; border-radius: 2px; background: #9AA8BA; } .axtb.ch .axbi i { background: #83CFC3; }
   .ax .axbat, .ax .axbar, .ax .axbl { display: none !important; } .ax .axhero { margin-top: 22px; } .axttl p:empty { display: none; } .axttl p { margin-top: 6px !important; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
