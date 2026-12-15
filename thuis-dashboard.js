@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '581';
+const CARD_VERSION = '582';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3890,8 +3890,8 @@ const AXSTYLE = `
   .axq { width: 34px; height: 34px; display: grid; place-items: center; } .axq svg { width: 30px; height: 30px; display: block; } /* v519: Rounded-iconen */
   .axr b { display: block; font-size: 16px; font-weight: 500; color: #F2F5FA; } .axr em { display: block; font-style: normal; font-size: 13px; color: #9AA8BA; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* v581: laadfoto, lichtgloed over de kabel en laadkaart (zoals Tesla), laden = groen */
-  .axhero { display: flex !important; justify-content: center; align-items: center; width: 100%; box-sizing: border-box; } .axhero:has(.axhw[style]) { height: auto; margin-top: 22px !important; } .axhw { position: relative; flex: 0 0 88%; width: 88%; max-width: 360px; height: 100%; } .axhw[style] { height: auto; }
-  .axhw img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; transition: opacity .7s; }
+  .axhero { display: flex !important; justify-content: center; align-items: center; width: auto; margin-left: -12px !important; margin-right: -12px !important; box-sizing: border-box; } .axhero:has(.axhw[style]) { height: auto; margin-top: 22px !important; } .axhw { position: relative; flex: 0 0 100%; width: 100%; max-width: 420px; height: 100%; } .axhw[style] { height: auto; }
+  .axhw img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; transition: opacity .7s; filter: none; -webkit-mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent), linear-gradient(transparent 0, #000 9%, #000 86%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent), linear-gradient(transparent 0, #000 9%, #000 86%, transparent); mask-composite: intersect; } /* v582: randen van de foto vervagen in de achtergrond */
   .axhw img.i1 { position: relative; } .axhw[style] img.i1 { position: absolute; }
   .axhw .i2 { opacity: 0; } .axhero.axpl .i2 { opacity: 1; } .axhero.two.axpl .i1 { opacity: 0; } .axhero.two::before { display: none; }
   .axcab { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .7s; pointer-events: none; } .axhero.axpl .axcab { opacity: 1; }
@@ -4430,7 +4430,7 @@ class AutoCard extends HTMLElement {
     const now = Date.now(), upd = Date.parse(this._state(this._e('sensor', 'laatst_bijgewerkt'))?.state) || 0;
     let last = this._lastForce || 0; try { last = Math.max(last, +localStorage.getItem('thuis-auto-ververst') || 0); } catch (e) { /* geen opslag */ }
     if (now - Math.max(upd, last) < (auto ? this._config.refresh_minutes * 60000 : 2 * 60000)) return;
-    if (!this._press(this._e('button', 'geforceerd_ophalen'))) return;
+    if (!this._press(this._e('button', 'geforceerd_ophalen'), true)) return;
     this._lastForce = now; try { localStorage.setItem('thuis-auto-ververst', String(now)); } catch (e) { /* geen opslag */ }
     this._refreshing = { t: now, from: upd };
     this._update();
@@ -4438,7 +4438,7 @@ class AutoCard extends HTMLElement {
 
 
   // ---- laadpaal ----
-  _press(id) { if (id && this._state(id) && this._state(id).state !== 'unavailable') { this._hass.callService('button', 'press', { entity_id: id }); return true; } return false; }
+  _press(id, quiet) { if (id && this._state(id) && this._state(id).state !== 'unavailable') { Promise.resolve(quiet ? this._hass.callService('button', 'press', { entity_id: id }, undefined, false) : this._hass.callService('button', 'press', { entity_id: id })).catch(() => {}); return true; } return false; } // v582: quiet = geen foutmelding van HA (automatisch verversen)
 
   _chargeBtn() {
     const c = this._config;
