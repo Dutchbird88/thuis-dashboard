@@ -451,6 +451,7 @@
 | v578 | Auto: bij openen van de Auto-pagina (of terugkomen in de app op die pagina) de auto laten verversen, hooguit 1x per 2 min (slot stond na het parkeren nog op ontgrendeld); locatie buiten de zone Thuis = "Niet thuis" als hij stilstaat (was "Onderweg"). |
 | v579 | Meldingenkaart op Thuis (telefoon, keuze A): zonder kop, grotere iconen in de Rounded-stijl (zoutvaatje zoals 🧂 met bijna leeg/leeg, druppel, moersleutel, driehoek) in een rond vlak, ronde knop met vinkje i.p.v. "Gedaan". |
 | v580 | Meldingen ook in het kamervenster (telefoon): als losse kaart onder de pillen in de ruimte van het apparaat/de sensor (vinkje werkt op beide plekken); titel en tweede regel dichter op elkaar, glas van het zoutvaatje duidelijker. |
+| v581 | Auto-pagina (telefoon) zoals Tesla: aangesloten = laadkaart onder de snelknoppen (status, vol om, kW · +kWh · € · A, balk, schakelaar Zonneladen, Pauzeren/Hervatten · Stoppen), foto wisselt naar `image_charging` met groene ademende gloed over de kabel (`charge_cable`, begin vervaagd), foto 88% breed; regel Laden en de groene regel onder de titel verdwijnen tijdens aansluiten; laden = groen `#3BCE6B` op de Auto-pagina. |
 
 ## Volgende stappen
 

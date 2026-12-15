@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '580';
+const CARD_VERSION = '581';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3609,6 +3609,11 @@ window.customCards.push({ type: 'verbruik-card', name: 'Verbruik', description: 
 const ADEFAULTS = {
   name: 'BYD Seal',
   image: '/local/auto-render.png',
+  image_charging: null,          // v581: foto met laadkabel; wisselt zodra de auto is aangesloten (zelfde uitsnede als image)
+  charge_cable: null,            // v581: SVG-pad van de kabel op image_charging (in de pixels van charge_cable_box), voor de lichtgloed
+  charge_cable_box: null,        // v581: '<breedte> <hoogte>' van image_charging, bv. '898 465'
+  solar_switch: 'input_boolean.zonneladen', // v581: schakelaar Zonneladen in de laadkaart (alleen als hij bestaat)
+  charger_session: null,         // v581: energie van de huidige laadsessie (kWh); leeg = zelf zoeken bij de laadpaal
   prefix: 'byd_seal',            // entiteiten heten sensor.<prefix>_batterijniveau enz.
   charger_mode: 'sensor.laadpaal_opladermodus',
   charger_power: 'sensor.laadpaal_laadvermogen',
@@ -3867,7 +3872,7 @@ const AXSTYLE = `
   .ax .axbat, .ax .axbar, .ax .axbl { display: none !important; } .ax .axhero { margin-top: 22px; } .axttl p:empty { display: none; } .axttl p { margin-top: 6px !important; } .axttl h2 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: #F2F5FA; }
   .axttl p { margin: 3px 0 0; color: #9AA8BA; font-size: 15px; font-weight: 500; } .axttl p.t { color: #83CFC3; }
   .axhero { position: relative; height: 176px; display: grid; place-items: center; margin: 6px 0 4px; }
-  .axhero::before { content: ''; position: absolute; inset: 10% 8% 0; background: radial-gradient(50% 42% at 50% 70%, rgba(47,212,189,.22), transparent 72%); opacity: 0; transition: opacity 1s; }
+  .axhero::before { content: ''; position: absolute; inset: 10% 8% 0; background: radial-gradient(50% 42% at 50% 70%, rgba(59,206,107,.20), transparent 72%); opacity: 0; transition: opacity 1s; }
   .axhero.ch::before { opacity: 1; animation: aura 2.4s ease-in-out infinite; }
   .axhero img { position: relative; width: 100%; height: 100%; max-width: 300px; object-fit: contain; display: block; filter: drop-shadow(0 14px 16px rgba(0,0,0,.5)); } /* v518: geen masker meer (sneed voor- en achterkant af), de foto past in zijn geheel */
   .axbat { display: flex; align-items: baseline; justify-content: center; gap: 10px; cursor: pointer; } .axbat b { font-size: 64px; font-weight: 300; letter-spacing: -.045em; line-height: 1; color: #F2F5FA; } .axbat b small { font-size: 30px; font-weight: 300; margin-left: 2px; color: #cfd8e6; } .axbat span { font-size: 20px; color: #9AA8BA; }
@@ -3884,6 +3889,27 @@ const AXSTYLE = `
   .axr:active { background: rgba(255,255,255,.04); } .axr + .axr::before { content: ''; position: absolute; left: 61px; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.07); }
   .axq { width: 34px; height: 34px; display: grid; place-items: center; } .axq svg { width: 30px; height: 30px; display: block; } /* v519: Rounded-iconen */
   .axr b { display: block; font-size: 16px; font-weight: 500; color: #F2F5FA; } .axr em { display: block; font-style: normal; font-size: 13px; color: #9AA8BA; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v581: laadfoto, lichtgloed over de kabel en laadkaart (zoals Tesla), laden = groen */
+  .axhero { display: flex !important; justify-content: center; align-items: center; width: 100%; box-sizing: border-box; } .axhero:has(.axhw[style]) { height: auto; margin-top: 22px !important; } .axhw { position: relative; flex: 0 0 88%; width: 88%; max-width: 360px; height: 100%; } .axhw[style] { height: auto; }
+  .axhw img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; transition: opacity .7s; }
+  .axhw img.i1 { position: relative; } .axhw[style] img.i1 { position: absolute; }
+  .axhw .i2 { opacity: 0; } .axhero.axpl .i2 { opacity: 1; } .axhero.two.axpl .i1 { opacity: 0; } .axhero.two::before { display: none; }
+  .axcab { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .7s; pointer-events: none; } .axhero.axpl .axcab { opacity: 1; }
+  .axcab path { fill: none; stroke-linecap: round; } .axcab .c0 { stroke: #3BCE6B; stroke-width: 5; opacity: .22; } .axcab .c1 { stroke: #6BE596; stroke-width: 6.5; opacity: 0; } .axcab .c1.b { stroke-width: 18; stroke-opacity: .32; }
+  .axhero.ch .axcab .c1 { animation: axbr 2.4s ease-in-out infinite; } @keyframes axbr { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+  .axtb.ch .axbi i { background: #3BCE6B !important; }
+  .axcc { margin-top: 22px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; } .axcc[hidden] { display: none; }
+  .axct { padding: 15px 16px 6px; } .axc1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .axc1 b { font-size: 17px; font-weight: 600; color: #F2F5FA; } .axc1 span { font-size: 14.5px; color: #9AA8BA; white-space: nowrap; }
+  .axc2 { font-size: 14.5px; color: #9AA8BA; margin-top: 3px; } .axc2:empty { display: none; }
+  .axcbar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); margin: 13px 0 6px; overflow: hidden; } .axcbar i { display: block; height: 100%; border-radius: 4px; background: #6f8794; transition: width .6s; }
+  .axcc.ch .axcbar i { background: linear-gradient(90deg, #2DB35C, #3BCE6B); } .axcc.ok .axcbar i { background: #8BE6AC; }
+  .axzon { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid rgba(255,255,255,.06); } .axzon[hidden] { display: none; } .axzi svg { width: 24px; height: 24px; display: block; }
+  .axzon b { flex: 1; font-size: 16px; font-weight: 600; color: #F2F5FA; } .axzon small { display: block; font-size: 13px; font-weight: 400; color: #9AA8BA; margin-top: 1px; }
+  .axsw { all: unset; cursor: pointer; flex: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(120,120,128,.36); position: relative; } .axsw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.3); transition: left .2s; }
+  .axsw[aria-checked=true] { background: #34C759; } .axsw[aria-checked=true]::after { left: 22px; }
+  .axcb { display: flex; border-top: 1px solid rgba(255,255,255,.06); } .axcb[hidden] { display: none; } .axcb button { all: unset; cursor: pointer; flex: 1; text-align: center; font-size: 15.5px; font-weight: 600; color: #C9D3E2; padding: 15px 8px; } .axcb button[hidden] { display: none; }
+  .axcb button + button:not([hidden]) { border-left: 1px solid rgba(255,255,255,.06); } .axcb .stp { color: #FF8A80; } .axcb button:disabled { opacity: .55; }
+  @media (prefers-reduced-motion: reduce) { .axhero.ch .axcab .c1 { animation: none; opacity: .7; } }
   .axr .v { font-size: 15px; color: #9AA8BA; text-align: right; white-space: nowrap; } .axr .v.t { color: #83CFC3; } .axr .v.g { color: #8BE6AC; } .axr .v.o { color: #EBA879; } .axch { width: 12px; height: 12px; color: #56637a; }
   :host(:not([data-th])) .axsh { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none; }
   .axsh .axbg { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
@@ -3957,7 +3983,7 @@ class AutoCard extends HTMLElement {
         <div class="ax">
           <div class="axnav"><button class="axbk" id="axBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>Thuis</button></div>
           <div class="axttl"><h2>${c.name}</h2><span class="axlk" id="axLk"></span><div class="axtb" id="axTb"><span class="axbi"><i id="axBiI"></i></span><b id="axTbK"></b><small id="axTbP"></small></div><p id="axSub"></p></div>
-          <div class="axhero" id="axHero"><img src="${c.image}" alt=""></div>
+          <div class="axhero${c.image_charging ? ' two' : ''}" id="axHero"><div class="axhw"${c.charge_cable_box ? ` style="aspect-ratio:${String(c.charge_cable_box).trim().replace(/\s+/, '/')}"` : ''}><img class="i1" src="${c.image}" alt="">${c.image_charging ? `<img class="i2" src="${c.image_charging}" alt="">` : ''}${c.image_charging && c.charge_cable ? (() => { const [bw, bh] = String(c.charge_cable_box || '898 465').trim().split(/\s+/).map(Number), d = String(c.charge_cable).replace(/"/g, ''); return `<svg class="axcab" viewBox="0 0 ${bw} ${bh}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="axcg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${Math.round(bw / 3)}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="axcm" maskUnits="userSpaceOnUse" x="0" y="0" width="${bw}" height="${bh}"><rect width="${bw}" height="${bh}" fill="url(#axcg)"/></mask></defs><g mask="url(#axcm)"><path class="c0" d="${d}"/><path class="c1 b" d="${d}"/><path class="c1" d="${d}"/></g></svg>`; })() : ''}</div></div>
           <div class="axbat" id="axBat"><b id="axSoc">—</b><span id="axRng"></span></div>
           <div class="axbar" id="axBar"><i id="axBarI" style="width:0"></i><u id="axLim" hidden></u></div>
           <div class="axbl"><span id="axBl1"></span><em id="axBl2"></em></div>
@@ -3967,8 +3993,11 @@ class AutoCard extends HTMLElement {
             <button class="axa" id="axAHorn" data-press="vind_auto" data-l="Claxon"><i>${axg('horn')}</i><span>Claxon</span></button>
             <button class="axa" id="axALight" data-press="flitslichten" data-l="Lichten"><i>${axg('lights')}</i><span>Lichten</span></button>
           </div>
+          <div class="axcc" id="axCc" hidden><div class="axct"><div class="axc1"><b id="axCcT"></b><span id="axCcR"></span></div><div class="axc2" id="axCcS"></div><div class="axcbar"><i id="axCcB"></i></div></div>
+            <div class="axzon" id="axZon" hidden><span class="axzi">${RIC.svg('leaf', 'on')}</span><b>Zonneladen<small id="axZs"></small></b><button class="axsw" id="axZsw" role="switch" aria-label="Zonneladen"></button></div>
+            <div class="axcb"><button id="axCcP"></button><button class="stp" id="axCcX">Stoppen</button></div></div>
           <div class="axgrp">
-            <div class="axr" data-ax="ld"><span class="axq">${RIC.svg('plug', 'on')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="ld" id="axRc"><span class="axq">${RIC.svg('plug', 'on')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
             <div class="axr" data-ax="kl"><span class="axq">${RIC.svg('therm', 'sky')}</span><div><b>Klimaat</b><em id="axRk1"></em></div><span class="v" id="axRk2"></span>${AXCHEV}</div>
             <div class="axr" data-ax="vg"><span class="axq" id="axRdI">${AXI.lock(false)}</span><div><b>Bediening</b><em id="axRd1"></em></div><span class="v" id="axRd2"></span>${AXCHEV}</div>
             <div class="axr" data-ax="mTile" id="axRl"><span class="axq">${AXI.pin}</span><div><b>Locatie</b><em id="axRl1"></em></div><span class="v" id="axRl2"></span>${AXCHEV}</div>
@@ -4110,6 +4139,14 @@ class AutoCard extends HTMLElement {
     this.$('axBat').addEventListener('click', () => this._moreInfo(this._e('sensor', 'batterijniveau')));
     this.$('axTb').addEventListener('click', () => this._axOpen('ld'));
     this.$('axHero').addEventListener('click', () => this._axOpen('vg')); this.$('axHero').style.cursor = 'pointer'; // v568: tik op de foto = Bediening (zoals Tesla)
+    // v581: laadkaart op de Auto-pagina (zoals Tesla): pauzeren/hervatten, stoppen en zonneladen
+    this.$('axCcP').addEventListener('click', () => {
+      const st = this._chargeState(), sw = this._config.solar_switch;
+      if (st.charging && sw && this._on(sw)) this._hass.callService(sw.split('.')[0], 'turn_off', { entity_id: sw }); // anders zet de zonneladen-automatisering het laden weer aan
+      this._chargeBtn();
+    });
+    this.$('axCcX').addEventListener('click', () => { const sw = this._config.solar_switch; if (sw && this._on(sw)) this._hass.callService(sw.split('.')[0], 'turn_off', { entity_id: sw }); this._axStop(); });
+    this.$('axZsw').addEventListener('click', () => { const sw = this._config.solar_switch; if (sw) this._hass.callService(sw.split('.')[0], 'toggle', { entity_id: sw }); });
   }
 
   // v519: venster (telefoon) in de stijl van de andere vensters; Locatie zet de bestaande kaart erin, Laden de laadsnelheid en de laadpaalregel
@@ -4274,13 +4311,11 @@ class AutoCard extends HTMLElement {
     const pkw = st.charging && cpW > 300 ? cpW / 1000 : null, hrs = pkw && remKwh != null ? remKwh / (pkw * c.efficiency) : null;
     const dur = (h) => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
     // kop
-    const sub = st.charging ? `Laden${pkw ? ` · ${fmt(pkw, 1)} kW` : ''}${hrs != null ? ` · vol om ${fmtTime(Date.now() + hrs * 3600000)}` : ''}` : st.paused ? 'Laden gepauzeerd' : st.plugged ? (st.finished ? 'Vol · aangesloten' : 'Aangesloten')
-      : speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : ''; // v566: geparkeerd = geen regel (gebruiker)
+    const sub = st.plugged ? '' : speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : ''; // v566: geparkeerd = geen regel; v581: laden staat in de laadkaart
     set('axSub', sub); this.$('axSub').classList.toggle('t', st.charging);
     // v567 (Tesla-opzet): batterijtje met bereik en percentage onder de titel
     set('axTbK', range != null ? `${fmt(range)} km` : soc != null ? `${Math.round(soc)}%` : '—'); set('axTbP', range != null && soc != null ? `${Math.round(soc)}%` : '');
     this.$('axBiI').style.width = `${soc != null ? Math.max(4, Math.min(100, soc)) : 0}%`; this.$('axTb').classList.toggle('ch', !!st.charging);
-    this.$('axHero').classList.toggle('ch', st.charging);
     const lkd = this._axLocked(), lockSt = lkd == null ? null : lkd ? 'off' : 'on', open = lkd === false;
     set('axLk', lockSt == null ? '' : `${axg(open ? 'open' : 'lock')}${open ? 'Open' : 'Op slot'}`);
     this.$('axLk').classList.toggle('open', open);
@@ -4332,7 +4367,42 @@ class AutoCard extends HTMLElement {
     // locatie
     this.$('axRl').hidden = !trk;
     if (trk) { set('axRl1', speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : `Geparkeerd sinds ${startOfDay(Date.parse(trk.last_changed)) === startOfDay(Date.now()) ? fmtTime(Date.parse(trk.last_changed)) : d(trk.last_changed)}`); set('axRl2', zone); }
+    this._axCharge(st, pkw, hrs, soc);
     if (this._axK) this._axSheet();
+  }
+
+  // v581: laadsessie-energie (kWh): uit de YAML, anders een kWh-sensor met sessie/session van hetzelfde apparaat als de laadpaal
+  _axSessId() {
+    const c = this._config; if (c.charger_session) return c.charger_session;
+    if (this._axSess !== undefined && this._axSessRef === this._hass.entities) return this._axSess;
+    const E = this._hass.entities || {}, dev = E[c.charger_mode]?.device_id;
+    this._axSessRef = this._hass.entities;
+    this._axSess = Object.keys(E).find((k) => k.startsWith('sensor.') && (!dev || E[k].device_id === dev) && /sessi|session/i.test(k) && /kwh/i.test(this._state(k)?.attributes.unit_of_measurement || '')) || null;
+    return this._axSess;
+  }
+  _axCharge(st, pkw, hrs, soc) {
+    const c = this._config, set = (id, t) => { const el = this.$(id); if (el && el.textContent !== t) el.textContent = t; };
+    const card = this.$('axCc'); if (!card) return;
+    const plug = !!st.plugged;
+    card.hidden = !plug;
+    this.$('axRc').hidden = plug; // de regel Laden staat in de kaart; niet aangesloten = laatste sessie in de lijst
+    const hero = this.$('axHero'); hero.classList.toggle('axpl', plug); hero.classList.toggle('ch', !!st.charging);
+    if (!plug) return;
+    const since = (id) => { const x = this._state(id); return x ? `sinds ${fmtTime(Date.parse(x.last_changed))}` : ''; };
+    set('axCcT', st.charging ? 'Laden' : st.paused ? 'Gepauzeerd' : st.finished ? 'Klaar' : 'Aangesloten');
+    set('axCcR', st.charging ? (hrs != null ? `vol om ${fmtTime(Date.now() + hrs * 3600000)}` : '') : st.paused || st.finished ? since(c.charger_mode) : '');
+    const sid = this._axSessId(), kwh = sid ? this._num(sid) : null, price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import, amps = parseFloat(this._state(c.charger_current)?.state);
+    set('axCcS', [st.charging && pkw ? `${fmt(pkw, 1)} kW` : st.charging ? '' : '0 kW', kwh != null ? `+${fmt(kwh, 1)} kWh` : '', kwh != null && price ? `€ ${fmt(kwh * price, 2)}` : '', st.charging && amps > 0 ? `${fmt(amps)} A` : ''].filter(Boolean).join(' · '));
+    this.$('axCcB').style.width = `${clamp(soc || 0, 0, 100)}%`;
+    card.className = `axcc${st.charging ? ' ch' : st.paused ? ' pz' : st.finished ? ' ok' : ''}`;
+    const sw = c.solar_switch, ss = sw && this._state(sw);
+    this.$('axZon').hidden = !ss;
+    if (ss) { const on = ss.state === 'on'; this.$('axZsw').setAttribute('aria-checked', String(on)); set('axZs', on ? "Overdag op zon, 's avonds vol" : 'Uit · altijd vol vermogen'); }
+    const p = this.$('axCcP'), x = this.$('axCcX');
+    p.textContent = this._cBusy ? 'Opdracht verstuurd…' : st.charging ? 'Pauzeren' : st.paused ? 'Hervatten' : 'Nu laden';
+    p.disabled = !!this._cBusy; p.hidden = st.finished && !this._cBusy;
+    x.hidden = !(st.charging || st.paused);
+    this.$('axCcB').parentNode.parentNode.parentNode.querySelector('.axcb').hidden = p.hidden && x.hidden;
   }
 
   connectedCallback() {

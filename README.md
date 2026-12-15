@@ -10,6 +10,21 @@ Eigen dashboardkaarten voor Home Assistant, in een donkere stijl die lijkt op ee
 | `custom:verbruik-card` | Energie | stroom, gas en water, verloop, bewaking |
 | `custom:auto-card` | Auto | accu, laden, klimaat, banden, locatie |
 
+
+### Auto: laadfoto en zonneladen (telefoon)
+
+Zodra de auto aan de laadpaal hangt, toont de Auto-pagina een laadkaart (status, tijd tot vol, vermogen, energie en kosten van deze sessie, laadstroom, Pauzeren/Hervatten en Stoppen). Met een tweede foto wisselt de autofoto naar een foto met laadkabel, met een groene lichtgloed over de kabel tijdens het laden.
+
+```yaml
+type: custom:auto-card
+image: /local/auto.jpg                 # gewone foto
+image_charging: /local/auto-laden.jpg  # zelfde uitsnede, met laadkabel
+charge_cable_box: '898 465'            # breedte en hoogte van image_charging in pixels
+charge_cable: 'M 0 430 C ...'          # SVG-pad van de kabel op die foto (voor de lichtgloed)
+solar_switch: input_boolean.zonneladen # schakelaar Zonneladen in de laadkaart (alleen als hij bestaat)
+charger_session: null                  # kWh van de huidige laadsessie; leeg = zelf zoeken bij de laadpaal
+```
+
 ## Installeren met HACS
 
 1. Ga naar **HACS → ⋮ → Aangepaste repositories**.
