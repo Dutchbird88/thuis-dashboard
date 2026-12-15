@@ -450,6 +450,7 @@
 | v577 | Pillen in het kamervenster (`.kspills`, sensoren, HomePod, computer, stekkers, camera) ook 10% kleiner, gelijk aan Thuis en Kamers. |
 | v578 | Auto: bij openen van de Auto-pagina (of terugkomen in de app op die pagina) de auto laten verversen, hooguit 1x per 2 min (slot stond na het parkeren nog op ontgrendeld); locatie buiten de zone Thuis = "Niet thuis" als hij stilstaat (was "Onderweg"). |
 | v579 | Meldingenkaart op Thuis (telefoon, keuze A): zonder kop, grotere iconen in de Rounded-stijl (zoutvaatje zoals 🧂 met bijna leeg/leeg, druppel, moersleutel, driehoek) in een rond vlak, ronde knop met vinkje i.p.v. "Gedaan". |
+| v580 | Meldingen ook in het kamervenster (telefoon): als losse kaart onder de pillen in de ruimte van het apparaat/de sensor (vinkje werkt op beide plekken); titel en tweede regel dichter op elkaar, glas van het zoutvaatje duidelijker. |
 
 ## Volgende stappen
 

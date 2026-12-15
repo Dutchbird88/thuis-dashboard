@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '579';
+const CARD_VERSION = '580';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5579,7 +5579,7 @@ const NI = {
 // v579 (telefoon): meldingen met iconen in de Rounded-stijl; zoutvaatje zoals de emoji (keuze 20), laagje zout = bijna op, leeg = op
 const NIR = (() => {
   const body = 'M28 34h44v50a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z';
-  const salt = (lv) => `<defs><clipPath id="nrs${lv}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="#cfe4ff" fill-opacity=".28"/>${lv < 94 ? `<g clip-path="url(#nrs${lv})"><rect x="20" y="${lv}" width="60" height="70" fill="url(#g-white)"/></g>` : ''}<path d="${body}" fill="none" stroke="#e6f0ff" stroke-opacity=".55" stroke-width="2.5"/><path d="M28 34c0-14 10-24 22-24s22 10 22 24z" fill="url(#g-metal)"/><rect x="25" y="30" width="50" height="9" rx="4.5" fill="url(#g-metal)"/><g fill="#3a4250" fill-opacity=".55"><circle cx="41" cy="22" r="2.6"/><circle cx="50" cy="17" r="2.6"/><circle cx="59" cy="22" r="2.6"/><circle cx="50" cy="26" r="2.6"/></g><path d="M34 24a16 16 0 0 1 6-8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/><path d="M34 46v34" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4.5" stroke-linecap="round"/>`;
+  const salt = (lv) => `<defs><clipPath id="nrs${lv}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="#cfe4ff" fill-opacity=".42"/>${lv < 94 ? `<g clip-path="url(#nrs${lv})"><rect x="20" y="${lv}" width="60" height="70" fill="url(#g-white)"/></g>` : ''}<path d="${body}" fill="none" stroke="#eef5ff" stroke-opacity=".8" stroke-width="3"/><path d="M28 34c0-14 10-24 22-24s22 10 22 24z" fill="url(#g-metal)"/><rect x="25" y="30" width="50" height="9" rx="4.5" fill="url(#g-metal)"/><g fill="#3a4250" fill-opacity=".55"><circle cx="41" cy="22" r="2.6"/><circle cx="50" cy="17" r="2.6"/><circle cx="59" cy="22" r="2.6"/><circle cx="50" cy="26" r="2.6"/></g><path d="M34 24a16 16 0 0 1 6-8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/><path d="M34 46v34" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4.5" stroke-linecap="round"/>`;
   const D = {
     salt: salt(80), saltEmpty: salt(96),
     drop: '<path d="M50 6S22 38 22 60a28 28 0 0 0 56 0C78 38 50 6 50 6z" fill="url(#g-sky)"/><path d="M35 62a15 15 0 0 0 9 13" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>',
@@ -6171,12 +6171,19 @@ const HPSTYLE = `
   /* v579 (keuze A): meldingenkaart zonder kop, groter icoon in rond vlak (zoals de lamptegels), ronde knop met vinkje in het glas van de sluitknoppen */
   :host(:not([data-th])) #notTile#notTile > .th { display: none !important; }
   :host(:not([data-th])) #notTile#notTile.tile.tile { padding: 14px 14px 14px 16px !important; }
-  :host(:not([data-th])) #notList .nrow { gap: 14px; padding: 0; border: 0; }
-  :host(:not([data-th])) #notList .nrow + .nrow { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.06); }
-  :host(:not([data-th])) #notList .nrow .mi { width: 46px; height: 46px; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.08); box-sizing: border-box; }
-  :host(:not([data-th])) #notList .nrow .mi svg, :host(:not([data-th])) #notList .nrow .mi svg.ri2 { width: 32px; height: 32px; }
-  :host(:not([data-th])) #notList .nrow b { font-size: 16px; font-weight: 600; color: #fff; }
-  :host(:not([data-th])) #notList .nrow span { font-size: 13.5px; color: #8F9BB0; margin-top: 2px; }
+  :host(:not([data-th])) :is(#notList, .rmn) .nrow { gap: 14px; padding: 0; border: 0; }
+  :host(:not([data-th])) :is(#notList, .rmn) .nrow + .nrow { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.06); }
+  :host(:not([data-th])) :is(#notList, .rmn) .nrow .mi { width: 46px; height: 46px; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.08); box-sizing: border-box; }
+  :host(:not([data-th])) :is(#notList, .rmn) .nrow .mi svg, :host(:not([data-th])) :is(#notList, .rmn) .nrow .mi svg.ri2 { width: 32px; height: 32px; }
+  :host(:not([data-th])) :is(#notList, .rmn) .nrow b { font-size: 16px; font-weight: 600; color: #fff; line-height: 1.25; }
+  :host(:not([data-th])) :is(#notList, .rmn) .nrow span { font-size: 13.5px; color: #8F9BB0; margin-top: 1px; line-height: 1.3; }
+  /* v580: dezelfde melding in het kamervenster, als losse kaart onder de pillen */
+  :host(:not([data-th])) .sheet .rmn { display: block; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); border-radius: 20px; padding: 14px 14px 14px 16px; margin: 14px 0 4px; }
+  :host(:not([data-th])) .sheet .rmn .nrow > div { flex: 1; min-width: 0; } :host(:not([data-th])) .sheet .rmn .nrow b, :host(:not([data-th])) .sheet .rmn .nrow span { display: block; } :host(:not([data-th])) .sheet .rmn .nrow span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :host(:not([data-th])) .sheet .rmn .nrow { display: flex; align-items: center; }
+  :host(:not([data-th])) .sheet .rmn .nrow .mi { border-radius: 50%; display: grid; place-items: center; flex: none; }
+  :host(:not([data-th])) .sheet .rmn .nrow button.nck { all: unset; width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.12); border: .5px solid rgba(255,255,255,.22); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); box-sizing: border-box; cursor: pointer; }
+  :host(:not([data-th])) .sheet .rmn .nrow button.nck svg { width: 19px !important; height: 19px !important; }
   :host(:not([data-th])) #notList .nrow button.nck { width: 38px; height: 38px; padding: 0; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); box-sizing: border-box; }
   :host(:not([data-th])) #notList .nrow button.nck svg { width: 19px; height: 19px; }
   /* v575-v577: statuspillen op Thuis, Kamers en in het kamervenster in hun geheel 10% kleiner, zodat de volgende pil zichtbaar in beeld komt */
@@ -8007,11 +8014,11 @@ class ThuisCard extends HTMLElement {
     this._lowBat().forEach((n) => { if (hidden[n.id] !== n.since) items.push(n); });
     // veiligheid: rookmelders (test, batterij) als melding; alarm en waarschuwing als balk bovenaan
     const safe = this._safety();
-    safe.notes.forEach((n) => { const st = this._state(n.id); const since = `${n.key}:${st?.last_changed || ''}`; if (hidden[n.id + n.key] !== since) items.push({ ...n, id: n.id + n.key, since }); });
+    safe.notes.forEach((n) => { const st = this._state(n.id); const since = `${n.key}:${st?.last_changed || ''}`; if (hidden[n.id + n.key] !== since) items.push({ ...n, id: n.id + n.key, since, ent: n.id }); });
     this._updAlarm(safe.alarms);
     const ph = !!this._mq?.matches; // v579: telefoon = Rounded-iconen en een vinkje als knop
-    const nir = (n) => { if (!ph || n.svg) return ''; const k = /salt_lack|zout_op/.test(n.id) ? 'saltEmpty' : n.ic === 'warn' && /salt/.test(n.id) ? 'saltEmpty' : n.ic; return NIR(k); };
-    const html = items.map((n) => `<div class="nrow" style="--c:${n.c}"><span class="mi">${n.svg || nir(n) || NI[n.ic]}</span><div><b>${n.t}</b><span>${n.desc}</span></div><button data-id="${n.id}" data-since="${n.since}"${ph ? ' class="nck" aria-label="Gedaan"' : ''}>${ph ? NI_CHK : 'Gedaan'}</button></div>`).join('');
+    this._notItems = items; // v580: ook in het kamervenster van de ruimte van het apparaat
+    const html = items.map((n) => this._notRow(n, ph)).join('');
     box.hidden = !items.length;
     this.$('notN').textContent = items.length || '';
     // v310 (glas): één compacte regel met bel, aantal en de eerste melding; tik klapt de lijst uit
@@ -8023,13 +8030,27 @@ class ThuisCard extends HTMLElement {
     }
     if (list._k === html) return;
     list._k = html; list.innerHTML = html;
-    list.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-      try { const h = JSON.parse(localStorage.getItem('thuis-meldingen') || '{}'); h[b.dataset.id] = b.dataset.since; localStorage.setItem('thuis-meldingen', JSON.stringify(h)); } catch (e) { /* geen opslag */ }
-      this._updNotices();
-    }));
+    list.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this._notDone(b)));
     list.querySelectorAll('.nrow').forEach((r) => this._swipe(r, () => r.querySelector('button')?.click()));
   }
 
+  _notRow(n, ph) {
+    const nir = () => { if (!ph || n.svg) return ''; const k = /salt_lack|zout_op/.test(n.id) || (n.ic === 'warn' && /salt/.test(n.id)) ? 'saltEmpty' : n.ic; return NIR(k); };
+    return `<div class="nrow" style="--c:${n.c}"><span class="mi">${n.svg || nir() || NI[n.ic]}</span><div><b>${n.t}</b><span>${n.desc}</span></div><button data-id="${n.id}" data-since="${n.since}"${ph ? ' class="nck" aria-label="Gedaan"' : ''}>${ph ? NI_CHK : 'Gedaan'}</button></div>`;
+  }
+  _notDone(b) {
+    try { const h = JSON.parse(localStorage.getItem('thuis-meldingen') || '{}'); h[b.dataset.id] = b.dataset.since; localStorage.setItem('thuis-meldingen', JSON.stringify(h)); } catch (e) { /* geen opslag */ }
+    this._updNotices();
+    if (this._sheet === 'room') { this._rmKey = null; this._updRoomSheet(); }
+  }
+  // ruimte (area-id, na room_merge) van de entiteit achter een melding
+  _notArea(n) {
+    const id = n.ent || String(n.id).replace(/^[a-z]+:/, ''), E = this._hass.entities || {}, D = this._hass.devices || {}, A = this._hass.areas || {};
+    let a = E[id]?.area_id || D[E[id]?.device_id]?.area_id; if (!a) return null;
+    const lc = (x) => String(x || '').trim().toLowerCase(), by = {}; Object.entries(A).forEach(([k, v]) => { by[lc(v.name)] = k; by[lc(k)] = k; });
+    Object.entries(this._config.room_merge || {}).forEach(([f, t]) => { if (by[lc(f)] === a && by[lc(t)]) a = by[lc(t)]; });
+    return a;
+  }
   _lowBat() {
     if (this._lb && Date.now() - this._lb.t < 20000) return this._lb.v;
     const v = this._lowBatCheck(); this._lb = { t: Date.now(), v }; return v;
@@ -10033,7 +10054,8 @@ class ThuisCard extends HTMLElement {
     const hpPills = (rm.speakers || []).map((id) => { const m = this._hpInfo(id); return `<div class="mp ksp hpp${m.play ? ' hot' : ''}" data-hp="${id}" style="--c:#b98bff"><i class="g">${HPICON(m.play)}</i><div><b>${m.dev}</b><span class="mqw"><span>${m.txt}</span></span></div></div>`; }).join('');
     const wolPills = this._mq?.matches ? this._wolList().filter((w) => rm.wol.includes(w.id)).map((w) => `<div class="mp ksp wolp${w.st !== 'off' ? ' hot' : ''}" data-wol="${w.id}" style="--c:${w.st === 'on' ? '#4fd07f' : '#62bdf5'}"><i class="g">${RIC.svg(w.icon, w.st)}</i><div><b>${w.name}</b><span>${w.txt}</span></div></div>`).join('') : '';
     const hasEv = (rm.r.apps || []).includes('evc'); if (hasEv) { rm = { ...rm, apps: rm.apps.filter((a) => a.k !== 'evc'), offApps: rm.offApps.filter((a) => a.k !== 'evc'), scenes: [] }; } // oprit: geen scènes
-    const html = (hpPills + wolPills + plugPills + camPills + pills ? `<div class="kspills">${hpPills}${wolPills}${plugPills}${camPills}${pills}</div>` : '') + (clim ? `<div class="kth">Klimaat</div><div class="mrow">${clim}</div>` : '')
+    const nots = this._mq?.matches ? (this._notItems || []).filter((x) => this._notArea(x) === rm.r.scenes) : [];
+    const html = (hpPills + wolPills + plugPills + camPills + pills ? `<div class="kspills">${hpPills}${wolPills}${plugPills}${camPills}${pills}</div>` : '') + (nots.length ? `<div class="rmn">${nots.map((x) => this._notRow(x, true)).join('')}</div>` : '') + (clim ? `<div class="kth">Klimaat</div><div class="mrow">${clim}</div>` : '')
       + (n ? `<div class="kth">Lampen</div><div class="lights">${rm.lights.map((x) => this._ltTile(x)).join('')}</div>` : '')
       + (rm.covers.length ? `<div class="kth">${rm.covers.length > 1 ? 'Rolluiken' : 'Rolluik'}</div><div class="covers">${rm.covers.map((x) => this._cvTile(x)).join('')}</div>` : '')
       + this._evSection(rm)
@@ -10062,6 +10084,7 @@ class ThuisCard extends HTMLElement {
     B.querySelectorAll('.klk .lk, .kspills .mp').forEach((el) => el.addEventListener('click', () => el.dataset.k === 'evc' ? (this._closeSheet?.(), go({ dataset: { nav: NAV.auto } })) : this._moreInfo(el.dataset.id)));
     B.querySelectorAll('.ksc .mp').forEach((el) => el.addEventListener('click', () => { this._hass.callService('scene', 'turn_on', { entity_id: el.dataset.id }); el.classList.add('hot'); }));
     B.querySelector('.kall')?.addEventListener('click', () => { this._rmAllSc = !this._rmAllSc; this._rmKey = null; this._updRoomSheet(); });
+    B.querySelectorAll('.rmn .nrow button').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); this._notDone(b); }));
   }
   // wie of wat een wijziging deed (logboekregel van die wijziging)
   _who(l) {
