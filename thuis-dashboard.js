@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '578';
+const CARD_VERSION = '579';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5576,6 +5576,19 @@ const NI = {
   tool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 6.5a4 4 0 0 0 5 5l-8 8a2.1 2.1 0 0 1-3-3l8-8a4 4 0 0 1-2-2z"/></svg>',
   warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/></svg>',
 };
+// v579 (telefoon): meldingen met iconen in de Rounded-stijl; zoutvaatje zoals de emoji (keuze 20), laagje zout = bijna op, leeg = op
+const NIR = (() => {
+  const body = 'M28 34h44v50a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z';
+  const salt = (lv) => `<defs><clipPath id="nrs${lv}"><path d="${body}"/></clipPath></defs><path d="${body}" fill="#cfe4ff" fill-opacity=".28"/>${lv < 94 ? `<g clip-path="url(#nrs${lv})"><rect x="20" y="${lv}" width="60" height="70" fill="url(#g-white)"/></g>` : ''}<path d="${body}" fill="none" stroke="#e6f0ff" stroke-opacity=".55" stroke-width="2.5"/><path d="M28 34c0-14 10-24 22-24s22 10 22 24z" fill="url(#g-metal)"/><rect x="25" y="30" width="50" height="9" rx="4.5" fill="url(#g-metal)"/><g fill="#3a4250" fill-opacity=".55"><circle cx="41" cy="22" r="2.6"/><circle cx="50" cy="17" r="2.6"/><circle cx="59" cy="22" r="2.6"/><circle cx="50" cy="26" r="2.6"/></g><path d="M34 24a16 16 0 0 1 6-8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.5" stroke-linecap="round"/><path d="M34 46v34" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4.5" stroke-linecap="round"/>`;
+  const D = {
+    salt: salt(80), saltEmpty: salt(96),
+    drop: '<path d="M50 6S22 38 22 60a28 28 0 0 0 56 0C78 38 50 6 50 6z" fill="url(#g-sky)"/><path d="M35 62a15 15 0 0 0 9 13" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>',
+    tool: '<path d="M80 12a22 22 0 0 0-26 28L14 80a8.5 8.5 0 0 0 12 12l40-40a22 22 0 0 0 28-26L82 38l-14-6-6-14z" fill="url(#g-metal)"/><circle cx="20" cy="86" r="3.5" fill="#3a4250" fill-opacity=".6"/><path d="M58 22a14 14 0 0 1 8-8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>',
+    warn: '<path d="M43 12a8 8 0 0 1 14 0l37 66a8 8 0 0 1-7 12H13a8 8 0 0 1-7-12z" fill="url(#g-orange)"/><rect x="45" y="34" width="10" height="30" rx="5" fill="#fff"/><circle cx="50" cy="75" r="5.5" fill="#fff"/>',
+  };
+  return (k) => D[k] ? `<svg class="ri2" viewBox="0 0 100 100">${D[k]}</svg>` : '';
+})();
+const NI_CHK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const DISH_NOTES = [
   ['program_blocked_salt_lack', 'Programma geblokkeerd', 'zout bijvullen', '#ff7262', 'warn'],
   ['salt_lack', 'Zout op', 'bijvullen', '#ff7262', 'salt'],
@@ -6155,6 +6168,17 @@ const HPSTYLE = `
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
   :host(:not([data-th])) #mTh #mPre { position: absolute; top: 14px; right: 14px; margin: 0; opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; }
+  /* v579 (keuze A): meldingenkaart zonder kop, groter icoon in rond vlak (zoals de lamptegels), ronde knop met vinkje in het glas van de sluitknoppen */
+  :host(:not([data-th])) #notTile#notTile > .th { display: none !important; }
+  :host(:not([data-th])) #notTile#notTile.tile.tile { padding: 14px 14px 14px 16px !important; }
+  :host(:not([data-th])) #notList .nrow { gap: 14px; padding: 0; border: 0; }
+  :host(:not([data-th])) #notList .nrow + .nrow { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.06); }
+  :host(:not([data-th])) #notList .nrow .mi { width: 46px; height: 46px; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.08); box-sizing: border-box; }
+  :host(:not([data-th])) #notList .nrow .mi svg, :host(:not([data-th])) #notList .nrow .mi svg.ri2 { width: 32px; height: 32px; }
+  :host(:not([data-th])) #notList .nrow b { font-size: 16px; font-weight: 600; color: #fff; }
+  :host(:not([data-th])) #notList .nrow span { font-size: 13.5px; color: #8F9BB0; margin-top: 2px; }
+  :host(:not([data-th])) #notList .nrow button.nck { width: 38px; height: 38px; padding: 0; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); box-sizing: border-box; }
+  :host(:not([data-th])) #notList .nrow button.nck svg { width: 19px; height: 19px; }
   /* v575-v577: statuspillen op Thuis, Kamers en in het kamervenster in hun geheel 10% kleiner, zodat de volgende pil zichtbaar in beeld komt */
   :host(:not([data-th])) :is(#mPills, #kview, .kspills) .mp { zoom: .9; }
   :host(:not([data-th])) .maf.quiet b { font-size: 18px; font-weight: 600; color: #C9D3E2; } :host(:not([data-th])) .maf.quiet .mbin { opacity: .3; }
@@ -7985,7 +8009,9 @@ class ThuisCard extends HTMLElement {
     const safe = this._safety();
     safe.notes.forEach((n) => { const st = this._state(n.id); const since = `${n.key}:${st?.last_changed || ''}`; if (hidden[n.id + n.key] !== since) items.push({ ...n, id: n.id + n.key, since }); });
     this._updAlarm(safe.alarms);
-    const html = items.map((n) => `<div class="nrow" style="--c:${n.c}"><span class="mi">${n.svg || NI[n.ic]}</span><div><b>${n.t}</b><span>${n.desc}</span></div><button data-id="${n.id}" data-since="${n.since}">Gedaan</button></div>`).join('');
+    const ph = !!this._mq?.matches; // v579: telefoon = Rounded-iconen en een vinkje als knop
+    const nir = (n) => { if (!ph || n.svg) return ''; const k = /salt_lack|zout_op/.test(n.id) ? 'saltEmpty' : n.ic === 'warn' && /salt/.test(n.id) ? 'saltEmpty' : n.ic; return NIR(k); };
+    const html = items.map((n) => `<div class="nrow" style="--c:${n.c}"><span class="mi">${n.svg || nir(n) || NI[n.ic]}</span><div><b>${n.t}</b><span>${n.desc}</span></div><button data-id="${n.id}" data-since="${n.since}"${ph ? ' class="nck" aria-label="Gedaan"' : ''}>${ph ? NI_CHK : 'Gedaan'}</button></div>`).join('');
     box.hidden = !items.length;
     this.$('notN').textContent = items.length || '';
     // v310 (glas): één compacte regel met bel, aantal en de eerste melding; tik klapt de lijst uit
