@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '577';
+const CARD_VERSION = '578';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -4250,7 +4250,7 @@ class AutoCard extends HTMLElement {
         + (acts || trunkAct ? `<div class="axcard"><div class="axch2">Op afstand</div>${trunkAct}${acts}</div>` : '');
     } else if (k === 'mTile') {
       const trk = this._state(e('device_tracker', 'locatie')), speed = this._num(e('sensor', 'snelheid'));
-      title = 'Locatie'; sub = !trk ? '' : `${trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? 'Onderweg' : trk.state}${speed > 1 ? ` · ${fmt(speed)} km/h` : ' · geparkeerd'}`;
+      title = 'Locatie'; sub = !trk ? '' : `${trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? (speed > 1 ? 'Onderweg' : 'Niet thuis') : trk.state}${speed > 1 ? ` · ${fmt(speed)} km/h` : ' · geparkeerd'}`;
       h = '<div id="axSlotMap"></div>';
     }
     pn.className = `axpn ${cls}`;
@@ -4269,7 +4269,7 @@ class AutoCard extends HTMLElement {
     if (!this.$('axSoc')) return;
     const st = this._chargeState(), speed = this._num(e('sensor', 'snelheid'));
     let cpW = this._num(c.charger_power); if (cpW != null && /kw/i.test(this._state(c.charger_power)?.attributes.unit_of_measurement || '')) cpW *= 1000;
-    const trk = this._state(e('device_tracker', 'locatie')), zone = !trk ? '' : trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? 'Onderweg' : trk.state;
+    const trk = this._state(e('device_tracker', 'locatie')), zone = !trk ? '' : trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? (speed > 1 ? 'Onderweg' : 'Niet thuis') : trk.state; // v578: geparkeerd buiten de zone Thuis = Niet thuis
     const remKwh = soc == null ? null : Math.max(0, (100 - soc) / 100 * c.battery_kwh);
     const pkw = st.charging && cpW > 300 ? cpW / 1000 : null, hrs = pkw && remKwh != null ? remKwh / (pkw * c.efficiency) : null;
     const dur = (h) => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -4339,9 +4339,9 @@ class AutoCard extends HTMLElement {
     THEME_CARDS.add(this); chromeApply?.(); // bovenbalk direct in de kleur van de app (v265)
     setTimeout(() => hideScrollbars(this), 300); setTimeout(() => hideScrollbars(this), 2000);
     this._ctimer = setInterval(() => { this._fetchCharge(); this._update(); this._maybeRefresh(); }, 60000);
-    this._onVis = () => this._maybeRefresh();
+    this._onVis = () => this._maybeRefresh(true);
     document.addEventListener('visibilitychange', this._onVis);
-    setTimeout(() => this._maybeRefresh(), 500);
+    setTimeout(() => this._maybeRefresh(true), 500);
   }
   disconnectedCallback() {
     clearInterval(this._ctimer);
@@ -4350,13 +4350,18 @@ class AutoCard extends HTMLElement {
 
   // Staat "Ophalen uitschakelen" aan, dan vraagt alleen deze kaart gegevens op: bij openen en daarna
   // elke refresh_minutes, maar alleen zolang het tabblad echt zichtbaar is.
-  _maybeRefresh() {
-    if (!this._hass || !this._on(this._e('switch', 'ophalen_uitschakelen'))) return;
+  // v578: daarnaast bij openen van de Auto-pagina (of terugkomen in de app op deze pagina) altijd verversen,
+  // hooguit 1x per 2 min (zelfde sleutel als Thuis), zodat slot, deuren en locatie na het parkeren kloppen.
+  _maybeRefresh(open) {
+    if (!this._hass) return;
+    const auto = this._on(this._e('switch', 'ophalen_uitschakelen'));
+    if (!auto && !open) return;
     if (document.visibilityState !== 'visible' || !this.isConnected || !this.getClientRects().length) return;
     const now = Date.now(), upd = Date.parse(this._state(this._e('sensor', 'laatst_bijgewerkt'))?.state) || 0;
-    if (now - Math.max(upd, this._lastForce || 0) < this._config.refresh_minutes * 60000) return;
+    let last = this._lastForce || 0; try { last = Math.max(last, +localStorage.getItem('thuis-auto-ververst') || 0); } catch (e) { /* geen opslag */ }
+    if (now - Math.max(upd, last) < (auto ? this._config.refresh_minutes * 60000 : 2 * 60000)) return;
     if (!this._press(this._e('button', 'geforceerd_ophalen'))) return;
-    this._lastForce = now;
+    this._lastForce = now; try { localStorage.setItem('thuis-auto-ververst', String(now)); } catch (e) { /* geen opslag */ }
     this._refreshing = { t: now, from: upd };
     this._update();
   }
@@ -4846,7 +4851,7 @@ class AutoCard extends HTMLElement {
     // locatie
     const trk = this._state(e('device_tracker', 'locatie'));
     if (trk) {
-      const zoneName = trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? 'Onderweg' : trk.state;
+      const zoneName = trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? (speed > 1 ? 'Onderweg' : 'Niet thuis') : trk.state;
       set('zone', zoneName);
       const dir = trk.attributes.gps_direction;
       const dirs = ['noord', 'noordoost', 'oost', 'zuidoost', 'zuid', 'zuidwest', 'west', 'noordwest'];

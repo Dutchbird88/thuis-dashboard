@@ -448,6 +448,7 @@
 | v575 | Statuspillen op Thuis (telefoon) in hun geheel 10% kleiner (`zoom: .9`), zodat de volgende pil zichtbaar in beeld komt i.p.v. een dun randje. |
 | v576 | Statuspillen op Kamers (telefoon) ook 10% kleiner, gelijk aan Thuis. |
 | v577 | Pillen in het kamervenster (`.kspills`, sensoren, HomePod, computer, stekkers, camera) ook 10% kleiner, gelijk aan Thuis en Kamers. |
+| v578 | Auto: bij openen van de Auto-pagina (of terugkomen in de app op die pagina) de auto laten verversen, hooguit 1x per 2 min (slot stond na het parkeren nog op ontgrendeld); locatie buiten de zone Thuis = "Niet thuis" als hij stilstaat (was "Onderweg"). |
 
 ## Volgende stappen
 
