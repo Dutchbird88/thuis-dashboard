@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '583';
+const CARD_VERSION = '584';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3900,8 +3900,8 @@ const AXSTYLE = `
   .axtb.ch .axbi i { background: #3BCE6B !important; }
   .axcc { margin-top: 22px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; } .axcc[hidden] { display: none; }
   .axct { padding: 15px 16px 6px; } .axc1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .axc1 b { font-size: 17px; font-weight: 600; color: #F2F5FA; } .axc1 span { font-size: 14.5px; color: #9AA8BA; white-space: nowrap; }
-  .axc2 { font-size: 14.5px; color: #9AA8BA; margin-top: 3px; } .axc2:empty { display: none; }
-  .axcbar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); margin: 13px 0 6px; overflow: hidden; } .axcbar i { display: block; height: 100%; border-radius: 4px; background: #6f8794; transition: width .6s; }
+  .axcst { display: grid; margin: 2px 0 14px; text-align: left; } .axcst div { padding-left: 13px; } .axcst div:first-child { padding-left: 0; } .axcst div + div { border-left: 1px solid rgba(255,255,255,.12); } .axcst span { display: block; color: #9AA8BA; font-size: 13.5px; } .axcst b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; } .axcst b small { font-size: .7em; font-weight: 600; }
+  .axcbar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); margin: 12px 0 16px; overflow: hidden; } .axcbar i { display: block; height: 100%; border-radius: 4px; background: #6f8794; transition: width .6s; }
   .axcc.ch .axcbar i { background: linear-gradient(90deg, #2DB35C, #3BCE6B); } .axcc.ok .axcbar i { background: #8BE6AC; }
   .axzon { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid rgba(255,255,255,.06); } .axzon[hidden] { display: none; } .axzi svg { width: 24px; height: 24px; display: block; }
   .axzon b { flex: 1; font-size: 16px; font-weight: 600; color: #F2F5FA; } .axzon small { display: block; font-size: 13px; font-weight: 400; color: #9AA8BA; margin-top: 1px; }
@@ -3909,7 +3909,8 @@ const AXSTYLE = `
   .axsw[aria-checked=true] { background: #34C759; } .axsw[aria-checked=true]::after { left: 22px; }
   .axcb { display: flex; border-top: 1px solid rgba(255,255,255,.06); } .axcb[hidden] { display: none; } .axcb button { all: unset; cursor: pointer; flex: 1; text-align: center; font-size: 15.5px; font-weight: 600; color: #C9D3E2; padding: 15px 8px; } .axcb button[hidden] { display: none; }
   .axcb button + button:not([hidden]) { border-left: 1px solid rgba(255,255,255,.06); } .axcb .stp { color: #FF8A80; } .axcb button:disabled { opacity: .55; }
-  @media (prefers-reduced-motion: reduce) { .axhero.ch .axcab .c1 { animation: none; opacity: .7; } }
+  .axhero.pzc .axcab .c0 { stroke: #5A9BFF; } .axhero.pzc .axcab .c1 { stroke: #8DBBFF; animation: axbr 3.6s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .axhero.ch .axcab .c1, .axhero.pzc .axcab .c1 { animation: none; opacity: .7; } }
   .axr .v { font-size: 15px; color: #9AA8BA; text-align: right; white-space: nowrap; } .axr .v.t { color: #83CFC3; } .axr .v.g { color: #8BE6AC; } .axr .v.o { color: #EBA879; } .axch { width: 12px; height: 12px; color: #56637a; }
   :host(:not([data-th])) .axsh { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none; }
   .axsh .axbg { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .25s; }
@@ -3993,8 +3994,8 @@ class AutoCard extends HTMLElement {
             <button class="axa" id="axAHorn" data-press="vind_auto" data-l="Claxon"><i>${axg('horn')}</i><span>Claxon</span></button>
             <button class="axa" id="axALight" data-press="flitslichten" data-l="Lichten"><i>${axg('lights')}</i><span>Lichten</span></button>
           </div>
-          <div class="axcc" id="axCc" hidden><div class="axct"><div class="axc1"><b id="axCcT"></b><span id="axCcR"></span></div><div class="axc2" id="axCcS"></div><div class="axcbar"><i id="axCcB"></i></div></div>
-            <div class="axzon" id="axZon" hidden><span class="axzi">${RIC.svg('leaf', 'on')}</span><b>Zonneladen<small id="axZs"></small></b><button class="axsw" id="axZsw" role="switch" aria-label="Zonneladen"></button></div>
+          <div class="axcc" id="axCc" hidden><div class="axct"><div class="axc1"><b id="axCcT"></b><span id="axCcR"></span></div><div class="axcbar"><i id="axCcB"></i></div><div class="axcst" id="axCcS"></div></div>
+            <div class="axzon" id="axZon" hidden><span class="axzi">${RIC.svg('leaf', 'on')}</span><b>Zonneladen</b><button class="axsw" id="axZsw" role="switch" aria-label="Zonneladen"></button></div>
             <div class="axcb"><button id="axCcP"></button><button class="stp" id="axCcX">Stoppen</button></div></div>
           <div class="axgrp">
             <div class="axr" data-ax="ld" id="axRc"><span class="axq">${RIC.svg('plug', 'on')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
@@ -4386,18 +4387,20 @@ class AutoCard extends HTMLElement {
     const plug = !!st.plugged;
     card.hidden = !plug;
     this.$('axRc').hidden = plug; // de regel Laden staat in de kaart; niet aangesloten = laatste sessie in de lijst
-    const hero = this.$('axHero'); hero.classList.toggle('axpl', plug); hero.classList.toggle('ch', !!st.charging);
+    const hero = this.$('axHero'); hero.classList.toggle('axpl', plug); hero.classList.toggle('ch', !!st.charging); hero.classList.toggle('pzc', plug && !!st.paused);
     if (!plug) return;
     const since = (id) => { const x = this._state(id); return x ? `sinds ${fmtTime(Date.parse(x.last_changed))}` : ''; };
     set('axCcT', st.charging ? 'Laden' : st.paused ? 'Gepauzeerd' : st.finished ? 'Klaar' : 'Aangesloten');
     set('axCcR', st.charging ? (hrs != null ? `vol om ${fmtTime(Date.now() + hrs * 3600000)}` : '') : st.paused || st.finished ? since(c.charger_mode) : '');
-    const sid = this._axSessId(), kwh = sid ? this._num(sid) : null, price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import, amps = parseFloat(this._state(c.charger_current)?.state);
-    set('axCcS', [st.charging && pkw ? `${fmt(pkw, 1)} kW` : st.charging ? '' : '0 kW', kwh != null ? `+${fmt(kwh, 1)} kWh` : '', kwh != null && price ? `€ ${fmt(kwh * price, 2)}` : '', st.charging && amps > 0 ? `${fmt(amps)} A` : ''].filter(Boolean).join(' · '));
+    const sid = this._axSessId(), kwh = sid ? this._num(sid) : null, price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import;
+    const cols = [['Vermogen', st.charging ? (pkw ? fmt(pkw, 1) : '–') : '0', 'kW'], kwh != null ? ['Geladen', fmt(kwh, 1), 'kWh'] : null, kwh != null && price ? ['Kosten', `€ ${fmt(kwh * price, 2)}`, ''] : null].filter(Boolean);
+    const sh = cols.map(([l, v, u]) => `<div><span>${l}</span><b>${v}${u ? ` <small>${u}</small>` : ''}</b></div>`).join(''), se = this.$('axCcS');
+    if (se._h !== sh) { se._h = sh; se.innerHTML = sh; se.style.gridTemplateColumns = cols.length === 3 ? '.9fr 1.25fr .85fr' : `repeat(${cols.length}, 1fr)`; }
     this.$('axCcB').style.width = `${clamp(soc || 0, 0, 100)}%`;
     card.className = `axcc${st.charging ? ' ch' : st.paused ? ' pz' : st.finished ? ' ok' : ''}`;
     const sw = c.solar_switch, ss = sw && this._state(sw);
     this.$('axZon').hidden = !ss;
-    if (ss) { const on = ss.state === 'on'; this.$('axZsw').setAttribute('aria-checked', String(on)); set('axZs', on ? "Overdag op zon, 's avonds vol" : 'Uit · altijd vol vermogen'); }
+    if (ss) { const on = ss.state === 'on'; this.$('axZsw').setAttribute('aria-checked', String(on)); }
     const p = this.$('axCcP'), x = this.$('axCcX');
     p.textContent = this._cBusy ? 'Opdracht verstuurd…' : st.charging ? 'Pauzeren' : st.paused ? 'Hervatten' : 'Nu laden';
     p.disabled = !!this._cBusy; p.hidden = st.finished && !this._cBusy;
