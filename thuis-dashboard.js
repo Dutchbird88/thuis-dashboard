@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '592';
+const CARD_VERSION = '593';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6290,6 +6290,13 @@ const HPSTYLE = `
   :host(:not([data-th])) .lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lb.on:not(.wol) { background: linear-gradient(180deg, color-mix(in srgb, #ffc83d 13%, #18243a), color-mix(in srgb, #ffc83d 7%, #121c2e)) !important; border: 1px solid rgba(255,213,79,.22) !important; }
   :host(:not([data-th])) .lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.wol.on { background: linear-gradient(180deg, color-mix(in srgb, #5fd78c 12%, #18243a), color-mix(in srgb, #5fd78c 6%, #121c2e)) !important; border: 1px solid rgba(139,230,172,.22) !important; }
   :host(:not([data-th])) .lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.wol.on.busy, :host(:not([data-th])) .cv.cv.cv.cv.cv.cv.cv.cv.on { background: linear-gradient(180deg, color-mix(in srgb, #6ea0ff 16%, #18243a), color-mix(in srgb, #6ea0ff 8%, #121c2e)) !important; border: 1px solid rgba(133,173,227,.28) !important; }
+  /* v593: statuspillen (Thuis, Kamers; server/opstarten in het kamervenster) in de zachte tint van v592 */
+  :host(:not([data-th])) :is(#mPills,#kview) .mp.mp.mp.mp.mp.mp.hot[style*='#ffc83d'] { background: linear-gradient(180deg, color-mix(in srgb, #ffc83d 13%, #18243a), color-mix(in srgb, #ffc83d 7%, #121c2e)) !important; border-color: rgba(255,213,79,.22) !important; }
+  :host(:not([data-th])) :is(#mPills,#kview) .mp.mp.mp.mp.mp.mp.hot[style*='#5aa2ff'], :host(:not([data-th])) :is(#mPills,#kview) .mp.mp.mp.mp.mp.mp.hot[style*='#38bdf8'] { background: linear-gradient(180deg, color-mix(in srgb, #6ea0ff 16%, #18243a), color-mix(in srgb, #6ea0ff 8%, #121c2e)) !important; border-color: rgba(133,173,227,.28) !important; }
+  :host(:not([data-th])) :is(#mPills,#kview) .mp.mp.mp.mp.mp.mp.hot[style*='--sun'], :host(:not([data-th])) :is(#mPills,#kview) .mp.mp.mp.mp.mp.mp.hot[style*='#ff9a4d'] { background: linear-gradient(180deg, color-mix(in srgb, #ff9a4d 13%, #18243a), color-mix(in srgb, #ff9a4d 7%, #121c2e)) !important; border-color: rgba(235,168,121,.25) !important; }
+  :host(:not([data-th])) :is(#mPills,#kview) .mp.mp.mp.mp.mp.mp.hot[style*='#5ee1d0'] { background: linear-gradient(180deg, color-mix(in srgb, #5ee1d0 12%, #18243a), color-mix(in srgb, #5ee1d0 6%, #121c2e)) !important; border-color: rgba(131,207,195,.25) !important; }
+  :host(:not([data-th])) .kspills.kspills .mp.mp.mp.mp.mp.mp.mp.wolp.hot[style*='#4fd07f']:not(.alarm):not(.warn) { background: linear-gradient(180deg, color-mix(in srgb, #5fd78c 12%, #18243a), color-mix(in srgb, #5fd78c 6%, #121c2e)) !important; border-color: rgba(139,230,172,.22) !important; }
+  :host(:not([data-th])) .kspills.kspills .mp.mp.mp.mp.mp.mp.mp.wolp.hot[style*='#62bdf5']:not(.alarm):not(.warn) { background: linear-gradient(180deg, color-mix(in srgb, #6ea0ff 16%, #18243a), color-mix(in srgb, #6ea0ff 8%, #121c2e)) !important; border-color: rgba(133,173,227,.28) !important; }
   /* v590: afvaltegel met vaste regelhoogtes (zoals in de testpagina), de iPhone-letter gaf veel ruimte tussen de regels */
   :host(:not([data-th])) #mAf:not(.quiet) > b { line-height: 28px; } :host(:not([data-th])) #mAf:not(.quiet) > em.mtag { line-height: 16px; } :host(:not([data-th])) #mAf:not(.quiet) > span { line-height: 15px; }
   /* v579 (keuze A): meldingenkaart zonder kop, groter icoon in rond vlak (zoals de lamptegels), ronde knop met vinkje in het glas van de sluitknoppen */
