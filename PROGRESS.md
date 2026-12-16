@@ -462,6 +462,7 @@
 | v589 | Thuis: thermostaat- en afvaltegel uitgelijnd (keuze F): afval in het midden, bovenkant van het getal, de baknaam en de container op dezelfde hoogte (gemeten). |
 | v590 | Thuis: afvaltegel met vaste regelhoogtes (Rest 28 px, Morgen 16 px, regels 15 px), zodat de iPhone dezelfde afstanden toont als de testpagina. |
 | v591 | Kamers (telefoon): eigen kamericonen via `room_images` (map met `<kamer>-aan.png`/`-uit.png`); licht aan = iets lichtere donkere rij in plaats van goud, geel alleen in schakelaar en "aan". |
+| v592 | Bediening (telefoon): lampen aan, computer/server aan en rolluik dicht als donkere tegel met een zachte tint van de eigen kleur en dun randje (keuze D), in plaats van de volle kleur. |
 
 ## Volgende stappen
 
