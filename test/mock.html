@@ -160,12 +160,13 @@ ent('number.laadpaal_max_stroom', 16, { min: 0, max: 16, step: 1, unit_of_measur
 ent('switch.laadpaal_opladen', EV.startsWith('connected') ? 'on' : 'off', {}, { dev: 'd_lp', name: 'Opladen' });
 ent('binary_sensor.laadpaal_online', 'on', { device_class: 'connectivity' }, { dev: 'd_lp', name: 'Online' });
 ent('sensor.laadpaal_temperatuur_intern', 24, { unit_of_measurement: '°C' }, { dev: 'd_lp', name: 'Temperatuur intern' });
-ent('sensor.byd_seal_batterijniveau', 64, { unit_of_measurement: '%', device_class: 'battery' }, { name: 'Batterijniveau' });
+dev('d_car', 'Testauto', null, { model: 'Auto', manufacturer: 'Test' });
+ent('sensor.byd_seal_batterijniveau', 64, { unit_of_measurement: '%', device_class: 'battery' }, { dev: 'd_car', name: 'Batterijniveau' });
 ent('sensor.byd_seal_buitentemperatuur', 9, { unit_of_measurement: '°C' }, { name: 'Buitentemperatuur' });
 ent('sensor.byd_seal_cabine_temperatuur', 14, { unit_of_measurement: '°C' }, { name: 'Cabinetemperatuur' });
 ent('sensor.byd_seal_laatst_bijgewerkt', at(now - 6 * 6e4), { device_class: 'timestamp' }, { name: 'Laatst bijgewerkt' });
 ent('binary_sensor.byd_seal_stekker', EV === 'disconnected' && !PUB ? 'off' : 'on', { device_class: 'plug' }, { name: 'Stekker' });
-ent('binary_sensor.byd_seal_opladen', charging || PUB ? 'on' : 'off', { device_class: 'battery_charging' }, { name: 'Opladen' });
+ent('binary_sensor.byd_seal_opladen', charging || PUB ? 'on' : 'off', { device_class: 'battery_charging' }, { dev: 'd_car', name: 'Opladen' });
 // v517: Auto-pagina (telefoon): slot, deuren, ramen, banden, klimaat, locatie en knoppen (verzonnen waarden); auto=open = niet op slot, raam open
 ent('sensor.byd_seal_bereik', 350, { unit_of_measurement: 'km' }, { name: 'Bereik' });
 ent('binary_sensor.byd_seal_vergrendeld', q.get('auto') === 'open' ? 'on' : 'off', { device_class: 'lock' }, { name: 'Vergrendeld' });

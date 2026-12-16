@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '585';
+const CARD_VERSION = '586';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -8375,6 +8375,12 @@ class ThuisCard extends HTMLElement {
   }
 
   // v415: actieradius (km) van de auto: car_range, anders een sensor met range/bereik/actieradius in km bij hetzelfde apparaat als car_battery
+  // v586: laadt de auto volgens de auto zelf (ook aan een openbare paal): binary_sensor met device_class battery_charging van het auto-apparaat
+  _carCharging() {
+    const dv = this._hass?.entities?.[this._config.car_battery]?.device_id, S = this._hass?.states || {};
+    return !!dv && this._devEnts(dv).some((e) => /^binary_sensor\./.test(e) && S[e]?.attributes?.device_class === 'battery_charging' && S[e].state === 'on');
+  }
+
   _carRange() {
     const c = this._config, S = this._hass?.states || {};
     let id = c.car_range;
@@ -10388,7 +10394,7 @@ class ThuisCard extends HTMLElement {
     const minPos = covers.reduce((m, s) => Math.min(m, s.attributes.current_position ?? (s.state === 'closed' ? 0 : 100)), 100);
     const night = this._state('sun.sun')?.state === 'below_horizon';
     const km = this._carRange();
-    const car = parseFloat(this._state(c.car_battery)?.state), chg = /charg|laden|laadt/i.test(this._state(c.car_charging)?.state || '');
+    const car = parseFloat(this._state(c.car_battery)?.state), chg = /charg|laden|laadt/i.test(this._state(c.car_charging)?.state || '') || this._carCharging();
     let html = (rNow || rm ? P('rain', '#38bdf8', u(rNow ? 'wRain' : 'gDrop'), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
       + (lights.length ? P('lt', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
       + (covers.length ? P('cv', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
