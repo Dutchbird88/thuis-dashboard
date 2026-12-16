@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '586';
+const CARD_VERSION = '587';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3897,7 +3897,7 @@ const AXSTYLE = `
   .axcab { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .7s; pointer-events: none; } .axhero.axpl .axcab { opacity: 1; }
   .axcab path { fill: none; stroke-linecap: round; } .axcab .c0 { stroke: #3BCE6B; stroke-width: 5; opacity: .22; } .axcab .c1 { stroke: #6BE596; stroke-width: 6.5; opacity: 0; } .axcab .c1.b { stroke-width: 18; stroke-opacity: .32; }
   .axhero.ch .axcab .c1 { animation: axbr 2.4s ease-in-out infinite; } @keyframes axbr { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
-  .axtb.ch .axbi i { background: #3BCE6B !important; }
+  .axtb.ch .axbi i { background: #3BCE6B !important; } .axbo { display: none; color: #3BCE6B; } .axtb.ch .axbo { display: inline-flex; } .axbo svg { width: 22px !important; height: 22px !important; fill: currentColor; margin-left: -2px; }
   .axcc { margin-top: 22px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; } .axcc[hidden] { display: none; }
   .axct { padding: 15px 16px 6px; } .axc1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .axc1 b { font-size: 17px; font-weight: 600; color: #F2F5FA; } .axc1 span { font-size: 14.5px; color: #9AA8BA; white-space: nowrap; }
   .axcst { display: grid; margin: 2px 0 14px; text-align: left; } .axcst[hidden] { display: none; } .axcst div { padding-left: 13px; } .axcst div:first-child { padding-left: 0; } .axcst div + div { border-left: 1px solid rgba(255,255,255,.12); } .axcst span { display: block; color: #9AA8BA; font-size: 13.5px; } .axcst b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; } .axcst b small { font-size: .7em; font-weight: 600; }
@@ -3983,7 +3983,7 @@ class AutoCard extends HTMLElement {
         ${headerHtml('auto')}
         <div class="ax">
           <div class="axnav"><button class="axbk" id="axBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>Thuis</button></div>
-          <div class="axttl"><h2>${c.name}</h2><span class="axlk" id="axLk"></span><div class="axtb" id="axTb"><span class="axbi"><i id="axBiI"></i></span><b id="axTbK"></b><small id="axTbP"></small></div><p id="axSub"></p></div>
+          <div class="axttl"><h2>${c.name}</h2><span class="axlk" id="axLk"></span><div class="axtb" id="axTb"><span class="axbi"><i id="axBiI"></i></span><b id="axTbK"></b><small id="axTbP"></small><span class="axbo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span></div><p id="axSub"></p></div>
           <div class="axhero${c.image_charging ? ' two' : ''}" id="axHero"><div class="axhw"${c.charge_cable_box ? ` style="aspect-ratio:${String(c.charge_cable_box).trim().replace(/\s+/, '/')}"` : ''}><img class="i1" src="${c.image}" alt="">${c.image_charging ? `<img class="i2" src="${c.image_charging}" alt="">` : ''}${c.image_charging && c.charge_cable ? (() => { const [bw, bh] = String(c.charge_cable_box || '898 465').trim().split(/\s+/).map(Number), d = String(c.charge_cable).replace(/"/g, ''); return `<svg class="axcab" viewBox="0 0 ${bw} ${bh}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="axcg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${Math.round(bw / 3)}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="axcm" maskUnits="userSpaceOnUse" x="0" y="0" width="${bw}" height="${bh}"><rect width="${bw}" height="${bh}" fill="url(#axcg)"/></mask></defs><g mask="url(#axcm)"><path class="c0" d="${d}"/><path class="c1 b" d="${d}"/><path class="c1" d="${d}"/></g></svg>`; })() : ''}</div></div>
           <div class="axbat" id="axBat"><b id="axSoc">—</b><span id="axRng"></span></div>
           <div class="axbar" id="axBar"><i id="axBarI" style="width:0"></i><u id="axLim" hidden></u></div>
