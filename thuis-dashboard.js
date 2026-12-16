@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '588';
+const CARD_VERSION = '589';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6334,7 +6334,7 @@ class ThuisCard extends HTMLElement {
   connectedCallback() {
     THEME_CARDS.add(this); chromeApply?.(); // bovenbalk direct in de kleur van de app (v265)
     setTimeout(() => hideScrollbars(this), 300); setTimeout(() => hideScrollbars(this), 2000);
-    this._tick = setInterval(() => { this._clock(); this._thumbs(); this._updAppliances(); this._updPicnic(); this._updMedia(); this._carRefresh(); this._camWatch(); this._updBday(); this._updFlight(); this._cxPrefetch(); }, 10000);
+    this._tick = setInterval(() => { this._clock(); this._thumbs(); this._updAppliances(); this._updPicnic(); this._updMedia(); this._carRefresh(); this._camWatch(); this._updBday(); this._updFlight(); this._cxPrefetch(); this._alignMrow(); }, 10000);
     setTimeout(() => this._cxPrefetch(), 3000); // v479: camera-gebeurtenissen en plaatjes alvast laden
     if (!this._carVis) { this._carVis = () => { if (document.visibilityState === 'visible') { setTimeout(() => this._carRefresh(true), 800); clearTimeout(this._camVt); this._camVt = setTimeout(() => { if (this._camEl && !this._camEl._snap && !this._camPlaying(this._camEl)) this._camRestart(0); }, 3000); } }; document.addEventListener('visibilitychange', this._carVis); }
     setTimeout(() => this._carRefresh(true), 1500);
@@ -6656,6 +6656,7 @@ class ThuisCard extends HTMLElement {
     this._updWasher();
     this._updAppliances();
     this._updWaste();
+    this._alignMrow();
     this._updPills();
     this._updPicnic();
     this._updFlight();
@@ -8586,6 +8587,28 @@ class ThuisCard extends HTMLElement {
     mf.classList.remove('quiet');
     mf.innerHTML = next ? `<svg class="mbin" viewBox="0 0 100 100"><use href="#${next.meta[0]}"/></svg><b>${next.name}</b>${next.days === 0 || next.days === 1 ? `<em class="mtag d${next.days}"><i class="dot"></i>${fd(next)}</em>` : `<em>${fd(next)}</em>`}${rest.map((i) => `<span>${i.name} · ${fd(i)}</span>`).join('')}` : `<span>Geen ophaaldata</span>`;
     mf.onclick = () => next && this._openSheet('waste');
+  }
+
+  // v589 (keuze F): thermostaattegel en afvaltegel naast elkaar: de afvaltegel staat in het midden, de thermostaat zakt mee
+  // zodat de bovenkant van het getal, van de baknaam en van de container op dezelfde hoogte staan (gemeten, telefoon)
+  _alignMrow() {
+    if (!this._mq?.matches) return;
+    cancelAnimationFrame(this._amF);
+    this._amF = requestAnimationFrame(() => {
+      const th = this.$('mTh'), af = this.$('mAf'); if (!th || !af) return;
+      const top = th.querySelector('.mtop'), big = this.$('mCur'), b = af.querySelector(':scope > b'), bin = af.querySelector('.mbin');
+      th.style.removeProperty('padding-top'); th.style.removeProperty('padding-bottom');
+      if (bin) { bin.style.removeProperty('top'); bin.style.removeProperty('transform'); }
+      if (!top || !big || !b || af.classList.contains('quiet') || !af.offsetParent || !th.offsetParent) return;
+      const R = (el) => el.getBoundingClientRect();
+      if (Math.abs(R(th).top - R(af).top) > 2) return; // niet naast elkaar
+      const g = (el) => { const fs = parseFloat(getComputedStyle(el).fontSize) || 0; return R(el).top + (R(el).height - fs) / 2 + fs * 0.13; }; // bovenkant van de letters
+      const d = g(b) - g(big);
+      // binnenruimte boven groter en onder evenveel kleiner: de tegel wordt niet hoger, dus de afvaltegel verschuift niet mee
+      const cs = getComputedStyle(th), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+      if (d > 0.5 && d < 60) { th.style.setProperty('padding-top', `${pt + d}px`, 'important'); th.style.setProperty('padding-bottom', `${Math.max(0, pb - d)}px`, 'important'); }
+      if (bin) { bin.style.setProperty('top', `${g(b) - R(af).top - R(bin).height * 0.16}px`, 'important'); bin.style.setProperty('transform', 'none', 'important'); }
+    });
   }
 
   /* ---------- Picnic-bezorging (alleen telefoon, alleen op de dag zelf) ---------- */

@@ -459,6 +459,7 @@
 | v586 | Thuis: pil Auto toont "· laadt" ook als de auto zelf laadt (binary_sensor battery_charging van het auto-apparaat), dus ook aan een openbare paal. |
 | v587 | Auto-pagina: groen bliksemschichtje achter het percentage tijdens laden (zoals in de goedgekeurde mockup). |
 | v588 | Auto-pagina, openbare paal: middelste vak "Vol om" (geschat uit accu, accuformaat en vermogen, +5%) in plaats van "Sinds". |
+| v589 | Thuis: thermostaat- en afvaltegel uitgelijnd (keuze F): afval in het midden, bovenkant van het getal, de baknaam en de container op dezelfde hoogte (gemeten). |
 
 ## Volgende stappen
 
