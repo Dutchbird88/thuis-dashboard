@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '593';
+const CARD_VERSION = '594';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6282,7 +6282,7 @@ const HPSTYLE = `
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
   :host(:not([data-th])) #mTh #mPre { position: absolute; top: 14px; right: 14px; margin: 0; opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; }
   /* v591 (Kamers, telefoon): lijst in de kleuren van de mockup: licht aan = iets lichtere donkere rij (geen goud), geel alleen in schakelaar en "aan"; eigen kamericonen zonder rondje */
-  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit { background: linear-gradient(180deg, #1b2a44, #131f33) !important; border: 1px solid rgba(170,195,240,.22) !important; }
+  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit { background: linear-gradient(180deg, color-mix(in srgb, #ffc83d 13%, #18243a), color-mix(in srgb, #ffc83d 7%, #121c2e)) !important; border: 1px solid rgba(255,213,79,.22) !important; } /* v594: zachte gele tint zoals Bediening (v592) */
   :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit .nm { color: #fff !important; }
   :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr .ri.rimg.rimg { width: 50px; height: 46px; border-radius: 0; background: none !important; box-shadow: none !important; border: 0 !important; }
   :host(:not([data-th])) #kList .kr .ri.rimg img { width: 50px; height: 46px; object-fit: contain; display: block; filter: drop-shadow(0 5px 7px rgba(0,0,0,.35)); }

@@ -464,6 +464,7 @@
 | v591 | Kamers (telefoon): eigen kamericonen via `room_images` (map met `<kamer>-aan.png`/`-uit.png`); licht aan = iets lichtere donkere rij in plaats van goud, geel alleen in schakelaar en "aan". |
 | v592 | Bediening (telefoon): lampen aan, computer/server aan en rolluik dicht als donkere tegel met een zachte tint van de eigen kleur en dun randje (keuze D), in plaats van de volle kleur. |
 | v593 | Statuspillen bovenaan Thuis en Kamers (en server/opstarten in het kamervenster) in dezelfde zachte tint als Bediening. |
+| v594 | Kamers (telefoon): kamers met licht aan in dezelfde zachte gele tint als Bediening (was een donkere rij zonder tint). |
 
 ## Volgende stappen
 
