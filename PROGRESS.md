@@ -466,6 +466,7 @@
 | v593 | Statuspillen bovenaan Thuis en Kamers (en server/opstarten in het kamervenster) in dezelfde zachte tint als Bediening. |
 | v594 | Kamers (telefoon): kamers met licht aan in dezelfde zachte gele tint als Bediening (was een donkere rij zonder tint). |
 | v595 | Kamers (telefoon): eigen kamericonen groter (66 × 58 px, keuze C); de tegels blijven even hoog en de tekst schuift maar 4 px op. |
+| v596 | Kamers (telefoon): kamericonen toch 58 × 52 px (keuze B, gebruiker); tegels even hoog, tekst 2 px verder. |
 
 ## Volgende stappen
 

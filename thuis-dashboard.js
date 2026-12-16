@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '595';
+const CARD_VERSION = '596';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6284,8 +6284,8 @@ const HPSTYLE = `
   /* v591 (Kamers, telefoon): lijst in de kleuren van de mockup: licht aan = iets lichtere donkere rij (geen goud), geel alleen in schakelaar en "aan"; eigen kamericonen zonder rondje */
   :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit { background: linear-gradient(180deg, color-mix(in srgb, #ffc83d 13%, #18243a), color-mix(in srgb, #ffc83d 7%, #121c2e)) !important; border: 1px solid rgba(255,213,79,.22) !important; } /* v594: zachte gele tint zoals Bediening (v592) */
   :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit .nm { color: #fff !important; }
-  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr .ri.rimg.rimg { width: 66px; height: 58px; margin: -6px -8px -6px -4px; /* v595: groter (keuze C), tegel blijft even hoog en de tekst schuift maar 4 px op */ border-radius: 0; background: none !important; box-shadow: none !important; border: 0 !important; }
-  :host(:not([data-th])) #kList .kr .ri.rimg img { width: 66px; height: 58px; object-fit: contain; display: block; filter: drop-shadow(0 5px 7px rgba(0,0,0,.35)); }
+  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr .ri.rimg.rimg { width: 58px; height: 52px; margin: -3px -4px -3px -2px; /* v596: 58 × 52 (keuze B), tegel blijft even hoog en de tekst schuift maar 2 px op */ border-radius: 0; background: none !important; box-shadow: none !important; border: 0 !important; }
+  :host(:not([data-th])) #kList .kr .ri.rimg img { width: 58px; height: 52px; object-fit: contain; display: block; filter: drop-shadow(0 5px 7px rgba(0,0,0,.35)); }
   /* v592 (keuze D): bediening aan (lampen, computer/server, rolluik dicht; Thuis en kamervenster) = donkere tegel met een zachte tint van de eigen kleur en dun randje, in plaats van de volle kleur */
   :host(:not([data-th])) .lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lb.on:not(.wol) { background: linear-gradient(180deg, color-mix(in srgb, #ffc83d 13%, #18243a), color-mix(in srgb, #ffc83d 7%, #121c2e)) !important; border: 1px solid rgba(255,213,79,.22) !important; }
   :host(:not([data-th])) .lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.wol.on { background: linear-gradient(180deg, color-mix(in srgb, #5fd78c 12%, #18243a), color-mix(in srgb, #5fd78c 6%, #121c2e)) !important; border: 1px solid rgba(139,230,172,.22) !important; }
