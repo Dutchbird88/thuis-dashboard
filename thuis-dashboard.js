@@ -166,6 +166,7 @@ const DRAW={
 Object.assign(DRAW, {
  leaf:()=>`<path d="M84 10C46 10 16 28 16 60c0 7 2 13 5.5 18L12 87.5l5 5 9.5-9.5c5 3.5 11 5.5 18 5.5 32 0 46-32 39.5-78.5z" fill="${f('green')}"/><path d="M28 80c12-20 28-34 48-48" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>`,
  roomsHouse:()=>`<path d="M10 46 50 12l40 34v38a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8z" fill="${f('white')}" stroke="${f('white')}" stroke-width="5" stroke-linejoin="round"/><rect x="22" y="48" width="24" height="18" rx="4" fill="${f('yellow')}"/><rect x="54" y="48" width="24" height="18" rx="4" fill="${f('amber')}"/><rect x="22" y="72" width="24" height="16" rx="4" fill="${f('amber')}"/><rect x="54" y="72" width="24" height="16" rx="4" fill="${f('yellow')}"/>${HL('M22 44 46 24',4)}`,
+ rooms4:()=>[[11,11],[53,11],[11,53],[53,53]].map(([x,y])=>`<rect x="${x}" y="${y}" width="36" height="36" rx="11" fill="${f('sky')}"/>${HL(`M${x+9} ${y+10}h11`,4.5)}`).join(''),
  sofaP:()=>DRAW.sofa().replace(/url\(#g-amber\)/g, 'url(#g-purple)').replace(/url\(#g-yellow\)/g, 'url(#g-purpleL)'),
  gauge:()=>`<circle cx="50" cy="52" r="42" fill="${f('white')}"/><path d="M22 66a30 30 0 0 1 40-38" fill="none" stroke="${f('green')}" stroke-width="9" stroke-linecap="round"/><path d="M68 32a30 30 0 0 1 10 34" fill="none" stroke="${f('orange')}" stroke-width="9" stroke-linecap="round"/><path d="M50 58 36 38" stroke="${f('dark')}" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="58" r="7.5" fill="${f('dark')}"/>`,
  pylon:(t)=>`<g fill="none" stroke="${f(t==='green'?'green':'metal')}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 6 32 92M50 6l18 86M20 26h60M27 46h46M38 46l26 30M62 46 36 76"/></g><g fill="${f('sky')}"><circle cx="20" cy="31" r="5"/><circle cx="80" cy="31" r="5"/><circle cx="27" cy="51" r="5"/><circle cx="73" cy="51" r="5"/></g>`,
@@ -212,7 +213,7 @@ return {
 })();
 const RIC_SYMS = RIC.grads + [
   ['gDrop', 'drop'], ['gFlame', 'flame'], ['gBolt', 'bolt'], ['gSun', 'sun'], ['gPlug', 'plug'], ['gGauge', 'gauge'], ['gHouse', 'house'], ['gPylon', 'pylon'], ['gPylonX', 'pylon', 'green'],
-  ['gWash', 'washer', 'on', 0], ['gCal', 'cal'], ['gRooms', 'sofaP'], ['gLeaf', 'leaf'], ['gClock', 'clock'], ['gMoon', 'moon'], ['gBulbOn', 'bulb'], ['gBulbOff', 'bulb', 'off'], ['gTherm', 'therm', 'green'], ['gSolarP', 'solar'],
+  ['gWash', 'washer', 'on', 0], ['gCal', 'cal'], ['gRooms', 'sofaP'], ['gRooms4', 'rooms4'], ['gLeaf', 'leaf'], ['gClock', 'clock'], ['gMoon', 'moon'], ['gBulbOn', 'bulb'], ['gBulbOff', 'bulb', 'off'], ['gTherm', 'therm', 'green'], ['gSolarP', 'solar'],
   ['wSunny', 'sun'], ['wPartly', 'partly'], ['wCloud', 'cloud'], ['wRain', 'rain'], ['wSnow', 'snow'], ['wHail', 'hail'], ['wWind', 'wind'], ['wStorm', 'storm'], ['wStormW', 'storm'], ['wFog', 'fog'], ['wNight', 'moon'],
   ['binGft', 'bin', 'green'], ['binPap', 'bin', 'blue'], ['binPmd', 'bin', 'orange'], ['binRst', 'bin', 'gray'],
 ].map(([id, n, t = 'on', ...a]) => RIC.sym(id, n, t, ...a)).join('');
@@ -2041,7 +2042,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '596';
+const CARD_VERSION = '597';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5788,6 +5789,7 @@ const KSTYLE = `
 #kview { display: none; } .kmode #kview { display: block; max-width: 640px; margin: 0 auto; }
 .ksub { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin: 6px 4px 2px; }
 .khead { margin: 2px 4px 18px; } .khead h1 { font-weight: 600; }
+.khead .hi.kph { display: none; } @media (max-width: 600px) { .khead .hi.kpc { display: none; } .khead .hi.kph { display: inline-block; } }
 #kview .kpills { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 4px; scrollbar-width: none; } #kview .kpills::-webkit-scrollbar { display: none; }
 #kview .mp { flex: none; display: flex; align-items: center; gap: 9px; padding: 9px 16px 9px 9px; border-radius: 99px; background: rgba(255,255,255,.07); cursor: pointer; } #kview .mp.hot { background: color-mix(in srgb, var(--c) 18%, transparent); } #kview .mp b { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; } #kview .mp span { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.2; }
 .kfh { display: flex; align-items: baseline; justify-content: space-between; margin: 34px 4px 12px; } .kfh:first-child { margin-top: 24px; } .kfh b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; } .kfh span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
@@ -6510,7 +6512,7 @@ class ThuisCard extends HTMLElement {
           </div>
           <div class="mstack" id="mB"></div>
         </div>
-        <div id="kview"><div class="khead"><h1><svg class="hi" viewBox="0 0 100 100"><use href="#gRooms"/></svg>Kamers</h1><div class="sub" id="kDate"></div></div><div class="kpills" id="kPills"></div><div id="kList"></div></div>
+        <div id="kview"><div class="khead"><h1><svg class="hi kpc" viewBox="0 0 100 100"><use href="#gRooms"/></svg><svg class="hi kph" viewBox="0 0 100 100"><use href="#gRooms4"/></svg>Kamers</h1><div class="sub" id="kDate"></div></div><div class="kpills" id="kPills"></div><div id="kList"></div></div>
         <div class="shv" id="shV" hidden></div>
         <div class="sheet" id="sheet" hidden><div class="grab"></div><div id="shBody"></div></div>
       </div></div>`;
