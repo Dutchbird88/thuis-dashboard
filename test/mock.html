@@ -150,7 +150,8 @@ if (q.get('wol')) {
   dev('d_nasp', 'Server', 'bad'); ent('binary_sensor.server_ping', 'on', { device_class: 'connectivity' }, { dev: 'd_nasp', hen: true, name: 'Ping', pl: 'ping' });
 }
 // ---------- laadpaal en auto (standaardnamen van de integraties, niet herleidbaar) ----------
-const EV = q.get('ev') || 'connected_charging', charging = EV === 'connected_charging';
+const PUB = q.get('ev') === 'publiek'; // v585: laden aan een openbare paal (eigen paal los, auto niet thuis)
+const EV = PUB ? 'disconnected' : q.get('ev') || 'connected_charging', charging = EV === 'connected_charging';
 dev('d_lp', 'Laadpaal', 'oprit', { model: 'Laadpaal', manufacturer: 'Test' });
 ent('sensor.laadpaal_opladermodus', EV, {}, { dev: 'd_lp', name: 'Opladermodus' });
 ent('sensor.laadpaal_laadvermogen', charging ? 3700 : 0, { unit_of_measurement: 'W', device_class: 'power' }, { dev: 'd_lp', name: 'Laadvermogen' });
@@ -163,8 +164,8 @@ ent('sensor.byd_seal_batterijniveau', 64, { unit_of_measurement: '%', device_cla
 ent('sensor.byd_seal_buitentemperatuur', 9, { unit_of_measurement: '°C' }, { name: 'Buitentemperatuur' });
 ent('sensor.byd_seal_cabine_temperatuur', 14, { unit_of_measurement: '°C' }, { name: 'Cabinetemperatuur' });
 ent('sensor.byd_seal_laatst_bijgewerkt', at(now - 6 * 6e4), { device_class: 'timestamp' }, { name: 'Laatst bijgewerkt' });
-ent('binary_sensor.byd_seal_stekker', EV === 'disconnected' ? 'off' : 'on', { device_class: 'plug' }, { name: 'Stekker' });
-ent('binary_sensor.byd_seal_opladen', charging ? 'on' : 'off', { device_class: 'battery_charging' }, { name: 'Opladen' });
+ent('binary_sensor.byd_seal_stekker', EV === 'disconnected' && !PUB ? 'off' : 'on', { device_class: 'plug' }, { name: 'Stekker' });
+ent('binary_sensor.byd_seal_opladen', charging || PUB ? 'on' : 'off', { device_class: 'battery_charging' }, { name: 'Opladen' });
 // v517: Auto-pagina (telefoon): slot, deuren, ramen, banden, klimaat, locatie en knoppen (verzonnen waarden); auto=open = niet op slot, raam open
 ent('sensor.byd_seal_bereik', 350, { unit_of_measurement: 'km' }, { name: 'Bereik' });
 ent('binary_sensor.byd_seal_vergrendeld', q.get('auto') === 'open' ? 'on' : 'off', { device_class: 'lock' }, { name: 'Vergrendeld' });
@@ -173,7 +174,8 @@ ent('binary_sensor.byd_seal_ramen_open', q.get('auto') === 'open' ? 'on' : 'off'
 ent('binary_sensor.byd_seal_kofferbak', 'off', { device_class: 'opening' }, { name: 'Kofferbak' });
 [['linksvoor', 2.2], ['rechtsvoor', 2.3], ['links_achter', 2.7], ['rechtsachter', 2.7]].forEach(([k, v]) => ent(`sensor.byd_seal_bandenspanning_${k}`, v, { unit_of_measurement: 'bar' }, { name: `Bandenspanning ${k}` }));
 ent('climate.byd_seal_klimaat', q.get('auto') === 'klimaat' ? 'heat_cool' : 'off', { temperature: 21, current_temperature: 14, min_temp: 17, max_temp: 33, target_temp_step: 1, hvac_modes: ['off', 'heat_cool'] }, { name: 'Klimaat' });
-ent('device_tracker.byd_seal_locatie', 'home', { source_type: 'gps' }, { name: 'Locatie' });
+ent('sensor.byd_seal_battery_power', PUB ? 9298.8 : 0, { unit_of_measurement: 'W', device_class: 'power' }, { name: 'Battery power' });
+ent('device_tracker.byd_seal_locatie', PUB ? 'not_home' : 'home', { source_type: 'gps' }, { name: 'Locatie' });
 ['sluit_ramen', 'vind_auto', 'flitslichten'].forEach((k) => ent(`button.byd_seal_${k}`, 'unknown', {}, { name: k }));
 ent('lock.byd_seal_deurslot', q.get('auto') === 'open' ? 'unlocked' : 'locked', {}, { name: 'Deurslot' }); ent('button.byd_seal_kofferbak_openen', 'unknown', {}, { name: 'Kofferbak openen' }); // v521
 ent('sensor.laadpaal_laatste_laadsessie', 11.2, { unit_of_measurement: 'kWh' }, { dev: 'd_lp', name: 'Laatste laadsessie' });

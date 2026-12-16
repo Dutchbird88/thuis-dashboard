@@ -455,6 +455,7 @@
 | v582 | Auto-pagina: foto groter (volle breedte, max. 420 px) met vervaagde randen (geen zichtbaar vlak meer), automatisch verversen van de auto zonder foutmelding van HA ("connection lost"). |
 | v583 | Auto-pagina: batterijregel onder de titel 5 px hoger (marge 1 px). |
 | v584 | Auto-pagina, laadkaart: drie vakjes Vermogen · Geladen · Kosten (groot, lijntjes ertussen) onder de balk i.p.v. de grijze regel; geen tweede regel onder Zonneladen; bij gepauzeerd ademt de kabel blauw. |
+| v585 | Auto-pagina: laadkaart ook bij een openbare paal (eigen paal los, auto niet thuis, stekker van de auto erin): Vermogen (uit de auto), Sinds, Geladen +%; geen knoppen en geen Zonneladen. Testpagina `ev=publiek`. |
 
 ## Volgende stappen
 

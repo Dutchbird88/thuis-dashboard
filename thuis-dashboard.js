@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '584';
+const CARD_VERSION = '585';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3900,7 +3900,7 @@ const AXSTYLE = `
   .axtb.ch .axbi i { background: #3BCE6B !important; }
   .axcc { margin-top: 22px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); overflow: hidden; } .axcc[hidden] { display: none; }
   .axct { padding: 15px 16px 6px; } .axc1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .axc1 b { font-size: 17px; font-weight: 600; color: #F2F5FA; } .axc1 span { font-size: 14.5px; color: #9AA8BA; white-space: nowrap; }
-  .axcst { display: grid; margin: 2px 0 14px; text-align: left; } .axcst div { padding-left: 13px; } .axcst div:first-child { padding-left: 0; } .axcst div + div { border-left: 1px solid rgba(255,255,255,.12); } .axcst span { display: block; color: #9AA8BA; font-size: 13.5px; } .axcst b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; } .axcst b small { font-size: .7em; font-weight: 600; }
+  .axcst { display: grid; margin: 2px 0 14px; text-align: left; } .axcst[hidden] { display: none; } .axcst div { padding-left: 13px; } .axcst div:first-child { padding-left: 0; } .axcst div + div { border-left: 1px solid rgba(255,255,255,.12); } .axcst span { display: block; color: #9AA8BA; font-size: 13.5px; } .axcst b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.3px; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; } .axcst b small { font-size: .7em; font-weight: 600; }
   .axcbar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); margin: 12px 0 16px; overflow: hidden; } .axcbar i { display: block; height: 100%; border-radius: 4px; background: #6f8794; transition: width .6s; }
   .axcc.ch .axcbar i { background: linear-gradient(90deg, #2DB35C, #3BCE6B); } .axcc.ok .axcbar i { background: #8BE6AC; }
   .axzon { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-top: 1px solid rgba(255,255,255,.06); } .axzon[hidden] { display: none; } .axzi svg { width: 24px; height: 24px; display: block; }
@@ -4305,8 +4305,9 @@ class AutoCard extends HTMLElement {
   _axUpd(soc, range) {
     const c = this._config, e = (d, k) => this._e(d, k), set = (id, html) => { const el = this.$(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
     if (!this.$('axSoc')) return;
-    const st = this._chargeState(), speed = this._num(e('sensor', 'snelheid'));
+    const st = this._chargeState(true), speed = this._num(e('sensor', 'snelheid'));
     let cpW = this._num(c.charger_power); if (cpW != null && /kw/i.test(this._state(c.charger_power)?.attributes.unit_of_measurement || '')) cpW *= 1000;
+    if (st.away) { const bp = this._num(e('sensor', 'battery_power')); cpW = bp != null ? Math.abs(bp) : null; } // v585: openbare paal = vermogen van de auto
     const trk = this._state(e('device_tracker', 'locatie')), zone = !trk ? '' : trk.state === 'home' ? 'Thuis' : trk.state === 'not_home' ? (speed > 1 ? 'Onderweg' : 'Niet thuis') : trk.state; // v578: geparkeerd buiten de zone Thuis = Niet thuis
     const remKwh = soc == null ? null : Math.max(0, (100 - soc) / 100 * c.battery_kwh);
     const pkw = st.charging && cpW > 300 ? cpW / 1000 : null, hrs = pkw && remKwh != null ? remKwh / (pkw * c.efficiency) : null;
@@ -4390,12 +4391,14 @@ class AutoCard extends HTMLElement {
     const hero = this.$('axHero'); hero.classList.toggle('axpl', plug); hero.classList.toggle('ch', !!st.charging); hero.classList.toggle('pzc', plug && !!st.paused);
     if (!plug) return;
     const since = (id) => { const x = this._state(id); return x ? `sinds ${fmtTime(Date.parse(x.last_changed))}` : ''; };
+    if (st.away) { this._axPub(st, pkw, soc); return; }
     set('axCcT', st.charging ? 'Laden' : st.paused ? 'Gepauzeerd' : st.finished ? 'Klaar' : 'Aangesloten');
     set('axCcR', st.charging ? (hrs != null ? `vol om ${fmtTime(Date.now() + hrs * 3600000)}` : '') : st.paused || st.finished ? since(c.charger_mode) : '');
     const sid = this._axSessId(), kwh = sid ? this._num(sid) : null, price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import;
     const cols = [['Vermogen', st.charging ? (pkw ? fmt(pkw, 1) : '–') : '0', 'kW'], kwh != null ? ['Geladen', fmt(kwh, 1), 'kWh'] : null, kwh != null && price ? ['Kosten', `€ ${fmt(kwh * price, 2)}`, ''] : null].filter(Boolean);
     const sh = cols.map(([l, v, u]) => `<div><span>${l}</span><b>${v}${u ? ` <small>${u}</small>` : ''}</b></div>`).join(''), se = this.$('axCcS');
     if (se._h !== sh) { se._h = sh; se.innerHTML = sh; se.style.gridTemplateColumns = cols.length === 3 ? '.9fr 1.25fr .85fr' : `repeat(${cols.length}, 1fr)`; }
+    se.hidden = false;
     this.$('axCcB').style.width = `${clamp(soc || 0, 0, 100)}%`;
     card.className = `axcc${st.charging ? ' ch' : st.paused ? ' pz' : st.finished ? ' ok' : ''}`;
     const sw = c.solar_switch, ss = sw && this._state(sw);
@@ -4406,6 +4409,32 @@ class AutoCard extends HTMLElement {
     p.disabled = !!this._cBusy; p.hidden = st.finished && !this._cBusy;
     x.hidden = !(st.charging || st.paused);
     this.$('axCcB').parentNode.parentNode.parentNode.querySelector('.axcb').hidden = p.hidden && x.hidden;
+  }
+
+  // v585: laadkaart bij een openbare paal: vermogen, sinds, +% (geen knoppen of zonneladen: die werken alleen op de eigen paal)
+  _axPub(st, pkw, soc) {
+    const set = (id, t) => { const el = this.$(id); if (el && el.textContent !== t) el.textContent = t; };
+    const card = this.$('axCc'), op = this._state(this._e('binary_sensor', 'opladen')), t0 = st.charging && op ? Date.parse(op.last_changed) : null;
+    set('axCcT', st.charging ? 'Laden' : 'Aangesloten'); set('axCcR', 'openbare paal');
+    this.$('axCcB').style.width = `${clamp(soc || 0, 0, 100)}%`;
+    card.className = `axcc${st.charging ? ' ch' : ' pz'}`;
+    this.$('axZon').hidden = true; card.querySelector('.axcb').hidden = true;
+    if (t0 && this._axPs?.t !== t0) { this._axPs = { t: t0, v: null }; this._axPubSoc(t0); }
+    const s0 = t0 ? this._axPs?.v : null, gain = s0 != null && soc != null ? Math.max(0, Math.round(soc - s0)) : null;
+    const cols = st.charging ? [['Vermogen', pkw ? fmt(pkw, 1) : '–', 'kW'], t0 ? ['Sinds', fmtTime(t0), ''] : null, gain != null ? ['Geladen', `+${gain}%`, ''] : null].filter(Boolean) : [];
+    const sh = cols.map(([l, v, u]) => `<div><span>${l}</span><b>${v}${u ? ` <small>${u}</small>` : ''}</b></div>`).join(''), se = this.$('axCcS');
+    if (se._h !== sh) { se._h = sh; se.innerHTML = sh; se.style.gridTemplateColumns = cols.length === 3 ? '.9fr 1.25fr .85fr' : `repeat(${cols.length || 1}, 1fr)`; }
+    se.hidden = !cols.length;
+  }
+
+  // accu bij het begin van de laadsessie (laatste stand voor t0)
+  async _axPubSoc(t0) {
+    const id = this._e('sensor', 'batterijniveau');
+    try {
+      const h = await this._hass.callWS({ type: 'history/history_during_period', start_time: new Date(t0 - 6 * 3600000).toISOString(), end_time: new Date(t0 + 60000).toISOString(), entity_ids: [id], minimal_response: true, no_attributes: true, significant_changes_only: false });
+      const v = (h[id] || []).map((x) => parseFloat(x.s ?? x.state)).filter((x) => !isNaN(x));
+      if (this._axPs?.t === t0 && v.length) { this._axPs.v = v[v.length - 1]; this._axUpd(this._num(id), this._num(this._e('sensor', 'bereik'))); }
+    } catch (e) { /* geen historie: kolom Geladen blijft weg */ }
   }
 
   connectedCallback() {
@@ -4506,7 +4535,15 @@ class AutoCard extends HTMLElement {
     this._update();
   }
 
-  _chargeState() {
+  _chargeState(pub) {
+    // v585: pub = ook laden aan een openbare paal (alleen Auto-pagina telefoon): eigen paal niet aangesloten, auto niet thuis en stekker erin
+    if (pub) {
+      const m = this._state(this._config.charger_mode)?.state || '', trk = this._state(this._e('device_tracker', 'locatie'));
+      if (!m.startsWith('connected') && trk?.state !== 'home' && this._on(this._e('binary_sensor', 'stekker'))) {
+        const ch = this._on(this._e('binary_sensor', 'opladen'));
+        return { mode: m, charging: ch, plugged: true, finished: false, paused: false, away: true };
+      }
+    }
     // de laadpaal (Zaptec) is leidend; de auto meldt zijn status vaak minuten later (na pauzeren bleef "laadt" staan)
     const c = this._config, mode = this._state(c.charger_mode)?.state || '', hasMode = !!mode && mode !== 'unavailable' && mode !== 'unknown';
     const soc = parseFloat(this._state(this._e('sensor', 'batterijniveau'))?.state ?? this._state(c.car_battery)?.state);
