@@ -468,6 +468,7 @@
 | v595 | Kamers (telefoon): eigen kamericonen groter (66 × 58 px, keuze C); de tegels blijven even hoog en de tekst schuift maar 4 px op. |
 | v596 | Kamers (telefoon): kamericonen toch 58 × 52 px (keuze B, gebruiker); tegels even hoog, tekst 2 px verder. |
 | v597 | Kamers (telefoon): titelicoon = vier lichtblauwe vakjes in de Rounded-stijl (`rooms4`, symbool `gRooms4`), gelijk aan het tabbladicoon, zoals zon bij Nu en blad bij Energie (keuze B); de computer houdt het paarse bankje. |
+| v598 | Tabbalk: tabblad "Nu" heet nu "Zon" (telefoon en computer; pad `pv-installatie` blijft); voorkomt verwarring met de periode Nu op Energie. |
 
 ## Volgende stappen
 
