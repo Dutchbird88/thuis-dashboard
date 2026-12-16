@@ -458,6 +458,7 @@
 | v585 | Auto-pagina: laadkaart ook bij een openbare paal (eigen paal los, auto niet thuis, stekker van de auto erin): Vermogen (uit de auto), Sinds, Geladen +%; geen knoppen en geen Zonneladen. Testpagina `ev=publiek`. |
 | v586 | Thuis: pil Auto toont "· laadt" ook als de auto zelf laadt (binary_sensor battery_charging van het auto-apparaat), dus ook aan een openbare paal. |
 | v587 | Auto-pagina: groen bliksemschichtje achter het percentage tijdens laden (zoals in de goedgekeurde mockup). |
+| v588 | Auto-pagina, openbare paal: middelste vak "Vol om" (geschat uit accu, accuformaat en vermogen, +5%) in plaats van "Sinds". |
 
 ## Volgende stappen
 

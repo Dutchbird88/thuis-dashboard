@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '587';
+const CARD_VERSION = '588';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -4420,8 +4420,10 @@ class AutoCard extends HTMLElement {
     card.className = `axcc${st.charging ? ' ch' : ' pz'}`;
     this.$('axZon').hidden = true; card.querySelector('.axcb').hidden = true;
     if (t0 && this._axPs?.t !== t0) { this._axPs = { t: t0, v: null }; this._axPubSoc(t0); }
+    // v588: tijd tot vol: battery_power is wat de accu in gaat (geen laadverlies), +5% omdat het laden aan het eind afneemt (gelijk aan de BYD-app)
+    const hrs = st.charging && pkw && soc != null ? Math.max(0, (100 - soc) / 100 * this._config.battery_kwh) / pkw * 1.05 : null;
     const s0 = t0 ? this._axPs?.v : null, gain = s0 != null && soc != null ? Math.max(0, Math.round(soc - s0)) : null;
-    const cols = st.charging ? [['Vermogen', pkw ? fmt(pkw, 1) : '–', 'kW'], t0 ? ['Sinds', fmtTime(t0), ''] : null, gain != null ? ['Geladen', `+${gain}%`, ''] : null].filter(Boolean) : [];
+    const cols = st.charging ? [['Vermogen', pkw ? fmt(pkw, 1) : '–', 'kW'], hrs != null && soc < 100 ? ['Vol om', fmtTime(Date.now() + hrs * 3600000), ''] : t0 ? ['Sinds', fmtTime(t0), ''] : null, gain != null ? ['Geladen', `+${gain}%`, ''] : null].filter(Boolean) : [];
     const sh = cols.map(([l, v, u]) => `<div><span>${l}</span><b>${v}${u ? ` <small>${u}</small>` : ''}</b></div>`).join(''), se = this.$('axCcS');
     if (se._h !== sh) { se._h = sh; se.innerHTML = sh; se.style.gridTemplateColumns = cols.length === 3 ? '.9fr 1.25fr .85fr' : `repeat(${cols.length || 1}, 1fr)`; }
     se.hidden = !cols.length;
