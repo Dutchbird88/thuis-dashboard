@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '589';
+const CARD_VERSION = '590';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6280,6 +6280,8 @@ const HPSTYLE = `
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
   :host(:not([data-th])) #mTh #mPre { position: absolute; top: 14px; right: 14px; margin: 0; opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; }
+  /* v590: afvaltegel met vaste regelhoogtes (zoals in de testpagina), de iPhone-letter gaf veel ruimte tussen de regels */
+  :host(:not([data-th])) #mAf:not(.quiet) > b { line-height: 28px; } :host(:not([data-th])) #mAf:not(.quiet) > em.mtag { line-height: 16px; } :host(:not([data-th])) #mAf:not(.quiet) > span { line-height: 15px; }
   /* v579 (keuze A): meldingenkaart zonder kop, groter icoon in rond vlak (zoals de lamptegels), ronde knop met vinkje in het glas van de sluitknoppen */
   :host(:not([data-th])) #notTile#notTile > .th { display: none !important; }
   :host(:not([data-th])) #notTile#notTile.tile.tile { padding: 14px 14px 14px 16px !important; }
