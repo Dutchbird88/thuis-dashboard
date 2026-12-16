@@ -461,6 +461,7 @@
 | v588 | Auto-pagina, openbare paal: middelste vak "Vol om" (geschat uit accu, accuformaat en vermogen, +5%) in plaats van "Sinds". |
 | v589 | Thuis: thermostaat- en afvaltegel uitgelijnd (keuze F): afval in het midden, bovenkant van het getal, de baknaam en de container op dezelfde hoogte (gemeten). |
 | v590 | Thuis: afvaltegel met vaste regelhoogtes (Rest 28 px, Morgen 16 px, regels 15 px), zodat de iPhone dezelfde afstanden toont als de testpagina. |
+| v591 | Kamers (telefoon): eigen kamericonen via `room_images` (map met `<kamer>-aan.png`/`-uit.png`); licht aan = iets lichtere donkere rij in plaats van goud, geel alleen in schakelaar en "aan". |
 
 ## Volgende stappen
 

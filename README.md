@@ -228,6 +228,16 @@ De verdiepingen staan op volgorde van laag naar hoog (begane grond, eerste, twee
     Zolder overloop: Zolder
 ```
 
+Eigen kamericonen (telefoon, tabblad Kamers): zet per kamer twee plaatjes in `/config/www/kamers/`, met de naam van de kamer in kleine letters en streepjes, en `-aan` of `-uit` erachter, bijvoorbeeld `woonkamer-aan.png` en `woonkamer-uit.png` (kamer "Kamer 2" wordt `kamer-2-aan.png`). Het eerste plaatje toont de kaart als er licht aan is, het tweede als alles uit is. Ontbreekt een plaatje, dan blijft het gewone icoon staan. PNG met een doorzichtige achtergrond werkt het mooist.
+
+```yaml
+  room_images: /local/kamers        # map met <kamer>-aan.png en <kamer>-uit.png
+  # of per kamer:
+  # room_images:
+  #   Woonkamer: /local/kamers/bank      # gebruikt bank-aan.png en bank-uit.png
+  #   Keuken: { aan: /local/pan-aan.png, uit: /local/pan-uit.png }
+```
+
 Op de telefoon opent een tik op de pil **Rolluiken** een venster met alle rolluiken als ramen: tik = open of dicht (of stop als hij beweegt), omhoog of omlaag vegen = stand. De volgorde kies je met `cover_order` (namen of entity-ids; niet genoemde rolluiken komen erachter):
 
 ```yaml

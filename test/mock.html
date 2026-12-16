@@ -21,6 +21,7 @@
 //   vaat=1|lang|pauze|plan|klaar|fout|aan  vaatwasser (bezig, lange naam, gepauzeerd, gepland, klaar, storing, aan)
 //   was=1                               wasmachine bezig (zeepbellen)
 //   oven=koel|aan|voor|klaar                oven die afkoelt (109°, op de telefoon verborgen), bezig is of klaar is
+//   rimg=<map>                          Kamers: eigen kamericonen <kamer>-aan.png/-uit.png (v591, alleen lokaal)
 //   scn=1 [&scnsrc=/test/out/] [&sun=-3]  Nu: scène met tekeningen voor dag/schemer/nacht (zonnehoogte in graden)
 //   tok=1                               thermostaat op temperatuur (niet aan het verwarmen)
 //   wol=1                               Wake on LAN: computer (uit) en server (aan) met Ping-sensoren
@@ -308,7 +309,7 @@ const hass = {
 };
 const CONFIG = {
   'thuis-card': { persons: [{ entity: 'person.bewoner', name: 'Bewoner' }, { entity: 'person.bewoner2', name: 'Bewoner 2' }], weather_place: 'Plaats', covers: ['cover.rolluik_woonkamer', 'cover.rolluik_slaapkamer'], ...(q.get('hide') ? { hide_lights: q.get('hide').split(',') } : {}) },
-  'kamers-card': {},
+  'kamers-card': q.get('rimg') ? { room_images: q.get('rimg') } : {}, // v591: rimg=<map> met eigen kamericonen (alleen lokaal testen)
   'zonnepanelen-card': { inverters, panel_orientation: { voor: 'liggend' }, grid_power: 'sensor.p1_vermogen', photo: SCENE ? { ...SCENE, ground: 855, pipe: [559, 428], panels_box: [585, 210, 273, 80], panels: {} } : { image: HUIS, width: 400, height: 300, panels: {} } },
   'verbruik-card': { power: 'sensor.p1_vermogen', import: 'sensor.stroom_afname', export: 'sensor.stroom_teruglevering', gas: 'sensor.gas_stand', water: 'sensor.water_stand' },
   'auto-card': { image: AUTO },

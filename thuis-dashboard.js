@@ -2041,7 +2041,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '590';
+const CARD_VERSION = '591';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5051,6 +5051,7 @@ const TDEFAULTS = {
   cameras: [],                         // leeg = alle camera.*
   // lampen op naam (zoals in de Hue-app) of als entiteit; leeg = de eerste 8 Hue-kamers
   lights: [],
+  room_images: null,               // v591: eigen kamericonen (telefoon, Kamers): map met <kamer>-aan.png/-uit.png, of per kamer { Woonkamer: /local/x }
   hide_lights: [],                 // v272: lampen niet tonen onder Bediening (naam of entity-id), bv. [Tuin, Schuur]
   calendars: [],
   // plaatje bij afspraken waarvan de titel een van deze woorden bevat
@@ -6280,6 +6281,11 @@ const HPSTYLE = `
   /* v560 (Thuis, telefoon): rustiger; huisje grijs in de hoek, Geen afval gedempt, kleinere kopjes (v561: camerapuntjes weer onder het beeld) */
   :host(:not([data-th])) #mTh.mth { position: relative; } :host(:not([data-th])) #mTh .mtop { position: static; }
   :host(:not([data-th])) #mTh #mPre { position: absolute; top: 14px; right: 14px; margin: 0; opacity: .55; filter: grayscale(1) brightness(1.4); transform: scale(.85); transform-origin: top right; }
+  /* v591 (Kamers, telefoon): lijst in de kleuren van de mockup: licht aan = iets lichtere donkere rij (geen goud), geel alleen in schakelaar en "aan"; eigen kamericonen zonder rondje */
+  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit { background: linear-gradient(180deg, #1b2a44, #131f33) !important; border: 1px solid rgba(170,195,240,.22) !important; }
+  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr.lit .nm { color: #fff !important; }
+  :host(:not([data-th])) #kList .krs .kr.kr.kr.kr.kr.kr.kr.kr .ri.rimg.rimg { width: 50px; height: 46px; border-radius: 0; background: none !important; box-shadow: none !important; border: 0 !important; }
+  :host(:not([data-th])) #kList .kr .ri.rimg img { width: 50px; height: 46px; object-fit: contain; display: block; filter: drop-shadow(0 5px 7px rgba(0,0,0,.35)); }
   /* v590: afvaltegel met vaste regelhoogtes (zoals in de testpagina), de iPhone-letter gaf veel ruimte tussen de regels */
   :host(:not([data-th])) #mAf:not(.quiet) > b { line-height: 28px; } :host(:not([data-th])) #mAf:not(.quiet) > em.mtag { line-height: 16px; } :host(:not([data-th])) #mAf:not(.quiet) > span { line-height: 15px; }
   /* v579 (keuze A): meldingenkaart zonder kop, groter icoon in rond vlak (zoals de lamptegels), ronde knop met vinkje in het glas van de sluitknoppen */
@@ -10117,7 +10123,8 @@ class ThuisCard extends HTMLElement {
       const onL = rm.lights.filter((x) => x.state === 'on'), bo = this._kBri?.[rm.i];
       const bri = bo && Date.now() - bo.t < 8000 ? bo.v : onL.length ? Math.round(onL.reduce((a, x) => a + (x.attributes.brightness ?? 255), 0) / onL.length / 2.55) : 100;
       const sl = lit && !ph ? `<div class="ksl" data-i="${rm.i}" role="slider" aria-label="Helderheid ${rm.name}" aria-valuenow="${bri}"><i style="width:${bri}%"></i><b style="left:${Math.max(bri, 2)}%"></b></div>` : '';
-      return `<div class="kr${lit ? (ph ? ' lit' : ' lit sl') : ''}" data-i="${rm.i}"><i class="ri">${RIC.room(rm.icon, lit)}</i><div class="mid"><div class="nm">${rm.name}</div>${l1 || l2.length ? `<div class="ln">${l1}${l2.join('')}</div>` : ''}</div>${rm.lights.length ? `<button class="ksw${lit ? ' on' : ''}" data-i="${rm.i}" aria-label="Alle lampen ${rm.name}"></button>` : '<i class="kpad"></i>'}${sl}</div>`;
+      const im = ph ? this._roomImg(rm.name, lit) : null;
+      return `<div class="kr${lit ? (ph ? ' lit' : ' lit sl') : ''}${im ? ' kim' : ''}" data-i="${rm.i}"><i class="ri${im ? ' rimg' : ''}">${im ? `<img class="rim" alt="" src="${im}">` : RIC.room(rm.icon, lit)}</i><div class="mid"><div class="nm">${rm.name}</div>${l1 || l2.length ? `<div class="ln">${l1}${l2.join('')}</div>` : ''}</div>${rm.lights.length ? `<button class="ksw${lit ? ' on' : ''}" data-i="${rm.i}" aria-label="Alle lampen ${rm.name}"></button>` : '<i class="kpad"></i>'}${sl}</div>`;
     };
     const floors = [...new Set(rooms.map((x) => x.floor))];
     const html = floors.map((f) => { const rs = rooms.filter((x) => x.floor === f);
@@ -10133,12 +10140,25 @@ class ThuisCard extends HTMLElement {
     if (this.$('kPills')._k !== pills) { this.$('kPills')._k = pills; this.$('kPills').innerHTML = pills; this.$('kPills').querySelector('[data-k="th"]')?.addEventListener('click', () => this._openSheet('th')); this.$('kPills').querySelector('[data-k="cv"]')?.addEventListener('click', () => this._openSheet('rl')); this.$('kPills').querySelector('[data-k="lt"]')?.addEventListener('click', () => this._openSheet('ll')); }
     if (html === this._rmListKey || this._kslDrag) return;
     this._rmListKey = html; box.innerHTML = html;
+    box.querySelectorAll('img.rim').forEach((im) => im.addEventListener('error', () => { (this._rimBad ||= new Set()).add(im.getAttribute('src')); this._rmListKey = null; this._updRooms(); }, { once: true }));
     box.querySelectorAll('.ksl').forEach((sl) => this._bindRoomSlider(sl));
     box.querySelectorAll('.kr').forEach((el) => el.addEventListener('click', (e) => {
       if (e.target.closest('.ksl')) return;
       if (e.target.closest('.ksw')) { e.stopPropagation(); this._roomToggle(+e.target.closest('.ksw').dataset.i); return; }
       this._openSheet('room', +el.dataset.i);
     }));
+  }
+  // v591: eigen kamericoon (PNG aan/uit) uit room_images; ontbreekt het plaatje, dan het Rounded-icoon
+  _roomImg(name, lit) {
+    const ri = this._config.room_images; if (!ri) return null;
+    const slug = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const st = lit ? 'aan' : 'uit';
+    let v = typeof ri === 'string' ? `${ri.replace(/\/$/, '')}/${slug(name)}` : (ri[name] ?? Object.entries(ri).find(([k]) => slug(k) === slug(name))?.[1]);
+    if (v && typeof v === 'object') v = v[st] || v[lit ? 'on' : 'off'];
+    else if (v) v = /\.(png|webp|jpe?g|svg)$/i.test(v) ? v : `${v}-${st}.png`;
+    if (!v || this._rimBad?.has(v)) return null;
+    if (!(this._rimPre ||= {})[v]) { this._rimPre[v] = 1; const o = v.replace(/-(aan|uit)\.png$/, lit ? '-uit.png' : '-aan.png'); if (o !== v) { const im = new Image(); im.src = o; } } // de andere stand alvast laden
+    return v;
   }
   // lamp- en rolluiktegels zoals bij Bediening (telefoon): tik = eigen paneel, tik op het rondje = aan/uit of open/dicht, lang = HA-venster
   _ltTile(s, nm) {
