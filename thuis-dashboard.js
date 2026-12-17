@@ -560,7 +560,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   /* telefoon: iets lichtere achtergrond (computer blijft zoals hij is) */
   :host { --bg: #0a111d; }
   /* v600 (keuze B): zachte overgang bovenin achter klok en batterij (alleen als de app tot onder de statusbalk loopt) */
-  :host(:not([data-th])) .sbfade { display: block; position: fixed; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) * 1.75); z-index: 29; pointer-events: none; background: linear-gradient(180deg, #0a111d 0, #0a111d 50%, rgba(10,17,29,.75) 70%, rgba(10,17,29,0) 100%); }
+  :host(:not([data-th])) .sbfade { display: block; position: fixed; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) * 1.25); z-index: 29; pointer-events: none; background: linear-gradient(180deg, #0a111d 0, #0a111d 76%, rgba(10,17,29,0) 100%); } /* v601: korter (was × 1,75), anders viel de overgang over de titels */
   /* telefoon: inhoud vervaagt onderaan achter de menubalk (vervagend glas) */
   .wrap::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 130px; z-index: 29; pointer-events: none;
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: linear-gradient(180deg, rgba(10,17,29,0), rgba(10,17,29,.55));
@@ -2045,7 +2045,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '600';
+const CARD_VERSION = '601';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
