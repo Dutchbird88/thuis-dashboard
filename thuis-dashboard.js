@@ -275,7 +275,7 @@ const headerHtml = (active, nav = NAV) => `
     ${tabsHtml(active, nav)}
   </div>`;
 const tabsHtml = (active, nav = NAV) => `
-  <div class="xtabs">
+  <div class="sbfade" aria-hidden="true"></div><div class="xtabs">
     <button class="${active === 'thuis' ? 'on' : ''}" style="--tc:#7cb6ff" data-nav="${nav.thuis}">${fi('house')}Thuis</button>
     <button class="tk${active === 'kamers' ? ' on' : ''}" style="--tc:#b98bff" data-nav="${nav.kamers || NAV.kamers}">${fi('rooms')}Kamers</button>
     <button class="${active === 'nu' ? 'on' : ''}" style="--tc:var(--sun)" data-nav="${nav.nu}">${fi('sun')}Zon</button>
@@ -367,6 +367,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
 .xhead > .xtabs { justify-self: center; }
 @media (max-width: 1100px) { .xhead { grid-template-columns: minmax(0, 1fr); } .xhead > .xtabs { justify-self: start; } }
 .xhead .xtabs { margin-bottom: 0; }
+.sbfade { display: none; }
 .xtabs { position: relative; display: flex; gap: 6px; margin-bottom: 22px; padding: 4px; border-radius: 99px; background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(255,255,255,.10), 0 12px 32px rgba(0,0,0,.4); width: max-content; }
 .xtabs button { all: unset; position: relative; z-index: 1; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 99px; font-size: 14px; color: rgba(235,240,248,.82); transition: background .25s, color .25s; }
 .xtabs button:hover { color: var(--text); }
@@ -558,6 +559,8 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
 @media (max-width: 600px) {
   /* telefoon: iets lichtere achtergrond (computer blijft zoals hij is) */
   :host { --bg: #0a111d; }
+  /* v600 (keuze B): zachte overgang bovenin achter klok en batterij (alleen als de app tot onder de statusbalk loopt) */
+  :host(:not([data-th])) .sbfade { display: block; position: fixed; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) * 1.75); z-index: 29; pointer-events: none; background: linear-gradient(180deg, #0a111d 0, #0a111d 50%, rgba(10,17,29,.75) 70%, rgba(10,17,29,0) 100%); }
   /* telefoon: inhoud vervaagt onderaan achter de menubalk (vervagend glas) */
   .wrap::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 130px; z-index: 29; pointer-events: none;
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: linear-gradient(180deg, rgba(10,17,29,0), rgba(10,17,29,.55));
@@ -1827,7 +1830,7 @@ class ZonnepanelenCard extends HTMLElement {
     const el = this.$('chartToday');
     const W = el.clientWidth;
     if (!W) return;
-    const H = 220, pad = { l: 42, r: 10, t: 12, b: 26 };
+    const ph0 = matchMedia('(max-width: 600px)').matches, H = 220, pad = ph0 ? { l: 6, r: 46, t: 12, b: 26 } : { l: 42, r: 10, t: 12, b: 26 }; // v600 (telefoon): schaal rechts met W, zoals Energie
     const now = Date.now(), day0 = startOfDay(now);
     const pts = this._todayPts.filter((p) => p.t >= day0);
     const live = this._power(this._config.solar_power);
@@ -1861,7 +1864,7 @@ class ZonnepanelenCard extends HTMLElement {
     for (let i = 0; i <= 4; i++) {
       const v = (ymax * i) / 4, y = Y(v).toFixed(1);
       axes += `<line class="gl" x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}"/>
-        <text class="ax" x="${pad.l - 8}" y="${+y + 4}" text-anchor="end">${v >= 1000 ? fmt(v / 1000, v % 1000 ? 1 : 0) + 'k' : fmt(v)}</text>`;
+        ${ph0 ? `<text class="ax" x="${W - pad.r + 8}" y="${+y + 4}" text-anchor="start">${fmt(v)}${i === 4 ? ' W' : ''}</text>` : `<text class="ax" x="${pad.l - 8}" y="${+y + 4}" text-anchor="end">${v >= 1000 ? fmt(v / 1000, v % 1000 ? 1 : 0) + 'k' : fmt(v)}</text>`}`;
     }
     const step = W < 500 ? 4 : 2;
     for (let t = t0; t <= t1; t += HOUR) {
@@ -2042,7 +2045,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '599';
+const CARD_VERSION = '600';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3090,7 +3093,7 @@ class VerbruikCard extends HTMLElement {
   _egHead() {
     const d = this._egD; if (!d) return;
     const pi = this._price('import'), pe = this._price('export'), pg = this._price('gas'), pw = this._price('water');
-    const eur = (v) => (v == null ? '' : `${v < -0.004 ? '− ' : ''}€ ${fmt(Math.abs(v), 2)}`), dg = (v) => (v >= 100 ? 0 : v < 1 ? 2 : 1);
+    const eur = (v) => (v == null ? '' : `${v < -0.004 ? '− ' : ''}€ ${fmt(Math.abs(v), 2)}`), dg = () => (Math.max(i, x) >= 100 ? 0 : 2); // v600: afname en teruglevering even veel decimalen, zoals gas
     const { i, x, g, w } = d.tot, nm = d.R.name;
     // v447: afname en teruglevering benoemd
     this.$('eVs').innerHTML = `<span class="ev2"><b style="color:${EG.s}">${fmt(i, dg(i))}<small>kWh</small></b><em>↓ van het net</em></span><span class="ev2"><b style="color:${EG.e}">${fmt(x, dg(x))}<small>kWh</small></b><em>↑ teruggeleverd</em></span>`;

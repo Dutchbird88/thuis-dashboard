@@ -470,6 +470,7 @@
 | v597 | Kamers (telefoon): titelicoon = vier lichtblauwe vakjes in de Rounded-stijl (`rooms4`, symbool `gRooms4`), gelijk aan het tabbladicoon, zoals zon bij Nu en blad bij Energie (keuze B); de computer houdt het paarse bankje. |
 | v598 | Tabbalk: tabblad "Nu" heet nu "Zon" (telefoon en computer; pad `pv-installatie` blijft); voorkomt verwarring met de periode Nu op Energie. |
 | v599 | Telefoon: apparaat klaar (wasmachine, vaatwasser, oven, laadkaart; Thuis en kamervenster) en gelande vlucht in de zachte groene tint met randje zoals Server aan (keuze B), in plaats van de volle groene kaart `#1e3b2b`. |
+| v600 | Telefoon: zachte overgang bovenin achter klok en batterij (`.sbfade`, 1B); Energie: afname en teruglevering even veel decimalen, zoals gas (2C); Zon: grafiek Vandaag met schaal rechts en "W", zoals Energie (3B). |
 
 ## Volgende stappen
 
