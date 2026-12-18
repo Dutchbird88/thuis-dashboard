@@ -332,7 +332,7 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', syst
 const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
 /* v602: 3D-iconen (I3): standaard het oude icoon; op de telefoon in donker het plaatje, tenzij het niet laadt */
-.i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; }
+.i3 { display: none; } .evb { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; }
 @media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } :host(:not([data-th])) .mobig.mobig:has(> .i3:not(.bad)), :host(:not([data-th])) .smring.smring:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; } :host(:not([data-th])) :is(.mobig, .smring) > .i3 { width: 88px; height: 88px; } }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '608';
+const CARD_VERSION = '609';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6369,6 +6369,14 @@ const HPSTYLE = `
   :host(:not([data-th])) .wx.pk .wxi .pici, :host(:not([data-th])) .wx.pk .wxi .ptk { width: 62px !important; max-width: none; margin: 0 -3px; }
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx), :host(:not([data-th])) .was .wx.tight:not(.pk):not(.evx) { grid-template-columns: 56px minmax(0, 1fr) auto !important; column-gap: 20px !important; }
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx) .wxi { justify-self: center; }
+  /* v609 (optie C): laadkaart met de 3D-auto op dezelfde lijn als Picnic en de apparaten; teal bliksembolletje bij laden */
+  :host(:not([data-th])) .was .wx.evx:has(.i3.ev3:not(.bad)), :host(:not([data-th])) .was .wx.evx.tight:has(.i3.ev3:not(.bad)) { grid-template-columns: 56px minmax(0, 1fr) auto !important; column-gap: 20px !important; }
+  :host(:not([data-th])) .wx.evx .wxi:has(> .i3.ev3:not(.bad)) { position: relative; justify-self: center; }
+  :host(:not([data-th])) .wx.evx .wxi .i3.ev3 { width: 72px !important; height: 72px !important; margin: -8px; max-width: none; }
+  :host(:not([data-th])) .wx.evx .wxi .i3.ev3.off { filter: grayscale(.5) brightness(.8); }
+  :host(:not([data-th])) .wx.evx .wxi > .evb { position: absolute; right: -9px; bottom: 0; width: 22px; height: 22px; border-radius: 50%; background: #12B5A2; display: grid; place-items: center; box-shadow: 0 0 0 3px #142034; }
+  :host(:not([data-th])) .wx.evx .wxi > .evb svg { width: 13px !important; height: 13px !important; }
+  :host(:not([data-th])) .wx.evx .wxi > .i3.bad ~ .evb { display: none; }
   /* v605: rolluiktekst gelijk met de lampen (icoon en tekst 1-2 px naar links), computer/server kleiner (44 px, zelfde midden) */
   :host(:not([data-th])) .cv.cv.cv.cv.cv:has(.mi2 > .i3:not(.bad)) { grid-template-columns: 47px minmax(0, 1fr); }
   :host(:not([data-th])) .cv.cv.cv.cv.cv .mi2.mi2:has(> .i3:not(.bad)) { margin-left: -2px; }
@@ -8445,7 +8453,9 @@ class ThuisCard extends HTMLElement {
     if (!name || /^[A-HJ-NPR-Z0-9]{17}$/i.test(name.replace(/\s/g, ''))) name = 'Auto'; // geen VIN tonen
     const on = live || starting;
     // v418: getekende Seal van voren met wallbox (ontwerp van de gebruiker 1:1): gloeiende rand en kabel met lichtpuls tijdens laden; anders grijs en stil
-    const icon = evPaint(on ? EVSEAL_ON : EVSEAL_OFF, c.car_color);
+    const icon0 = evPaint(on ? EVSEAL_ON : EVSEAL_OFF, c.car_color);
+    // v609 (optie C): met de iconenmap de 3D-auto (auto.png) met een teal bliksembolletje tijdens het laden; anders de getekende Seal
+    const icon = I3('auto', icon0, `ev3${on ? '' : ' off'}`) + (ICO3 && on ? '<span class="evb"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z" fill="#fff"/></svg></span>' : '');
     const ttl = live ? 'Laden' : starting ? 'Laden start' : paused ? 'Gepauzeerd' : 'Aangesloten';
     const plug = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg>';
     const lines = [live && kw != null ? `${plug}${fmt(kw, 1)} kW` : '', live && rem != null ? `${WXI.clock}Klaar ${fmtTime(Date.now() + rem * 3600000)}` : !on && start ? `${WXI.clock}Start ${start}` : ''].filter(Boolean);

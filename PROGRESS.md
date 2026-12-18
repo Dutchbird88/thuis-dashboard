@@ -479,6 +479,7 @@
 | v606 | Telefoon, 3D-iconen: rolluik kleiner (tegel 40 px, pil 27 px), zodat het even zwaar oogt als de lampen. |
 | v607 | Telefoon, 3D-iconen: vlam bij verwarmen (gas.png) en animerende Miele-wasmachine (wassen/centrifugeren/stil, SVG's in iconen/wasmachine). |
 | v608 | Telefoon: Picnic-busje 10% groter, titels van Picnic en apparaatkaarten (wasmachine, vaatwasser, oven, vlucht) op één lijn. |
+| v609 | Telefoon: laadkaart op Thuis met de 3D-auto en een teal bliksembolletje bij laden, titel op één lijn met Picnic en apparaten. |
 
 ## Volgende stappen
 
