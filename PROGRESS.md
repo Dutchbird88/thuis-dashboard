@@ -473,6 +473,7 @@
 | v600 | Telefoon: zachte overgang bovenin achter klok en batterij (`.sbfade`, 1B); Energie: afname en teruglevering even veel decimalen, zoals gas (2C); Zon: grafiek Vandaag met schaal rechts en "W", zoals Energie (3B). |
 | v601 | Telefoon: overgang bovenin korter (statusbalk × 1,25 i.p.v. × 1,75) en alleen het laatste stuk vervaagt; viel over de paginatitels. |
 | v602 | 3D-iconen in de hele app (telefoon, donker) via `icons:` in de YAML: Bediening, pillen, thermostaat, afval, weer, meldingen, camera, verjaardag, warm water, HomePod, kamervenster, Kamers (kamericonen uit `<icons>/kamers`), Zon, Energie, Auto-lijst en -vensters, Thuis-pil Auto. Tabbalk, BYD-foto en Auto-snelknoppen ongewijzigd; zonder `icons` of bij een plaatje dat niet laadt het oude icoon. |
+| v603 | 3D-iconen ook in de detailvensters (beweging, deur/raam, licht, temperatuur, rookmelder) en het Picnic-busje uit de iconen-map. |
 
 ## Volgende stappen
 

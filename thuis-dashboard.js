@@ -333,7 +333,7 @@ const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentCo
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
 /* v602: 3D-iconen (I3): standaard het oude icoon; op de telefoon in donker het plaatje, tenzij het niet laadt */
 .i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; }
-@media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } }
+@media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } :host(:not([data-th])) .mobig.mobig:has(> .i3:not(.bad)), :host(:not([data-th])) .smring.smring:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; } :host(:not([data-th])) :is(.mobig, .smring) > .i3 { width: 88px; height: 88px; } }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx { right: 14px !important; top: 12px !important; } :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { left: 14px !important; top: 12px !important; }
@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '602';
+const CARD_VERSION = '603';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -7524,7 +7524,7 @@ class ThuisCard extends HTMLElement {
     set('moN', nm); set('moS', room && !new RegExp(reEsc(room), 'i').test(nm) ? room : base); // v388: kamer als ondertitel (de stand staat al onder het icoon)
     const n = segs ? segs.length : null, tot = (segs || []).reduce((a, [x, y]) => a + (y - x), 0), lng = (segs || []).reduce((a, [x, y]) => Math.max(a, y - x), 0);
     const chips = segs ? `<div><b>${n} keer</b>open vandaag</div>${n ? `<div><b>${du(tot)}</b>totaal open</div><div><b>${du(lng)}</b>langst</div>` : ''}` : '';
-    const top = `<div class="mobig${on ? ' dopen' : ' off'}">${RIC.svg(kind === 'door' ? 'contact' : 'windowS', on ? 'orange' : 'off')}</div><div class="most">${on ? 'Open' : 'Dicht'}<span>${on ? `open sinds ${ago(Date.parse(st.last_changed)).replace(' geleden', '')}` : lastT ? `laatst open ${ago(lastT)} · ${fmtTime(lastT)}` : 'vandaag niet open geweest'}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
+    const top = `<div class="mobig${on ? ' dopen' : ' off'}">${I3(kind === 'door' ? (on ? 'deur-open' : 'deur-dicht') : (on ? 'raam-open' : 'raam-dicht'), RIC.svg(kind === 'door' ? 'contact' : 'windowS', on ? 'orange' : 'off'))}</div><div class="most">${on ? 'Open' : 'Dicht'}<span>${on ? `open sinds ${ago(Date.parse(st.last_changed)).replace(' geleden', '')}` : lastT ? `laatst open ${ago(lastT)} · ${fmtTime(lastT)}` : 'vandaag niet open geweest'}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
     const ticks = '<div class="pticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>';
     let hist;
     if (!segs) hist = '<div class="pcard pnone">Laden…</div>';
@@ -7594,7 +7594,7 @@ class ThuisCard extends HTMLElement {
       hist = `<div class="pcard"><div class="phh">Vandaag<b id="moTot">hoogste ${fmt(hi[1])} lux</b></div><div class="lxwrap">${this._luxSvg(P, d0, now, true)}<b class="momk lxmk"></b></div>${ticks}<div class="mohint">Schuif over de lijn voor het tijdstip</div></div>`
         + (ph.length ? `<div class="modh">Vandaag</div><div class="pcard molog llog">${ph.slice(-6).reverse().map((p, i) => `<div><i class="${p.w}"></i>${p.w[0].toUpperCase() + p.w.slice(1)}<span>${fmtTime(p.a)} <em>· ${i === 0 ? `nu · ${du(now - p.a)}` : du(p.b - p.a)}</em></span></div>`).join('')}</div>` : '');
     }
-    const top = `<div class="mobig${v < 10 ? ' off' : ''}">${RIC.svg(v < 10 ? 'moon' : 'sun', 'on')}</div><div class="most">${isNaN(v) ? '—' : `${fmt(v)} lux`}<span>${word ? `${word} · nu` : ''}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
+    const top = `<div class="mobig${v < 10 ? ' off' : ''}">${I3(v < 10 ? 'maan' : 'zon', RIC.svg(v < 10 ? 'moon' : 'sun', 'on'))}</div><div class="most">${isNaN(v) ? '—' : `${fmt(v)} lux`}<span>${word ? `${word} · nu` : ''}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
     const html = top + hist;
     if (this._moScrub) return;
     if (box._k === html) return; box._k = html; box.innerHTML = html;
@@ -7671,7 +7671,7 @@ class ThuisCard extends HTMLElement {
       I.batL || I.batH ? (batLow ? row(WR, 'Batterij', `Bijna leeg${bat != null ? ` · ${Math.round(bat)}%` : ''}`, 'wr') : row(OK, 'Batterij', 'In orde')) : '',
       I.online ? (offline ? row(WR, 'Wifi', 'Geen verbinding', 'wr') : bad(I.tWifi).length ? row(WR, 'Wifi', 'Test niet gelukt', 'wr') : row(OK, 'Wifi', 'Verbonden')) : tst(I.tWifi, 'Wifi')].join('');
     const nest = this._isNest(I.dev);
-    const html = `<div class="smring ${ring}${nest ? ' np' : ''}">${nest ? NESTP(ring, true) : RIC.svg('smoke', ring === 'al' ? 'red' : ring === 'off' ? 'off' : 'on')}</div><div class="most">${head}<span>${sub}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}<div class="pcard smcard"><div class="smh">Laatste controle</div>${rows}</div>`;
+    const html = `<div class="smring ${ring}${nest ? ' np' : ''}">${I3(ring === 'al' ? 'rookmelder-alarm' : ring === 'wr' ? 'rookmelder-waarschuwing' : 'rookmelder-ok', nest ? NESTP(ring, true) : RIC.svg('smoke', ring === 'al' ? 'red' : ring === 'off' ? 'off' : 'on'), ring === 'off' ? 'off' : '')}</div><div class="most">${head}<span>${sub}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}<div class="pcard smcard"><div class="smh">Laatste controle</div>${rows}</div>`;
     if (box.innerHTML !== html) box.innerHTML = html;
   }
   // v494: geschiedenis van de rookmelder (7 dagen): alarmen, waarschuwingen, tests, batterij en verbinding
@@ -7725,7 +7725,7 @@ class ThuisCard extends HTMLElement {
     set('moS', on ? 'Beweging · nu' : `Geen beweging${lastEnd ? ` · laatst ${fmtTime(lastEnd)}` : ''}`);
     const n = segs ? segs.length : null;
     const chips = [sen?.tmp != null ? `<div><b>${fmt(sen.tmp, 1)}°</b>temperatuur</div>` : '', sen?.lux != null ? `<div><b>${fmt(sen.lux)} lux</b>${sen.lux < 10 ? 'donker' : sen.lux < 100 ? 'schemerig' : sen.lux < 1000 ? 'helder' : 'zonnig'}</div>` : '', n != null ? `<div><b>${n}×</b>vandaag</div>` : ''].join('');
-    const top = `<div class="mobig${on ? '' : ' off'}">${RIC.svg('motionS', on ? 'on' : 'off')}</div><div class="most">${on ? 'Beweging' : 'Geen beweging'}<span>${on ? 'nu' : lastEnd ? `laatst ${ago(lastEnd)} · ${fmtTime(lastEnd)}` : ''}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
+    const top = `<div class="mobig${on ? '' : ' off'}">${I3(on ? 'beweging' : 'beweging-inactief', RIC.svg('motionS', on ? 'on' : 'off'))}</div><div class="most">${on ? 'Beweging' : 'Geen beweging'}<span>${on ? 'nu' : lastEnd ? `laatst ${ago(lastEnd)} · ${fmtTime(lastEnd)}` : ''}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
     const ticks = '<div class="pticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>';
     let hist;
     if (!segs) hist = '<div class="pcard pnone">Laden…</div>';
@@ -7790,7 +7790,7 @@ class ThuisCard extends HTMLElement {
       hist = `<div class="pcard"><div class="phh">${nav}<b id="moTot">gemiddeld ${fmt(avg, 1)}°</b></div><div class="lxwrap">${this._tempSvg(Pd, d0, now, true)}<b class="momk lxmk"></b></div>${ticks}<div class="mohint">Schuif over de lijn voor het tijdstip</div></div>`;
       this._tmPts = Pd;
     }
-    const top = `<div class="mobig tmp">${RIC.svg('therm', 'sky')}</div><div class="most tbig">${isNaN(v) ? '—' : `${fmt(v, 1)}<small>°</small>`}<span>${hum != null ? `${fmt(hum)}% vocht · nu` : 'nu'}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
+    const top = `<div class="mobig tmp">${I3('klimaat-blauw', RIC.svg('therm', 'sky'))}</div><div class="most tbig">${isNaN(v) ? '—' : `${fmt(v, 1)}<small>°</small>`}<span>${hum != null ? `${fmt(hum)}% vocht · nu` : 'nu'}</span></div>${chips ? `<div class="mochips">${chips}</div>` : ''}`;
     const html = top + hist;
     if (this._moScrub) return;
     if (box._k === html) return; box._k = html; box.innerHTML = html;
@@ -8881,11 +8881,11 @@ class ThuisCard extends HTMLElement {
     const show = s != null && e != null && startOfDay(s) === day0 && (done ? now - dt < 15 * 60000 : now < e);
     let html = '';
     if (show && done) {
-      const icon = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image || '/local/picnic.png';
+      const icon = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image || (ICO3 ? `${ICO3}/picnic.png` : '/local/picnic.png'); // v603: 3D-busje uit icons
       html = `<div class="r"><img class="pici" src="${icon}" alt=""><div class="t"><b>Picnic is bezorgd</b><span class="tm" style="color:#fff">${fmtTime(dt)}</span></div><div class="rt"><b>Bezorgd</b>${relTime(dt)}</div></div>`
         + wxCardH('Picnic', picImg(icon), 'pk ok', `${WXI.check}Bezorgd`, 'Boodschappen', fmtTime(dt), cap(relTime(dt)), null); // v499: zelfde indeling als de andere apparaatkaarten
     } else if (show) {
-      const icon = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image || '/local/picnic.png';
+      const icon = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image || (ICO3 ? `${ICO3}/picnic.png` : '/local/picnic.png'); // v603: 3D-busje uit icons
       const mins = (m) => (m >= 90 ? `${Math.round(m / 60)} uur` : `${Math.max(1, Math.round(m))} min`), pm = (m) => (m >= 90 ? `${Math.round(m / 60)} u` : `${Math.max(1, Math.round(m))} min`);
       const busy = now >= s, pct = busy ? Math.min(100, Math.round((now - s) / (e - s) * 100)) : null;
       html = `<div class="r"><img class="pici" src="${icon}" alt=""><div class="t"><b>Picnic komt bezorgen</b><span class="tm" style="color:#fff">${fmtTime(s)} – ${fmtTime(e)}</span></div>`
