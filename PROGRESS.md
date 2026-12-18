@@ -472,6 +472,7 @@
 | v599 | Telefoon: apparaat klaar (wasmachine, vaatwasser, oven, laadkaart; Thuis en kamervenster) en gelande vlucht in de zachte groene tint met randje zoals Server aan (keuze B), in plaats van de volle groene kaart `#1e3b2b`. |
 | v600 | Telefoon: zachte overgang bovenin achter klok en batterij (`.sbfade`, 1B); Energie: afname en teruglevering even veel decimalen, zoals gas (2C); Zon: grafiek Vandaag met schaal rechts en "W", zoals Energie (3B). |
 | v601 | Telefoon: overgang bovenin korter (statusbalk × 1,25 i.p.v. × 1,75) en alleen het laatste stuk vervaagt; viel over de paginatitels. |
+| v602 | 3D-iconen in de hele app (telefoon, donker) via `icons:` in de YAML: Bediening, pillen, thermostaat, afval, weer, meldingen, camera, verjaardag, warm water, HomePod, kamervenster, Kamers (kamericonen uit `<icons>/kamers`), Zon, Energie, Auto-lijst en -vensters, Thuis-pil Auto. Tabbalk, BYD-foto en Auto-snelknoppen ongewijzigd; zonder `icons` of bij een plaatje dat niet laadt het oude icoon. |
 
 ## Volgende stappen
 

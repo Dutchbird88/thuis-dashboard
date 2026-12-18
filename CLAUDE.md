@@ -364,6 +364,13 @@ Verdere regels:
 | `thuis-weer` | laatste weersverwachting, hooguit 3 uur oud gebruikt (v543) |
 | `thuis-ufp-pad` | per camera de map "Last 7 Days" in de UniFi-mediabrowser (v479, sneller plaatjes) |
 
+### 3D-iconen (v602, mockup akkoord, iconenset van de gebruiker)
+
+- YAML `icons: /local/dashboard-iconen` (per kaart; de eerste kaart met `icons` zet de globale `ICO3` in `applyTheme`). `I3(sleutel, terugval, klasse)` geeft `<img class="i3" src="${ICO3}/<sleutel>.png" onerror=…bad>` plus `<span class="i3s">terugval</span>`; zonder `icons` alleen de terugval (computer en tests pixelgelijk). CSS in `FONTCSS`: het plaatje alleen op de telefoon in donker; `.bad` (niet geladen) = het oude icoon. Maten per plek in `FONTCSS` (titel, Zon-rijen, zonadvies, afvalvenster) en achteraan `HPSTYLE` (tegels zonder rondje: lamp 52 px, rolluik 48 px; pillen 32 px; meldingen 42 px zonder rondje; `.i3.off` = grijs).
+- Helpers: `gBulb`/`gBlind` (lamp/rolluik, ook pillen en vensters), `gWol` (pc/server; opstarten = `pc-opstarten`, server = `server-uit`), `gBin` (afval, ook `.mbin`; `_alignMrow` zoekt de zichtbare `.mbin`), `gTherm3` (thermometer), `gWx`/`WX3` (weer: kop `#wIcB`, weervenster, dagen), `SENS3` (sensorpillen: water, beweging(-inactief), deur/raam open/dicht, rookmelder ok/waarschuwing/alarm), `HPICON3`, `CXR` (camera: persoon, beweging, auto, pakket, deurbel, dier; oud = `CXR0`), meldingen via `n.i3` of `NIR`-sleutel, `taart`, `warm-water`, Zon (`zon`, `huisverbruik`, `net-afname`/`net-teruglevering` in `#mGridB`), Energie (`stroom`, `gas`, `water`, `sluipverbruik`, `aansluiting`), Auto-lijst en vensters (`stekker`, `klimaat-blauw`, `auto/slot-dicht|open`, `auto/locatie`, `auto/band`), Thuis-pil Auto (`auto`), titels (`zon`, `energie`, `nav-kamers-actief`), scènepillen (`scene`, alleen met `icons`). Kamers: zonder `room_images` de map `<icons>/kamers`.
+- Bewust niet vervangen (gebruiker): de tabbalk (witte symbolen), de BYD-foto op Auto, de snelknoppen op Auto (witte symbolen op glas), de bewegende iconen van wasmachine/vaatwasser/oven/laadkaart, de foto's van huis/bewoners, de programmaknoppen in het thermostaatvenster. Getoond en niet gekozen: tabbalk met 3D-iconen (A).
+- Set: 125 PNG's (512 → 192 px, afval 216, pijltjes/bolletjes 96; kleiner met een palet gaf ringen in de lamp). De plaatjes staan alleen in `/config/www/dashboard-iconen` van de gebruiker (kamernamen met kindernamen), nooit in de repo. Mock: `ico=/test/out/ico` (map lokaal kopiëren naar `test/out/ico`, staat in `.gitignore`).
+
 ### Iconen: `RIC` (stijl "Rounded")
 
 - Gebruik `RIC.draw(name, tone, …)`, `RIC.svg(name, tone)` en `RIC.room(icon)`. De tekeningen staan in de map `DRAW`, de verlopen zijn `url(#g-<naam>)`. `OFF`/`'off'` geeft de grijze variant.

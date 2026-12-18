@@ -238,6 +238,14 @@ Eigen kamericonen (telefoon, tabblad Kamers): zet per kamer twee plaatjes in `/c
   #   Keuken: { aan: /local/pan-aan.png, uit: /local/pan-uit.png }
 ```
 
+Eigen 3D-iconen voor de hele app (telefoon, donker thema): zet een map met plaatjes in `/config/www/` en geef die met `icons:` op bij elke kaart. De kaart gebruikt dan bijvoorbeeld `lamp-aan.png`, `afval/papier.png`, `weer/regen.png` en `auto/band.png` uit die map. Zonder `room_images` komen de kamericonen uit de submap `kamers`. Ontbreekt een plaatje of laadt het niet, dan blijft het gewone icoon staan. De tabbalk, de bewegende apparaaticonen en je eigen foto's van huis en auto blijven altijd zoals ze zijn.
+
+```yaml
+  icons: /local/dashboard-iconen
+```
+
+Bestandsnamen (PNG, doorzichtige achtergrond, ongeveer 192 × 192 pixels): `lamp-aan`, `lamp-uit`, `bediening/` (`pc-aan`, `pc-uit`, `pc-opstarten`, `server-aan`, `server-uit`, `rolluik-open`, `rolluik-dicht`), `afval/` (`gft`, `pmd`, `papier`, `rest`), `klimaat-blauw`, `klimaat-oranje`, `zon`, `zon-inactief`, `maan`, `wolk`, `weer/` (`half-bewolkt`, `regen`, `sneeuw`, `onweer`, `mist`, `wind`, `hagel`), `camera/` (`camera`, `persoon`, `pakket`, `deurbel`, `dier`), `meldingen/` (`batterij-leeg`, `zout`, `onderhoud`, `waarschuwing`), `beweging`, `beweging-inactief`, `deur-open`, `deur-dicht`, `raam-open`, `raam-dicht`, `water`, `rookmelder-ok`, `rookmelder-waarschuwing`, `rookmelder-alarm`, `stekker`, `scene`, `homepod-actief`, `homepod-rust`, `taart`, `warm-water`, `auto`, `auto/` (`slot-dicht`, `slot-open`, `locatie`, `band`), `huisverbruik`, `net-afname`, `net-teruglevering`, `energie`, `stroom`, `gas`, `sluipverbruik`, `aansluiting`, `nav-kamers-actief` en `kamers/<kamer>-aan` en `-uit`.
+
 Op de telefoon opent een tik op de pil **Rolluiken** een venster met alle rolluiken als ramen: tik = open of dicht (of stop als hij beweegt), omhoog of omlaag vegen = stand. De volgorde kies je met `cover_order` (namen of entity-ids; niet genoemde rolluiken komen erachter):
 
 ```yaml

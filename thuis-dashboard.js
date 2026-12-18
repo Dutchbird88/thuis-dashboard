@@ -271,7 +271,7 @@ const glassLens = (bar, from, to, dur = 460) => {
 };
 const headerHtml = (active, nav = NAV) => `
   <div class="xhead">
-    <div><h1>${{ nu: '<svg class="hi" viewBox="0 0 100 100"><use href="#gSun"/></svg>Zonnepanelen', verbruik: '<svg class="hi" viewBox="0 0 100 100"><use href="#gLeaf"/></svg>Energie', auto: `${GCAR}<svg class="hi" viewBox="0 0 100 100"><use href="#gCar"/></svg>Auto` }[active] || 'Thuis'}</h1><div class="sub" id="date"></div></div>
+    <div><h1>${{ nu: I3('zon', '<svg class="hi" viewBox="0 0 100 100"><use href="#gSun"/></svg>', 'hi') + 'Zonnepanelen', verbruik: I3('energie', '<svg class="hi" viewBox="0 0 100 100"><use href="#gLeaf"/></svg>', 'hi') + 'Energie', auto: `${GCAR}<svg class="hi" viewBox="0 0 100 100"><use href="#gCar"/></svg>Auto` }[active] || 'Thuis'}</h1><div class="sub" id="date"></div></div>
     ${tabsHtml(active, nav)}
   </div>`;
 const tabsHtml = (active, nav = NAV) => `
@@ -331,6 +331,9 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', syst
 // v570: sluitknop (✕) als lijntekening, zodat hij in alle vensters even groot en duidelijk is
 const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
+/* v602: 3D-iconen (I3): standaard het oude icoon; op de telefoon in donker het plaatje, tenzij het niet laadt */
+.i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; }
+@media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx { right: 14px !important; top: 12px !important; } :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { left: 14px !important; top: 12px !important; }
@@ -673,7 +676,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .mimg { position: relative; align-self: center; } .znu .mimg img { display: block; width: 100%; max-height: 190px; object-fit: contain; filter: drop-shadow(0 14px 22px rgba(0,0,0,.45)); }
   .znu .msep { align-self: stretch; background: rgba(130,170,255,.12); margin: 6px 0; }
   .znu .mvals { display: flex; flex-direction: column; }
-  .znu .mv { display: flex; align-items: center; gap: 10px; cursor: pointer; } .znu .mv > svg { width: 28px; height: 28px; flex: none; }
+  .znu .mv { display: flex; align-items: center; gap: 10px; cursor: pointer; } .znu .mv > svg, #mGridB > svg { width: 28px; height: 28px; flex: none; }
   .znu .mv b { display: block; font-size: 18px; font-weight: 700; line-height: 1.15; } .znu .mv b small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 3px; }
   .znu .mv span { display: block; font-size: 11.5px; color: var(--muted); }
   /* stromende bolletjes tussen de iconen; omhoog als er stroom van het net komt */
@@ -744,7 +747,11 @@ const hideScrollbars = (el) => {
   }
 };
 const LIGHT_Q = '(prefers-color-scheme: light)';
+// v602: eigen 3D-iconen (YAML: icons: /local/dashboard-iconen), alleen telefoon in donker; mislukt een plaatje, dan het oude icoon (via CSS)
+let ICO3 = null;
+const I3 = (k, fb = '', cls = '') => (ICO3 ? `<img class="i3${cls ? ' ' + cls : ''}" src="${ICO3}/${k}.png" alt="" onerror="this.classList.add('bad')"><span class="i3s">${fb}</span>` : fb);
 const applyTheme = (el, cfg) => {
+  if (cfg?.icons) ICO3 = String(cfg.icons).replace(/\/+$/, '');
   // v309: 'glas' (licht glas, ontwerp van de gebruiker) = licht thema + data-gl; voorlopig de standaard op Kamers
   if (cfg) { el._theme = String(cfg.theme || 'donker').toLowerCase().trim(); try { localStorage.removeItem('thuis-thema'); } catch (e) { /* geen opslag */ } }
   THEME_CARDS.add(el);
@@ -1010,11 +1017,11 @@ class ZonnepanelenCard extends HTMLElement {
             <div class="th"><span class="label">Mijn huis</span><span class="aside" id="mSt"></span></div>
             <div class="mhg"><div class="mimg" id="mImg">${Array.isArray(c.photo.house_panels) ? `<img src="${c.photo.house || c.photo.image}" alt="">${this._hpSvg()}` : `<img src="${photoSrc}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=${JSON.stringify(c.photo.house || c.photo.image).replace(/"/g, '&quot;')};this.nextElementSibling.style.display='none'}"><svg class="mhp" id="mPs" viewBox="0 0 ${c.photo.width} ${c.photo.height}" preserveAspectRatio="xMidYMid meet"></svg>`}</div><div class="msep"></div>
               <div class="mvals">
-                <div class="mv" data-e="${c.solar_power}"><svg viewBox="0 0 100 100"><use href="#gSun"/></svg><div><b class="num" id="mSun">—</b><span>Zonnepanelen</span></div></div>
+                <div class="mv" data-e="${c.solar_power}">${I3('zon', '<svg viewBox="0 0 100 100"><use href="#gSun"/></svg>')}<div><b class="num" id="mSun">—</b><span>Zonnepanelen</span></div></div>
                 <i class="mcon" id="mc1"></i>
-                <div class="mv"><svg viewBox="0 0 100 100"><use href="#gHouse"/></svg><div><b class="num" id="mHomeW">—</b><span>Huisverbruik</span></div></div>
+                <div class="mv">${I3('huisverbruik', '<svg viewBox="0 0 100 100"><use href="#gHouse"/></svg>')}<div><b class="num" id="mHomeW">—</b><span>Huisverbruik</span></div></div>
                 <i class="mcon" id="mc2"></i>
-                <div class="mv"${c.grid_power ? ` data-e="${c.grid_power}"` : ''}><svg viewBox="0 0 100 100"><use id="mGridIc" href="#gPylon"/></svg><div><b class="num" id="mGrid">—</b><span id="mGridL">Net</span></div></div>
+                <div class="mv"${c.grid_power ? ` data-e="${c.grid_power}"` : ''}><span id="mGridB" style="display:contents">${I3('net-afname', '<svg viewBox="0 0 100 100"><use href="#gPylon"/></svg>')}</span><div><b class="num" id="mGrid">—</b><span id="mGridL">Net</span></div></div>
               </div></div>
           </div>
           <!-- v400 (telefoon): twee tegels onder het huis: vandaag opgewekt (t.o.v. gisteren) en zelfvoorzienend (ring) -->
@@ -1499,7 +1506,7 @@ class ZonnepanelenCard extends HTMLElement {
     if (this.$('mScn') && this.$('mScn').closest('.scn')) { this._updScene(pv, grid, today, speed); }
     const exporting = grid != null && grid < -5, importing = grid != null && grid > 5;
     set('mGridL', exporting ? 'Teruglevering' : importing ? 'Van het net' : 'Net');
-    this.$('mGridIc').setAttribute('href', exporting ? '#gPylonX' : '#gPylon');
+    { const gk = exporting ? 'x' : 'i'; if (this.$('mGridB')._k !== gk) { this.$('mGridB')._k = gk; this.$('mGridB').innerHTML = I3(exporting ? 'net-teruglevering' : 'net-afname', `<svg viewBox="0 0 100 100"><use href="#${exporting ? 'gPylonX' : 'gPylon'}"/></svg>`); } }
     const m1 = this.$('mc1'), m2 = this.$('mc2');
     m1.classList.toggle('on', pv > 5); m1.style.animationDuration = speed(pv || 0);
     m2.classList.toggle('on', exporting || importing); m2.classList.toggle('rev', importing); m2.classList.toggle('imp', importing);
@@ -1813,7 +1820,7 @@ class ZonnepanelenCard extends HTMLElement {
       bars = `<div class="msab">${p.hs.map(([t, v]) => `<i class="${t + HOUR <= now && day === 'Vandaag' ? 'past' : t >= p.ws && t < p.we ? 'best' : ''}" style="height:${Math.max(3, Math.round(v / p.mx * 38))}px"></i>`).join('')}</div>`
         + `<div class="msax">${p.hs.map(([t]) => `<span>${new Date(t).getHours() % 2 ? '' : String(new Date(t).getHours()).padStart(2, '0')}</span>`).join('')}</div>`;
     }
-    const html = `<div class="msah moh">${SUN}${t1}<small>${fmt(kwh, 1)} kWh</small></div>${t2 ? `<div class="msat">${t2}</div>` : ''}${bars}`;
+    const html = `<div class="msah moh">${I3('zon', SUN)}${t1}<small>${fmt(kwh, 1)} kWh</small></div>${t2 ? `<div class="msat">${t2}</div>` : ''}${bars}`;
     el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html;
   }
 
@@ -2045,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '601';
+const CARD_VERSION = '602';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -2863,7 +2870,7 @@ class VerbruikCard extends HTMLElement {
 
   _egHtml() {
     const ch = '<span class="ch"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>';
-    const card = (u, ic) => `<div class="ec" data-u="${u}"><div class="ech">${gl(ic, 'sm')}<div><div class="ecv num" id="eV${u}">—</div><div class="ecl" id="eL${u}"></div></div><span class="ece num" id="eE${u}"></span></div>
+    const card = (u, ic) => `<div class="ec" data-u="${u}"><div class="ech">${I3({ gBolt: 'stroom', gFlame: 'gas', gDrop: 'water' }[ic], gl(ic, 'sm'), 'gl3 sm')}<div><div class="ecv num" id="eV${u}">—</div><div class="ecl" id="eL${u}"></div></div><span class="ece num" id="eE${u}"></span></div>
       <div class="ecw" id="eW${u}"><div class="etip"></div><svg></svg></div></div>`;
     return `<div class="eg">
       <div class="enavw"><div class="enav"><div class="enh">
@@ -2876,7 +2883,7 @@ class VerbruikCard extends HTMLElement {
       <div class="esec" style="margin-top:18px"><span style="font-size:15px;font-weight:700;color:var(--text)" id="eMn">Kosten</span><span>tik voor historie</span></div>
       <button class="emon" id="eMon"><div class="emr"><div><div class="emt num" id="eMt">—</div><div class="ems" id="eMs"></div></div><div class="emp" id="eMp"></div></div>
         <div class="ebar" id="eMb"></div><div class="eleg" id="eMl"></div></button>
-      <button class="ebw" id="eBw"><span class="ebc">${gl('gPlug', 'sm')}<span><b class="num" id="eBase">—</b><small>Sluipverbruik</small></span></span><i class="ebs"></i><span class="ebc">${gl('gGauge', 'sm')}<span><b class="num" id="ePk">—</b><small>Aansluiting</small></span></span>${ch}</button>
+      <button class="ebw" id="eBw"><span class="ebc">${I3('sluipverbruik', gl('gPlug', 'sm'), 'gl3 sm')}<span><b class="num" id="eBase">—</b><small>Sluipverbruik</small></span></span><i class="ebs"></i><span class="ebc">${I3('aansluiting', gl('gGauge', 'sm'), 'gl3 sm')}<span><b class="num" id="ePk">—</b><small>Aansluiting</small></span></span>${ch}</button>
     </div>
     <div class="egbg" id="egBg"></div><div class="egsh" id="egSh"></div>`;
   }
@@ -4002,11 +4009,11 @@ class AutoCard extends HTMLElement {
             <div class="axzon" id="axZon" hidden><span class="axzi">${RIC.svg('leaf', 'on')}</span><b>Zonneladen</b><button class="axsw" id="axZsw" role="switch" aria-label="Zonneladen"></button></div>
             <div class="axcb"><button id="axCcP"></button><button class="stp" id="axCcX">Stoppen</button></div></div>
           <div class="axgrp">
-            <div class="axr" data-ax="ld" id="axRc"><span class="axq">${RIC.svg('plug', 'on')}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="kl"><span class="axq">${RIC.svg('therm', 'sky')}</span><div><b>Klimaat</b><em id="axRk1"></em></div><span class="v" id="axRk2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="vg"><span class="axq" id="axRdI">${AXI.lock(false)}</span><div><b>Bediening</b><em id="axRd1"></em></div><span class="v" id="axRd2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="mTile" id="axRl"><span class="axq">${AXI.pin}</span><div><b>Locatie</b><em id="axRl1"></em></div><span class="v" id="axRl2"></span>${AXCHEV}</div>
-            <div class="axr" data-ax="bd"><span class="axq">${AXI.tyre}</span><div><b>Banden</b><em id="axRb1"></em></div><span class="v" id="axRb2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="ld" id="axRc"><span class="axq">${I3('stekker', RIC.svg('plug', 'on'))}</span><div><b>Laden</b><em id="axRc1"></em></div><span class="v" id="axRc2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="kl"><span class="axq">${I3('klimaat-blauw', RIC.svg('therm', 'sky'))}</span><div><b>Klimaat</b><em id="axRk1"></em></div><span class="v" id="axRk2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="vg"><span class="axq" id="axRdI">${I3('auto/slot-dicht', AXI.lock(false))}</span><div><b>Bediening</b><em id="axRd1"></em></div><span class="v" id="axRd2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="mTile" id="axRl"><span class="axq">${I3('auto/locatie', AXI.pin)}</span><div><b>Locatie</b><em id="axRl1"></em></div><span class="v" id="axRl2"></span>${AXCHEV}</div>
+            <div class="axr" data-ax="bd"><span class="axq">${I3('auto/band', AXI.tyre)}</span><div><b>Banden</b><em id="axRb1"></em></div><span class="v" id="axRb2"></span>${AXCHEV}</div>
           </div>
           <div class="axver">Thuis Dashboard v${CARD_VERSION}</div>
         </div>
@@ -4271,7 +4278,7 @@ class AutoCard extends HTMLElement {
       const tyre = ([x, l]) => `<div class="${warn(x) ? 'wr' : ''}"><div><b>${tv[x] == null ? '—' : fmt(tv[x], 1)}</b><small>bar</small></div><em>${l}</em></div>`;
       const wf = (x) => (tv[x] == null ? '#4f5868' : warn(x) ? '#EBA879' : '#8BE6AC');
       const car = `<svg viewBox="0 0 92 190" width="70" height="146"><rect x="16" y="6" width="60" height="178" rx="26" fill="#1a2436" stroke="rgba(255,255,255,.12)"/><rect x="24" y="50" width="44" height="40" rx="8" fill="#0f1828"/><rect x="24" y="118" width="44" height="30" rx="8" fill="#0f1828"/><rect x="6" y="30" width="12" height="30" rx="5" fill="${wf('linksvoor')}"/><rect x="74" y="30" width="12" height="30" rx="5" fill="${wf('rechtsvoor')}"/><rect x="6" y="128" width="12" height="30" rx="5" fill="${wf('links_achter')}"/><rect x="74" y="128" width="12" height="30" rx="5" fill="${wf('rechtsachter')}"/></svg>`;
-      h = `<div class="axbig${bad ? ' wr' : ''}">${AXI.tyre}</div><div class="axst">${bad ? `Controleer ${bad === 1 ? 'een band' : 'de banden'}` : 'Spanning in orde'}<span>${upd ? `Gemeten ${ago(upd)}` : ''}</span></div>`
+      h = `<div class="axbig${bad ? ' wr' : ''}">${I3('auto/band', AXI.tyre)}</div><div class="axst">${bad ? `Controleer ${bad === 1 ? 'een band' : 'de banden'}` : 'Spanning in orde'}<span>${upd ? `Gemeten ${ago(upd)}` : ''}</span></div>`
         + `<div class="axcard axtyres"><div>${tyre(tk[0])}${tyre(tk[2])}</div>${car}<div>${tyre(tk[1])}${tyre(tk[3])}</div></div>`
         + `<div class="axnote">Links en rechts horen gelijk te zijn; een band die ${fmt(c.tyre_diff, 1)} bar of meer lager is dan zijn tegenhanger wordt oranje.</div>`;
     } else if (k === 'vg') {
@@ -4286,7 +4293,7 @@ class AutoCard extends HTMLElement {
         .map(([x, n, t]) => { const id = e('button', x); return `<div class="axrw act"><div>${n}</div><button data-a="btn:${id}"${sent(id) ? ' class="sent"' : ''}>${sent(id) ? 'Verstuurd' : t}</button></div>`; }).join('');
       const trunkAct = tid ? `<div class="axrw act"><div>Kofferbak</div><button data-a="trunk"${cf === 'trunk' ? ' class="cf"' : sent(tid) ? ' class="sent"' : ''}>${cf === 'trunk' ? 'Nogmaals tikken' : sent(tid) ? 'Verstuurd' : 'Openen'}</button></div>` : '';
       const lbl = this._axLkBusy ? (this._axLkBusy.want ? 'Vergrendelen…' : 'Ontgrendelen…') : cf === 'lock' ? 'Nogmaals tikken om te ontgrendelen' : open ? 'Vergrendelen' : 'Ontgrendelen';
-      h = `<div class="axbig${open ? ' wr' : ''}">${AXI.lock(open)}</div><div class="axst">${locked == null ? 'Onbekend' : open ? 'Niet op slot' : 'Op slot'}<span>${lk ? `sinds ${ago(Date.parse(lk.last_changed)).replace(' geleden', '')}` : ''}</span></div>`
+      h = `<div class="axbig${open ? ' wr' : ''}">${I3(open ? 'auto/slot-open' : 'auto/slot-dicht', AXI.lock(open))}</div><div class="axst">${locked == null ? 'Onbekend' : open ? 'Niet op slot' : 'Op slot'}<span>${lk ? `sinds ${ago(Date.parse(lk.last_changed)).replace(' geleden', '')}` : ''}</span></div>`
         + (hasLock ? `<div class="axunl"><button data-a="lock" class="${open ? 'lk' : ''}${cf === 'lock' ? ' cf' : ''}${this._axLkBusy ? ' busy' : ''}">${lbl}</button></div>` : '')
         + `<div class="axcard"><div class="axch2">Deuren en ramen</div>${row('Deuren', doors)}${row('Ramen', wins)}${trunk ? row('Kofferbak', tOpen) : ''}</div>`
         + (acts || trunkAct ? `<div class="axcard"><div class="axch2">Op afstand</div>${trunkAct}${acts}</div>` : '');
@@ -4369,7 +4376,7 @@ class AutoCard extends HTMLElement {
     const doors = this._on(e('binary_sensor', 'deuren_open')), tOpen = trunk?.state === 'on', anyOpen = doors || wins || tOpen;
     set('axRd1', anyOpen ? [doors && 'deuren', wins && 'ramen', tOpen && 'kofferbak'].filter(Boolean).join(', ').replace(/^./, (x) => x.toUpperCase()) + ' open' : 'Deuren en ramen');
     set('axRd2', anyOpen ? 'Open' : 'Alles dicht'); this.$('axRd2').className = `v ${anyOpen ? 'o' : 'g'}`; // v566: het slot staat al onder de titel en op de knop
-    set('axRdI', AXI.lock(open));
+    set('axRdI', I3(open ? 'auto/slot-open' : 'auto/slot-dicht', AXI.lock(open)));
     // locatie
     this.$('axRl').hidden = !trk;
     if (trk) { set('axRl1', speed > 1 ? `Rijdt · ${fmt(speed)} km/h` : `Geparkeerd sinds ${startOfDay(Date.parse(trk.last_changed)) === startOfDay(Date.now()) ? fmtTime(Date.parse(trk.last_changed)) : d(trk.last_changed)}`); set('axRl2', zone); }
@@ -5783,8 +5790,17 @@ const CAKE = '<defs><linearGradient id="ckP" x1="0" y1="0" x2="0" y2="1"><stop o
   + '<rect x="12" y="78" width="76" height="8" rx="4" fill="url(#ckB)"/><rect x="18" y="46" width="64" height="34" rx="10" fill="url(#ckC)"/><path d="M18 56 q8 10 16 0 t16 0 t16 0 t16 0 V52 a8 8 0 0 0-8-6 H26 a8 8 0 0 0-8 6z" fill="url(#ckP)"/>'
   + [34, 50, 66].map((x) => `<rect x="${x - 3}" y="26" width="6" height="20" rx="3" fill="url(#ckK)"/><path transform="translate(${x} 22) scale(.9)" d="M0 -11 C5 -5 6 -1 4 3 A5 5 0 0 1 -4 3 C-6 -1 -4 -5 0 -11Z" fill="url(#ckF)"/>`).join('')
   + '<path d="M24 62v10" stroke="#fff" stroke-opacity=".55" stroke-width="4" fill="none" stroke-linecap="round"/>';
-const gBulb = (on) => `<svg viewBox="0 0 100 100"><use href="#${on ? 'gBulbOn' : 'gBulbOff'}"/></svg>`;
-const gBlind = (p) => RIC.svg('blind', p < 99 ? 'on' : 'off');
+const gBulb = (on) => I3(on ? 'lamp-aan' : 'lamp-uit', `<svg viewBox="0 0 100 100"><use href="#${on ? 'gBulbOn' : 'gBulbOff'}"/></svg>`);
+// v602: helpers voor 3D-iconen met het oude icoon als terugval
+const BINK = { binGft: 'gft', binPap: 'papier', binPmd: 'pmd', binRst: 'rest' };
+const gBin = (sym, cls = '') => I3('afval/' + (BINK[sym] || 'rest'), `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100"><use href="#${sym}"/></svg>`, cls);
+const gWol = (icon, st) => I3(`bediening/${icon === 'server' ? 'server' : 'pc'}-${st === 'on' ? 'aan' : st === 'busy' ? (icon === 'server' ? 'uit' : 'opstarten') : 'uit'}`, RIC.svg(icon, st));
+const gTherm3 = (k, fb) => I3(k === 'h' ? 'klimaat-oranje' : 'klimaat-blauw', fb, k === 'u' ? 'off' : '');
+const WX3 = { wSunny: 'zon', wPartly: 'weer/half-bewolkt', wCloud: 'wolk', wRain: 'weer/regen', wSnow: 'weer/sneeuw', wHail: 'weer/hagel', wWind: 'weer/wind', wStorm: 'weer/onweer', wStormW: 'weer/onweer', wFog: 'weer/mist', wNight: 'maan' };
+const gWx = (sym, cls = '') => I3(WX3[sym] || 'wolk', `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100"><use href="#${sym}"/></svg>`, cls);
+const SENS3 = (x) => I3({ leak: 'water', motion: x.on ? 'beweging' : 'beweging-inactief', door: x.on ? 'deur-open' : 'deur-dicht', window: x.on ? 'raam-open' : 'raam-dicht', smoke: x.alarm || (x.on && !x.warn) ? 'rookmelder-alarm' : x.warn || (x.bat != null && x.bat <= 20) ? 'rookmelder-waarschuwing' : 'rookmelder-ok' }[x.kind] || 'beweging-inactief', SENS_ICON(x), x.off ? 'off' : '');
+const HPICON3 = (on) => I3(on ? 'homepod-actief' : 'homepod-rust', HPICON(on));
+const gBlind = (p) => I3(p < 99 ? 'bediening/rolluik-dicht' : 'bediening/rolluik-open', RIC.svg('blind', p < 99 ? 'on' : 'off'));
 // standaardscènes van Hue: in het kamerpaneel alleen de eigen scènes tonen
 const HUE_SCENES = ['ontspannen', 'concentreren', 'energie', 'lezen', 'helder', 'gedimd', 'nachtlampje', 'arctische dageraad', 'lentebloesem', 'savanne zonsondergang', 'tropische schemering'];
 const KSTYLE = `
@@ -5909,7 +5925,8 @@ const CXI = (() => {
 })();
 // soorten detecties (UniFi Protect en andere): volgorde = voorrang; beweging valt weg als er tegelijk iets slimmers is gezien
 // v468: iconen van de gebeurtenissen in de app-stijl (Rounded)
-const CXR = (k) => RIC.svg(...({ person: ['person', 'blue'], move: ['motionS', 'on'], car: ['car', 'on'], box: ['box', 'on'], bell: ['bell', 'on'], paw: ['paw', 'on'] }[k] || ['motionS', 'on']));
+const CXR = (k) => I3({ person: 'camera/persoon', move: 'beweging', car: 'auto', box: 'camera/pakket', bell: 'camera/deurbel', paw: 'camera/dier' }[k] || 'beweging', CXR0(k)); // v602
+const CXR0 = (k) => RIC.svg(...({ person: ['person', 'blue'], move: ['motionS', 'on'], car: ['car', 'on'], box: ['box', 'on'], bell: ['bell', 'on'], paw: ['paw', 'on'] }[k] || ['motionS', 'on']));
 const CXK = [[/_deurbel$|doorbell|_ring$|aangebeld/, 'bell', 'Aangebeld'], [/pakket|package/, 'box', 'Pakket'], [/persoon|person/, 'person', 'Persoon'], [/voertuig|vehicle/, 'car', 'Auto'], [/animal|dier/, 'paw', 'Dier'], [/beweging|motion/, 'move', 'Beweging']];
 const cxEsc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const CXSTYLE = `
@@ -6333,6 +6350,19 @@ const HPSTYLE = `
   :host(:not([data-th])) .sheet.cvsh .cvsl { background: rgba(0,0,0,.35); }
   :host(:not([data-th])) .sheet.cvsh .cvb button svg { width: 72px; height: 72px; padding: 20px; }
 }
+/* v602: 3D-iconen (I3) op de telefoon: geen rondje om het icoon, iets groter */
+@media (max-width: 600px) {
+  :host(:not([data-th])) :is(.lt, .cv) .mi2.mi2.mi2.mi2.mi2:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; border: 0 !important; width: 52px !important; height: 52px !important; left: 8px !important; top: calc(50% - 26px) !important; }
+  :host(:not([data-th])) :is(.lt, .cv) .mi2 .i3 { width: 52px !important; height: 52px !important; filter: none !important; opacity: 1 !important; }
+  :host(:not([data-th])) .cv.cv.cv.cv:has(.mi2 > .i3:not(.bad)) { grid-template-columns: 48px minmax(0, 1fr); }
+  :host(:not([data-th])) .lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt .mi2.mi2:has(> .i3:not(.bad)), :host(:not([data-th])) .cv.cv.cv.cv.cv.cv.cv.cv.cv .mi2.mi2:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; border: 0 !important; }
+  :host(:not([data-th])) .cv .mi2.mi2.mi2.mi2.mi2:has(> .i3:not(.bad)), :host(:not([data-th])) .cv .mi2 .i3 { width: 48px !important; height: 48px !important; }
+  :host(:not([data-th])) .mp i.g:has(> .i3:not(.bad)) { width: 32px; height: 32px; }
+  :host(:not([data-th])) .mp i .i3 { width: 32px !important; height: 32px !important; }
+  :host(:not([data-th])) .i3.off { filter: grayscale(1) opacity(.55); }
+  :host(:not([data-th])) :is(#notTile, .rmn, .nrow) .nrow .mi.mi:has(> .i3:not(.bad)), :host(:not([data-th])) .nrow .mi.mi:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; border: 0 !important; }
+  :host(:not([data-th])) .nrow .mi .i3 { width: 42px !important; height: 42px !important; }
+}
 `;
 
 class ThuisCard extends HTMLElement {
@@ -6456,7 +6486,7 @@ class ThuisCard extends HTMLElement {
             <div class="tile">
               <div class="th"><span class="label">Weer</span><span class="wseg" id="wSeg"><button data-v="w" class="on">Weer</button><button data-v="r">Radar</button></span></div>
               <div class="wview" id="wView"><div class="sky" id="wNow">
-                <svg class="skyic" viewBox="0 0 100 100"><use id="wIc" href="#wPartly"/></svg>
+                <span id="wIcB" style="display:contents"><svg class="skyic" viewBox="0 0 100 100"><use href="#wPartly"/></svg></span>
                 <div class="skyt" id="wT">—</div><div class="skyc" id="wD"></div>
                 <div class="skyn"><div id="wHint"></div><span class="mm"><i>↓</i><b class="lo" id="wLo">—</b><i>↑</i><b class="hi" id="wHi">—</b></span></div>
                 <div class="skyd" id="wDays"></div></div></div>
@@ -6515,7 +6545,7 @@ class ThuisCard extends HTMLElement {
           </div>
           <div class="mstack" id="mB"></div>
         </div>
-        <div id="kview"><div class="khead"><h1><svg class="hi kpc" viewBox="0 0 100 100"><use href="#gRooms"/></svg><svg class="hi kph" viewBox="0 0 100 100"><use href="#gRooms4"/></svg>Kamers</h1><div class="sub" id="kDate"></div></div><div class="kpills" id="kPills"></div><div id="kList"></div></div>
+        <div id="kview"><div class="khead"><h1><svg class="hi kpc" viewBox="0 0 100 100"><use href="#gRooms"/></svg>${I3('nav-kamers-actief', '<svg class="hi kph" viewBox="0 0 100 100"><use href="#gRooms4"/></svg>', 'hi kph')}Kamers</h1><div class="sub" id="kDate"></div></div><div class="kpills" id="kPills"></div><div id="kList"></div></div>
         <div class="shv" id="shV" hidden></div>
         <div class="sheet" id="sheet" hidden><div class="grab"></div><div id="shBody"></div></div>
       </div></div>`;
@@ -6776,8 +6806,8 @@ class ThuisCard extends HTMLElement {
     const pm = PRESETS[a.preset_mode]?.[0];
     set('mDl', ww ? (wwMin < 1 ? 'zojuist' : `al ${wwMin} min`) : cl.state === 'off' ? (pm || '') : `Doel <b>${tt}</b>`);
     const thK = heating ? 'h' : cl.state === 'off' ? 'u' : 'o';
-    if (this._thmK !== thK) { this._thmK = thK; this.$('mThm').innerHTML = `<svg viewBox="0 0 100 100">${thK === 'h' ? RIC.draw('therm', 'orange') : thK === 'u' ? RIC.draw('therm', 'off') : RIC.draw('therm', 'green').replace(/url\(#g-green\)/g, 'url(#g-sky)')}</svg>`; }
-    set('mIc', ww ? WWTAP : heating ? '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>' : cl.state === 'off' ? '' : '<i class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></i>');
+    if (this._thmK !== thK) { this._thmK = thK; this.$('mThm').innerHTML = gTherm3(thK, `<svg viewBox="0 0 100 100">${thK === 'h' ? RIC.draw('therm', 'orange') : thK === 'u' ? RIC.draw('therm', 'off') : RIC.draw('therm', 'green').replace(/url\(#g-green\)/g, 'url(#g-sky)')}</svg>`); }
+    set('mIc', ww ? I3('warm-water', WWTAP, 'tap') : heating ? '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>' : cl.state === 'off' ? '' : '<i class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></i>');
     this.$('mTh').classList.toggle('hot', heating);
     this.$('mTh').classList.toggle('ok', !ww && !heating && cl.state !== 'off');
     this.$('mTh').classList.toggle('ww', ww);
@@ -6873,7 +6903,7 @@ class ThuisCard extends HTMLElement {
     const ws = +a.wind_speed || 0, gust = +a.wind_gust_speed || 0;
     const storm = ws >= 62 || gust >= 75, hard = !storm && (ws >= 39 || w.state.startsWith('windy'));
     if (storm) [label, ic] = ['Storm', 'wStormW']; else if (hard && !/rain|pour|snow|hail|lightning/.test(w.state)) [label, ic] = ['Harde wind', 'wWind'];
-    this.$('wIc').setAttribute('href', '#' + ic);
+    if (this.$('wIcB')._k !== ic) { this.$('wIcB')._k = ic; this.$('wIcB').innerHTML = gWx(ic, 'skyic'); }
     set('wT', `${fmt(a.temperature)}°`);
     set('wD', label);
     this.$('mWIc').setAttribute('href', '#' + ic);
@@ -6905,7 +6935,7 @@ class ThuisCard extends HTMLElement {
     const days = (this._fc_daily || []).filter((f) => startOfDay(Date.parse(f.datetime)) > startOfDay(Date.now())).slice(0, 4);
     set('wDays', days.map((f) => {
       const [, di] = WCOND[f.condition] || ['', 'wCloud'];
-      return `<span>${new Date(f.datetime).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '')}<svg viewBox="0 0 100 100"><use href="#${di === 'wNight' ? 'wSunny' : di}"/></svg>${fmt(f.temperature)}°</span>`;
+      return `<span>${new Date(f.datetime).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '')}${gWx(di === 'wNight' ? 'wSunny' : di)}${fmt(f.temperature)}°</span>`;
     }).join(''));
   }
 
@@ -7862,7 +7892,7 @@ class ThuisCard extends HTMLElement {
       hist = `<div class="pcard"><div class="phh">Vandaag<b>${d.tot ? `${du(d.tot)} aan` : 'niet aan geweest'}</b></div>${d.bar}${ticks}${ses.length ? `<div class="pses">${ses.map(([a, b, live]) => `<div>${live ? `Nu aan, sinds ${fmtTime(a)}` : `${dname(a)} ${fmtTime(a)} – ${fmtTime(b)}`}<span>${du(b - a)}</span></div>`).join('')}</div>` : ''}</div>`;
     }
     const note = w.st === 'busy' ? 'Dit duurt meestal 30 tot 60 seconden' : w.st === 'on' ? `Uitzetten kan alleen op de ${w.name.toLowerCase()} zelf` : !w.ping ? 'Na het aanzetten kan de app niet zien of hij aan is' : '';
-    const html = `${hist}<div class="pbig">${RIC.svg(w.icon, w.st)}</div><div class="lpw"><button id="pcPw" class="${w.st}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>${w.st === 'on' ? 'Aan' : w.st === 'busy' ? 'Wordt opgestart…' : 'Aanzetten'}</span></button></div>${note ? `<div class="pnote">${note}</div>` : ''}`;
+    const html = `${hist}<div class="pbig">${gWol(w.icon, w.st)}</div><div class="lpw"><button id="pcPw" class="${w.st}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>${w.st === 'on' ? 'Aan' : w.st === 'busy' ? 'Wordt opgestart…' : 'Aanzetten'}</span></button></div>${note ? `<div class="pnote">${note}</div>` : ''}`;
     if (box._k === html) return; box._k = html; box.innerHTML = html;
     this.$('pcPw')?.addEventListener('click', () => this._wolWake(this._wolList().find((x) => x.id === this._cvId)));
   }
@@ -7895,7 +7925,7 @@ class ThuisCard extends HTMLElement {
         ${isOn ? bulbSvg(col) : '<svg class="bulb" viewBox="0 0 100 100"><use href="#gBulbOff"/></svg>'}
         <i class="mi2">${gBulb(isOn)}</i><div class="n">${name}</div><div class="ms">${isOn ? (a.brightness != null ? `${Math.round(a.brightness / 2.55)}%` : 'Aan') : s.state === 'unavailable' ? 'Niet bereikbaar' : 'Uit'}</div>${isOn ? '' : s.entity_id.startsWith('missing:') ? '<div class="s">niet gevonden</div>' : s.state === 'unavailable' ? '<div class="s">niet bereikbaar</div>' : ''}</div>`;
     }).join('') + wol.map((w) => `<div class="lt lb wol${w.st !== 'off' ? ' on' : ''}${w.st === 'busy' ? ' busy' : ''}" data-wol="${w.id}" style="--lc:${w.st === 'on' ? '#4fd07f' : '#62bdf5'};--a:${w.st === 'on' ? 0.3 : w.st === 'busy' ? 0.18 : 0}">
-        <i class="mi2">${RIC.svg(w.icon, w.st)}</i><div class="n">${w.name}</div><div class="ms">${w.txt}</div></div>`).join('');
+        <i class="mi2">${gWol(w.icon, w.st)}</i><div class="n">${w.name}</div><div class="ms">${w.txt}</div></div>`).join('');
     // Wake on LAN (telefoon): tik = wekken (als hij uit is), lang indrukken = venster van HA
     box.querySelectorAll('.lt.wol').forEach((el) => {
       const w = wol.find((x) => x.id === el.dataset.wol); let timer = null, long = false;
@@ -7982,7 +8012,7 @@ class ThuisCard extends HTMLElement {
     if (show) {
       const L = list.slice(0, 3), two = L.length > 1;
       const ages = L.filter((x) => x.age != null).map((x) => x.age);
-      html = `<svg class="cake" viewBox="0 0 100 100">${CAKE}</svg><span class="lab">Jarig vandaag</span>${L.map((x) => `<b${two ? ' class="two"' : ''}>${x.nm.replace(/[<>&]/g, '')}</b>`).join('')}`
+      html = `${I3('taart', `<svg class="cake" viewBox="0 0 100 100">${CAKE}</svg>`, 'cake')}<span class="lab">Jarig vandaag</span>${L.map((x) => `<b${two ? ' class="two"' : ''}>${x.nm.replace(/[<>&]/g, '')}</b>`).join('')}`
         + (two ? (ages.length ? `<span class="sub">${ages.join(' · ')} jaar</span>` : '') : L[0].age != null ? `<span class="sub">wordt ${L[0].age}</span>` : '');
     }
     box.hidden = !show;
@@ -8172,8 +8202,10 @@ class ThuisCard extends HTMLElement {
   }
 
   _notRow(n, ph) {
-    const nir = () => { if (!ph || n.svg) return ''; const k = /salt_lack|zout_op/.test(n.id) || (n.ic === 'warn' && /salt/.test(n.id)) ? 'saltEmpty' : n.ic; return NIR(k); };
-    return `<div class="nrow" style="--c:${n.c}"><span class="mi">${n.svg || nir() || NI[n.ic]}</span><div><b>${n.t}</b><span>${n.desc}</span></div><button data-id="${n.id}" data-since="${n.since}"${ph ? ' class="nck" aria-label="Gedaan"' : ''}>${ph ? NI_CHK : 'Gedaan'}</button></div>`;
+    const k = /salt_lack|zout_op/.test(n.id) || (n.ic === 'warn' && /salt/.test(n.id)) ? 'saltEmpty' : n.ic;
+    const nir = () => (!ph || n.svg ? '' : NIR(k)), fb = n.svg || nir() || NI[n.ic];
+    const k3 = n.i3 || { salt: 'meldingen/zout', saltEmpty: 'meldingen/zout', drop: 'water', tool: 'meldingen/onderhoud', warn: 'meldingen/waarschuwing' }[k]; // v602
+    return `<div class="nrow" style="--c:${n.c}"><span class="mi">${ph && k3 ? I3(k3, fb) : fb}</span><div><b>${n.t}</b><span>${n.desc}</span></div><button data-id="${n.id}" data-since="${n.since}"${ph ? ' class="nck" aria-label="Gedaan"' : ''}>${ph ? NI_CHK : 'Gedaan'}</button></div>`;
   }
   _notDone(b) {
     try { const h = JSON.parse(localStorage.getItem('thuis-meldingen') || '{}'); h[b.dataset.id] = b.dataset.since; localStorage.setItem('thuis-meldingen', JSON.stringify(h)); } catch (e) { /* geen opslag */ }
@@ -8212,7 +8244,7 @@ class ThuisCard extends HTMLElement {
       const d = D[e.device_id] || {}, area = A[e.area_id || d.area_id]?.name;
       const raw = d.name_by_user || d.name || this._nm(id) || id.slice(7).replace(/_/g, ' ');
       let nm = raw.replace(/[\s_]*(batterij(niveau)?|battery( level)?)\s*$/i, '').trim(); nm = nm.charAt(0).toUpperCase() + nm.slice(1);
-      out.push({ id: key, since: 'low', t: nm, desc: `Batterij bijna leeg · nog ${Math.round(v)}%${area ? ` · ${area}` : ''}`, c: '#ff8a5c', ic: 'warn', svg: RIC.svg('battery', 'on', v) });
+      out.push({ id: key, since: 'low', t: nm, desc: `Batterij bijna leeg · nog ${Math.round(v)}%${area ? ` · ${area}` : ''}`, c: '#ff8a5c', ic: 'warn', i3: 'meldingen/batterij-leeg', svg: RIC.svg('battery', 'on', v) });
     });
     return out.sort((p, q) => parseFloat(p.desc.match(/(\d+)%/)?.[1]) - parseFloat(q.desc.match(/(\d+)%/)?.[1])).slice(0, 3);
   }
@@ -8332,8 +8364,8 @@ class ThuisCard extends HTMLElement {
     rooms.forEach((rm) => rm.sensors.filter((x) => x.kind === 'smoke' || x.kind === 'leak').forEach((x) => {
       if (x.alarm || x.warn) alarms.push({ ...x, room: rm.name, ri: rm.i });
       if (x.kind !== 'smoke') return;
-      if (x.txt === 'Test bezig') notes.push({ id: x.id, key: 'test', t: 'Rookmelder test bezig', desc: `${rm.name} · de melder test zichzelf`, c: '#7cb6ff', ic: 'warn', svg: RIC.svg('smoke', 'on') });
-      if (x.bat != null && x.bat <= 20) notes.push({ id: x.id, key: 'bat', t: 'Rookmelder', desc: `Batterij bijna leeg · nog ${Math.round(x.bat)}% · ${rm.name}`, c: '#ffb340', ic: 'warn', svg: RIC.svg('battery', 'on', x.bat) });
+      if (x.txt === 'Test bezig') notes.push({ id: x.id, key: 'test', t: 'Rookmelder test bezig', desc: `${rm.name} · de melder test zichzelf`, c: '#7cb6ff', ic: 'warn', i3: 'rookmelder-waarschuwing', svg: RIC.svg('smoke', 'on') });
+      if (x.bat != null && x.bat <= 20) notes.push({ id: x.id, key: 'bat', t: 'Rookmelder', desc: `Batterij bijna leeg · nog ${Math.round(x.bat)}% · ${rm.name}`, c: '#ffb340', ic: 'warn', i3: 'meldingen/batterij-leeg', svg: RIC.svg('battery', 'on', x.bat) });
     }));
     return { alarms, notes };
   }
@@ -8553,10 +8585,10 @@ class ThuisCard extends HTMLElement {
     (this._binItems || []).forEach((i) => { if (![...soon, ...later, ...done].some((y) => y.type === i.type)) done.push({ type: i.type, entity: i.entity, unknown: true }); });
     const lbl = (d) => d === 0 ? 'vandaag' : d === 1 ? 'morgen' : `over ${d} d`;
     const dd = (x, long) => long ? new Date(x.t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }) : x.days === 0 ? 'Vandaag' : x.days === 1 ? `Morgen · ${new Date(x.t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')}` : new Date(x.t).toLocaleDateString('nl-NL', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
-    const row = (x, i) => { const m = BINS[x.type] || BINS.rest; return `<div class="wsr${i === 0 ? ' first' : ''}" style="--c:${m[1]}" data-e="${x.entity || ent[x.type] || ''}"><svg viewBox="0 0 100 100"><use href="#${m[0]}"/></svg><div><b>${names[x.type]}</b><span>${dd(x, i === 0)}</span></div><em>${lbl(x.days)}</em></div>`; };
+    const row = (x, i) => { const m = BINS[x.type] || BINS.rest; return `<div class="wsr${i === 0 ? ' first' : ''}" style="--c:${m[1]}" data-e="${x.entity || ent[x.type] || ''}">${gBin(m[0])}<div><b>${names[x.type]}</b><span>${dd(x, i === 0)}</span></div><em>${lbl(x.days)}</em></div>`; };
     box.innerHTML = (soon.length ? soon.map(row).join('') : '<div class="hnone">Geen ophaaldagen in de komende twee weken</div>')
       + (later.length ? `<div class="hday">Later</div>${later.map((x) => row(x, 1)).join('')}` : '')
-      + (done.length ? `<div class="hday">${done.every((x) => x.unknown) ? 'Zonder datum' : 'Vandaag opgehaald'}</div>${done.map((x) => { const m = BINS[x.type] || BINS.rest; return `<div class="wsr wdone" style="--c:${m[1]}" data-e="${x.entity || ent[x.type] || ''}"><svg viewBox="0 0 100 100"><use href="#${m[0]}"/></svg><div><b>${names[x.type]}</b><span>${x.unknown ? 'nog geen datum bekend' : 'volgende datum volgt morgen'}</span></div><em>${x.unknown ? '–' : '✓'}</em></div>`; }).join('')}` : '');
+      + (done.length ? `<div class="hday">${done.every((x) => x.unknown) ? 'Zonder datum' : 'Vandaag opgehaald'}</div>${done.map((x) => { const m = BINS[x.type] || BINS.rest; return `<div class="wsr wdone" style="--c:${m[1]}" data-e="${x.entity || ent[x.type] || ''}">${gBin(m[0])}<div><b>${names[x.type]}</b><span>${x.unknown ? 'nog geen datum bekend' : 'volgende datum volgt morgen'}</span></div><em>${x.unknown ? '–' : '✓'}</em></div>`; }).join('')}` : '');
     box.querySelectorAll('.wsr[data-e]').forEach((el) => el.addEventListener('click', () => el.dataset.e && this._moreInfo(el.dataset.e)));
   }
 
@@ -8594,7 +8626,7 @@ class ThuisCard extends HTMLElement {
       const tag = i.days === 0 ? 'VANDAAG' : i.days === 1 ? 'MORGEN' : '';
       const d = i.days == null ? '—' : new Date(i.t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
       return `<div class="bin${isNext ? ' next' : ''}" data-e="${i.entity}" style="--bc:${i.meta[1]}">${isNext && tag ? `<span class="tag">${tag}</span>` : ''}
-        <svg viewBox="0 0 100 100"><use href="#${i.meta[0]}"/></svg><div class="n">${i.name}</div><div class="d">${d}</div></div>`;
+        ${gBin(i.meta[0])}<div class="n">${i.name}</div><div class="d">${d}</div></div>`;
     }).join('');
     box.querySelectorAll('[data-e]').forEach((el) => el.addEventListener('click', () => this._moreInfo(el.dataset.e)));
     // telefoon: eerstvolgende bak groot met icoon, daaronder de volgende twee
@@ -8606,10 +8638,10 @@ class ThuisCard extends HTMLElement {
     const quiet = next && next.days >= 2;
     const until = quiet ? (next.days === 2 ? 'vandaag en morgen' : `tot en met ${new Date(next.t - DAY).toLocaleDateString('nl-NL', { weekday: 'long' })}`) : '';
     if (quiet) { mf.classList.add('quiet'); mf.style.setProperty('--bc', 'var(--muted)');
-      mf.innerHTML = `<svg class="mbin" viewBox="0 0 100 100"><use href="#binRst"/></svg><b>Geen afval</b><span class="mq">${until}</span><em class="mchip">${next.name} · ${fd(next)}</em>`;
+      mf.innerHTML = `${gBin('binRst', 'mbin')}<b>Geen afval</b><span class="mq">${until}</span><em class="mchip">${next.name} · ${fd(next)}</em>`;
       mf.onclick = () => this._openSheet('waste'); return; }
     mf.classList.remove('quiet');
-    mf.innerHTML = next ? `<svg class="mbin" viewBox="0 0 100 100"><use href="#${next.meta[0]}"/></svg><b>${next.name}</b>${next.days === 0 || next.days === 1 ? `<em class="mtag d${next.days}"><i class="dot"></i>${fd(next)}</em>` : `<em>${fd(next)}</em>`}${rest.map((i) => `<span>${i.name} · ${fd(i)}</span>`).join('')}` : `<span>Geen ophaaldata</span>`;
+    mf.innerHTML = next ? `${gBin(next.meta[0], 'mbin')}<b>${next.name}</b>${next.days === 0 || next.days === 1 ? `<em class="mtag d${next.days}"><i class="dot"></i>${fd(next)}</em>` : `<em>${fd(next)}</em>`}${rest.map((i) => `<span>${i.name} · ${fd(i)}</span>`).join('')}` : `<span>Geen ophaaldata</span>`;
     mf.onclick = () => next && this._openSheet('waste');
   }
 
@@ -8620,7 +8652,7 @@ class ThuisCard extends HTMLElement {
     cancelAnimationFrame(this._amF);
     this._amF = requestAnimationFrame(() => {
       const th = this.$('mTh'), af = this.$('mAf'); if (!th || !af) return;
-      const top = th.querySelector('.mtop'), big = this.$('mCur'), b = af.querySelector(':scope > b'), bin = af.querySelector('.mbin');
+      const top = th.querySelector('.mtop'), big = this.$('mCur'), b = af.querySelector(':scope > b'), bin = [...af.querySelectorAll('.mbin')].find((x) => x.getClientRects().length);
       th.style.removeProperty('padding-top'); th.style.removeProperty('padding-bottom');
       if (bin) { bin.style.removeProperty('top'); bin.style.removeProperty('transform'); }
       if (!top || !big || !b || af.classList.contains('quiet') || !af.offsetParent || !th.offsetParent) return;
@@ -8738,7 +8770,7 @@ class ThuisCard extends HTMLElement {
     const m = playing || (ses && ses.end && now - ses.end < GAP ? all.find((x) => x.id === ses.id && !x.off) : null);
     let html = '';
     if (m) {
-      const art = m.pic ? `<img class="mart" src="${m.pic}" alt="">` : `<div class="mart ic">${HPICON(true)}</div>`;
+      const art = m.pic ? `<img class="mart" src="${m.pic}" alt="">` : `<div class="mart ic">${HPICON3(true)}</div>`;
       html = `<div class="mbg"${m.pic ? ` style="background-image:url('${m.pic}')"` : ''}></div>${art}<button class="hpbtn" aria-label="${m.play ? 'Pauzeren' : 'Afspelen'}">${m.play ? HPI.pause : HPI.play}</button>`
         + `<b class="mtt mqw"><span>${m.title || 'Muziek'}</span></b><div class="mpg">${m.dur ? '<i></i>' : ''}</div>`;
     }
@@ -8767,7 +8799,7 @@ class ThuisCard extends HTMLElement {
     if (this._sheet !== 'hp' || !this.$('hpN')) return;
     const m = this._hpInfo(this._cvId), set = (id, h) => { const el = this.$(id); if (el && el.innerHTML !== h) el.innerHTML = h; };
     set('hpN', m.area || m.dev); set('hpS', `${m.area && m.dev !== m.area ? `${m.dev} · ` : ''}${m.off ? 'Niet bereikbaar' : m.play ? 'Speelt' : m.paused ? 'Gepauzeerd' : 'Speelt niets af'}`);
-    const artKey = m.pic || 'ic'; if (this._hpArtKey !== artKey || !this.$('hpArt').firstChild) { this._hpArtKey = artKey; this.$('hpArt').innerHTML = m.pic ? `<img class="big" src="${m.pic}" alt="">` : `<div class="big ic">${HPICON(m.play)}</div>`; }
+    const artKey = m.pic || 'ic'; if (this._hpArtKey !== artKey || !this.$('hpArt').firstChild) { this._hpArtKey = artKey; this.$('hpArt').innerHTML = m.pic ? `<img class="big" src="${m.pic}" alt="">` : `<div class="big ic">${HPICON3(m.play)}</div>`; }
     set('hpT', m.title || (m.play ? 'Muziek' : 'Niets aan het afspelen')); set('hpA', m.artist);
     const mmss = (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
     this.$('hpP').style.visibility = this.$('hpTm').style.visibility = m.dur ? '' : 'hidden';
@@ -9403,8 +9435,8 @@ class ThuisCard extends HTMLElement {
       const dn = dname(e.t); if (dn !== lastDay) { rows += `<div class="hday">${dn}</div>`; lastDay = dn; }
       let txt, ico, sub = '';
       if (e.k === 'press') { txt = 'Opstarten gevraagd'; ico = `<i class="hico pcq">${POW}</i>`; sub = this._who(e.l); }
-      else if (e.on) { const p = press.filter((x) => x.t <= e.t && x.t >= e.t - 5 * 60000).sort((a, b) => b.t - a.t)[0]; txt = 'Aan'; ico = `<i class="hico pcon">${RIC.svg(w.icon, 'on')}</i>`; sub = p ? `<span class="hwho">Opgestart in ${du(e.t - p.t)}</span>` : ''; }
-      else { txt = 'Uit'; ico = `<i class="hico">${RIC.svg(w.icon, 'off')}</i>`; }
+      else if (e.on) { const p = press.filter((x) => x.t <= e.t && x.t >= e.t - 5 * 60000).sort((a, b) => b.t - a.t)[0]; txt = 'Aan'; ico = `<i class="hico pcon">${gWol(w.icon, 'on')}</i>`; sub = p ? `<span class="hwho">Opgestart in ${du(e.t - p.t)}</span>` : ''; }
+      else { txt = 'Uit'; ico = `<i class="hico">${gWol(w.icon, 'off')}</i>`; }
       rows += `<div class="hrow"><div class="hline">${ico}</div><div class="htx"><b>${txt}</b>${sub}</div><div class="htm">${fmtTime(e.t)}</div></div>`;
     }
     this.$('hBody').innerHTML = chart + (rows || '<div class="hnone">Geen gebeurtenissen in de afgelopen 7 dagen</div>');
@@ -9787,7 +9819,7 @@ class ThuisCard extends HTMLElement {
     // weer (v539, ontwerp A): samenvatting, regen komende 2 uur, per uur, komende dagen en tegels met wind, zon, vochtigheid, luchtdruk, zicht en neerslag
     const w = this._wxState(); if (!w) return;
     const a = w.attributes, ic = this.$('mWIc').getAttribute('href').slice(1), label = this.$('wD').textContent;
-    const I = (k) => `<svg viewBox="0 0 100 100"><use href="#${k}"/></svg>`;
+    const I = (k) => gWx(k); // v602: 3D-iconen met terugval
     const now = Date.now(), num = (v) => (v == null || v === '' || isNaN(+v) ? null : +v), hm = (t) => fmtTime(t), esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     const wn = (e) => /buienradar/.test(e || '') ? 'Buienradar' : /^weather\.forecast_/.test(e || '') ? 'Met.no' : (this._nm(e) || e || '').replace(/^Forecast\s*/i, '');
     const srcTxt = wn(w.entity_id), cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -10152,7 +10184,7 @@ class ThuisCard extends HTMLElement {
     const trange = tlo == null ? '' : Math.abs(thi - tlo) < 0.05 ? `${fmtT(tlo)}°` : `${fmtT(tlo)} – ${fmtT(thi)}°`;
     const P = (k, col, ic, t, v, hot) => `<div class="mp${hot ? ' hot' : ''}" data-k="${k}" style="--c:${col}"><i class="g">${ic}</i><div><b>${t}</b><span>${v}</span></div></div>`;
     const pills = P('lt', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) + (cv.length ? P('cv', '#5aa2ff', gBlind(cDn ? 0 : 100), 'Rolluiken', cDn ? `${cDn} dicht` : 'alles open', cDn > 0) : '')
-      + (ct != null ? P('th', '#ff9a4d', `<svg viewBox="0 0 100 100"><use href="#${isHeating(cl.attributes) ? 'gFlame' : 'gTherm'}"/></svg>`, 'Klimaat', trange, isHeating(cl.attributes)) : '');
+      + (ct != null ? P('th', '#ff9a4d', I3(isHeating(cl.attributes) ? 'klimaat-oranje' : 'klimaat-blauw', `<svg viewBox="0 0 100 100"><use href="#${isHeating(cl.attributes) ? 'gFlame' : 'gTherm'}"/></svg>`), 'Klimaat', trange, isHeating(cl.attributes)) : '');
     if (this.$('kPills')._k !== pills) { this.$('kPills')._k = pills; this.$('kPills').innerHTML = pills; this.$('kPills').querySelector('[data-k="th"]')?.addEventListener('click', () => this._openSheet('th')); this.$('kPills').querySelector('[data-k="cv"]')?.addEventListener('click', () => this._openSheet('rl')); this.$('kPills').querySelector('[data-k="lt"]')?.addEventListener('click', () => this._openSheet('ll')); }
     if (html === this._rmListKey || this._kslDrag) return;
     this._rmListKey = html; box.innerHTML = html;
@@ -10166,7 +10198,7 @@ class ThuisCard extends HTMLElement {
   }
   // v591: eigen kamericoon (PNG aan/uit) uit room_images; ontbreekt het plaatje, dan het Rounded-icoon
   _roomImg(name, lit) {
-    const ri = this._config.room_images; if (!ri) return null;
+    const ri = this._config.room_images || (ICO3 ? `${ICO3}/kamers` : null); if (!ri) return null; // v602: zonder room_images de map kamers in icons
     const slug = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const st = lit ? 'aan' : 'uit';
     let v = typeof ri === 'string' ? `${ri.replace(/\/$/, '')}/${slug(name)}` : (ri[name] ?? Object.entries(ri).find(([k]) => slug(k) === slug(name))?.[1]);
@@ -10224,14 +10256,14 @@ class ThuisCard extends HTMLElement {
       // bewegingssensor: ook licht (lux) en, als de kamer een thermostaat heeft, de eigen temperatuur
       // telefoon: licht als eigen pil direct na de beweging (luxwaarde als titel, maan als het donker is)
       const luxP = phone && x.kind === 'motion' && !x.off && x.lux != null
-        ? `<div class="mp ksp" data-id="${x.luxId}" data-mo="1"><i class="g">${RIC.svg(x.lux < 10 ? 'moon' : 'sun', 'on')}</i><div><b>${fmt(x.lux)} lux</b><span>${x.lux < 10 ? 'Donker' : x.lux < 100 ? 'Schemerig' : x.lux < 1000 ? 'Helder' : 'Zonnig'}</span></div></div>` : '';
+        ? `<div class="mp ksp" data-id="${x.luxId}" data-mo="1"><i class="g">${I3(x.lux < 10 ? 'maan' : 'zon', RIC.svg(x.lux < 10 ? 'moon' : 'sun', 'on'))}</i><div><b>${fmt(x.lux)} lux</b><span>${x.lux < 10 ? 'Donker' : x.lux < 100 ? 'Schemerig' : x.lux < 1000 ? 'Helder' : 'Zonnig'}</span></div></div>` : '';
       const extra = x.kind === 'motion' && !x.off ? [x.lux != null && !luxP ? `${fmt(x.lux)} lux` : '', x.tmp != null && rm.r.climate ? `${fmt(x.tmp, 1)}°` : ''].filter(Boolean).join(' · ') : '';
       const v2 = extra ? `${v} · ${extra}` : v;
-      return `<div class="mp ksp${x.alarm ? ' alarm' : x.warn || (x.on && x.kind !== 'motion') ? ' warn' : x.on ? ' hot' : ''}" data-id="${x.id}"${(x.kind === 'motion' || x.kind === 'door' || x.kind === 'window' || x.kind === 'smoke') && phone ? ' data-mo="1"' : ''}><i class="g">${SENS_ICON(x)}</i><div><b>${lb}</b><span>${v2}</span></div></div>${luxP}`; }).join('');
-    const plugPills = (rm.plugs || []).map((x) => { const p = x.w != null && x.w >= 1 ? fmtPower(x.w) : null; return `<div class="mp ksp" data-plug="${x.id}"><i class="g">${RIC.svg('plug', x.on ? 'on' : 'off')}</i><div><b>${x.nm}</b><span>${x.on ? (p ? `${p.v} ${p.u}` : 'Aan') : 'Uit'}</span></div></div>`; }).join('');
-    const camPills = (rm.cams || []).map((x) => `<div class="mp ksp${x.on ? ' hot' : ''}" data-id="${x.id}"><i class="g">${RIC.svg('camera', 'on')}</i><div><b>${rm.cams.length > 1 || !new RegExp(`^${reEsc(rm.name)}$`, 'i').test(x.nm) ? x.nm : 'Camera'}</b><span>${x.txt}</span></div></div>`).join('');
-    const hpPills = (rm.speakers || []).map((id) => { const m = this._hpInfo(id); return `<div class="mp ksp hpp${m.play ? ' hot' : ''}" data-hp="${id}" style="--c:#b98bff"><i class="g">${HPICON(m.play)}</i><div><b>${m.dev}</b><span class="mqw"><span>${m.txt}</span></span></div></div>`; }).join('');
-    const wolPills = this._mq?.matches ? this._wolList().filter((w) => rm.wol.includes(w.id)).map((w) => `<div class="mp ksp wolp${w.st !== 'off' ? ' hot' : ''}" data-wol="${w.id}" style="--c:${w.st === 'on' ? '#4fd07f' : '#62bdf5'}"><i class="g">${RIC.svg(w.icon, w.st)}</i><div><b>${w.name}</b><span>${w.txt}</span></div></div>`).join('') : '';
+      return `<div class="mp ksp${x.alarm ? ' alarm' : x.warn || (x.on && x.kind !== 'motion') ? ' warn' : x.on ? ' hot' : ''}" data-id="${x.id}"${(x.kind === 'motion' || x.kind === 'door' || x.kind === 'window' || x.kind === 'smoke') && phone ? ' data-mo="1"' : ''}><i class="g">${SENS3(x)}</i><div><b>${lb}</b><span>${v2}</span></div></div>${luxP}`; }).join('');
+    const plugPills = (rm.plugs || []).map((x) => { const p = x.w != null && x.w >= 1 ? fmtPower(x.w) : null; return `<div class="mp ksp" data-plug="${x.id}"><i class="g">${I3('stekker', RIC.svg('plug', x.on ? 'on' : 'off'), x.on ? '' : 'off')}</i><div><b>${x.nm}</b><span>${x.on ? (p ? `${p.v} ${p.u}` : 'Aan') : 'Uit'}</span></div></div>`; }).join('');
+    const camPills = (rm.cams || []).map((x) => `<div class="mp ksp${x.on ? ' hot' : ''}" data-id="${x.id}"><i class="g">${I3('camera/camera', RIC.svg('camera', 'on'))}</i><div><b>${rm.cams.length > 1 || !new RegExp(`^${reEsc(rm.name)}$`, 'i').test(x.nm) ? x.nm : 'Camera'}</b><span>${x.txt}</span></div></div>`).join('');
+    const hpPills = (rm.speakers || []).map((id) => { const m = this._hpInfo(id); return `<div class="mp ksp hpp${m.play ? ' hot' : ''}" data-hp="${id}" style="--c:#b98bff"><i class="g">${HPICON3(m.play)}</i><div><b>${m.dev}</b><span class="mqw"><span>${m.txt}</span></span></div></div>`; }).join('');
+    const wolPills = this._mq?.matches ? this._wolList().filter((w) => rm.wol.includes(w.id)).map((w) => `<div class="mp ksp wolp${w.st !== 'off' ? ' hot' : ''}" data-wol="${w.id}" style="--c:${w.st === 'on' ? '#4fd07f' : '#62bdf5'}"><i class="g">${gWol(w.icon, w.st)}</i><div><b>${w.name}</b><span>${w.txt}</span></div></div>`).join('') : '';
     const hasEv = (rm.r.apps || []).includes('evc'); if (hasEv) { rm = { ...rm, apps: rm.apps.filter((a) => a.k !== 'evc'), offApps: rm.offApps.filter((a) => a.k !== 'evc'), scenes: [] }; } // oprit: geen scènes
     const nots = this._mq?.matches ? (this._notItems || []).filter((x) => this._notArea(x) === rm.r.scenes) : [];
     const html = (hpPills + wolPills + plugPills + camPills + pills ? `<div class="kspills">${hpPills}${wolPills}${plugPills}${camPills}${pills}</div>` : '') + (nots.length ? `<div class="rmn">${nots.map((x) => this._notRow(x, true)).join('')}</div>` : '') + (clim ? `<div class="kth">Klimaat</div><div class="mrow">${clim}</div>` : '')
@@ -10239,7 +10271,7 @@ class ThuisCard extends HTMLElement {
       + (rm.covers.length ? `<div class="kth">${rm.covers.length > 1 ? 'Rolluiken' : 'Rolluik'}</div><div class="covers">${rm.covers.map((x) => this._cvTile(x)).join('')}</div>` : '')
       + this._evSection(rm)
       + (rm.apps.length || rm.offApps.length ? `<div class="kth">Apparaten</div>${rm.apps.length ? `<div class="mstack">${rm.apps.map((a) => `<div class="${a.box.className.replace(/\bgone\b/, '').trim()}" data-k="${a.k}">${a.box.innerHTML.replace(/(id="|url\(#)([wv]x[A-Z])/g, '$1k$2')}</div>`).join('')}</div>` : ''}${rm.offApps.length ? `<div class="kglass klk koff"${rm.apps.length ? ' style="margin-top:10px"' : ''}>${rm.offApps.map((x) => `<div class="lk" data-id="${x.id}" data-k="${x.k}"><i>${RIC.svg(x.ic, 'off')}</i><div><b>${x.nm}</b><span>${x.txt}</span></div></div>`).join('')}</div>` : ''}` : '')
-      + (rm.scenes.length ? `<div class="kth">Scènes</div><div class="ksc">${shown.map((x) => `<div class="mp${recent && x.id === recent.id && Date.now() - x.t < 12 * HOUR ? ' hot' : ''}" data-id="${x.id}" style="--c:#ffc83d"><b>${x.name}</b></div>`).join('')}${own.length < rm.scenes.length ? `<button class="kall">${this._rmAllSc ? 'Minder' : own.length ? 'Alle scènes ›' : 'Hue-scènes ›'}</button>` : ''}</div>` : '');
+      + (rm.scenes.length ? `<div class="kth">Scènes</div><div class="ksc">${shown.map((x) => `<div class="mp${recent && x.id === recent.id && Date.now() - x.t < 12 * HOUR ? ' hot' : ''}" data-id="${x.id}" style="--c:#ffc83d">${this._mq?.matches && ICO3 ? `<i class="g">${I3('scene', '')}</i>` : ''}<b>${x.name}</b></div>`).join('')}${own.length < rm.scenes.length ? `<button class="kall">${this._rmAllSc ? 'Minder' : own.length ? 'Alle scènes ›' : 'Hue-scènes ›'}</button>` : ''}</div>` : '');
     if (html === this._rmKey) return;
     this._rmKey = html; B.innerHTML = html;
     this._marq(B); setTimeout(() => this._marq(B), 450); // v353: lange tekst in de HomePod-pil loopt door
@@ -10458,11 +10490,11 @@ class ThuisCard extends HTMLElement {
     const night = this._state('sun.sun')?.state === 'below_horizon';
     const km = this._carRange();
     const car = parseFloat(this._state(c.car_battery)?.state), chg = /charg|laden|laadt/i.test(this._state(c.car_charging)?.state || '') || this._carCharging();
-    let html = (rNow || rm ? P('rain', '#38bdf8', u(rNow ? 'wRain' : 'gDrop'), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
+    let html = (rNow || rm ? P('rain', '#38bdf8', I3(rNow ? 'weer/regen' : 'water', u(rNow ? 'wRain' : 'gDrop')), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
       + (lights.length ? P('lt', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
       + (covers.length ? P('cv', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
-      + P('nu', 'var(--sun)', pv > 5 ? u('gSun') : night ? u('wNight') : RIC.svg('sun', 'off'), 'Zon', pv > 5 ? pw : 'geen opwek', pv > 5)
-      + (!isNaN(car) ? P('auto', '#5ee1d0', this._mq?.matches ? EVSEAL_PILL(c.car_color) : RIC.svg('car', chg ? 'teal' : 'on'), 'Auto', km != null ? `${fmt(km)} km${chg ? ' · laadt' : ''}` : `${Math.round(car)}%${chg ? ' · laadt' : ''}`, chg) : ''); // v519: altijd de actieradius (km), zonder percentage
+      + P('nu', 'var(--sun)', I3(pv > 5 ? 'zon' : night ? 'maan' : 'zon-inactief', pv > 5 ? u('gSun') : night ? u('wNight') : RIC.svg('sun', 'off')), 'Zon', pv > 5 ? pw : 'geen opwek', pv > 5)
+      + (!isNaN(car) ? P('auto', '#5ee1d0', this._mq?.matches ? I3('auto', EVSEAL_PILL(c.car_color)) : RIC.svg('car', chg ? 'teal' : 'on'), 'Auto', km != null ? `${fmt(km)} km${chg ? ' · laadt' : ''}` : `${Math.round(car)}%${chg ? ' · laadt' : ''}`, chg) : ''); // v519: altijd de actieradius (km), zonder percentage
     // v338 (telefoon): actieve pillen altijd vooraan, verder in de vaste volgorde
     if (this._mq?.matches) { const parts = html.split(/(?=<div class="mp)/); const L = [...parts.filter((x) => x.startsWith('<div class="mp hot')), ...parts.filter((x) => !x.startsWith('<div class="mp hot'))];
       // v519: geen zon-opbrengst: de auto vóór de zon
