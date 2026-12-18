@@ -490,6 +490,7 @@
 | v617 | Telefoon: het bolletje van een lamp die aan is gloeit warm (keuze D1). |
 | v618 | Iconen automatisch bijwerken: `tools/iconen_bijwerken.py`, map `iconen/` met dezelfde indeling als dashboard-iconen. |
 | v619 | Telefoon: tabbalk donkerblauw glas, dunnere rand, minder glans; gekozen tabblad donkerder (keuze B). |
+| v620 | Telefoon: tabbalk weer zoals v516 (v619 teruggedraaid). |
 
 ## Volgende stappen
 
