@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '613';
+const CARD_VERSION = '614';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -3955,7 +3955,7 @@ const AXSTYLE = `
   .axvi { position: absolute; left: 50%; bottom: 22px; width: 36px; height: 36px; margin-left: -18px; color: #0f3b35; z-index: 1; } .axvi svg { width: 36px; height: 36px; display: block; }
   .axcs { display: flex; gap: 8px; justify-content: center; margin: 20px 0 4px; text-align: center; } .axcs div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 7px 12px; font-size: 12.5px; color: #9AA8BA; } .axcs b { display: block; font-size: 15px; color: #F2F5FA; }
   .axnote { text-align: center; color: #9AA8BA; font-size: 14px; margin: 18px 0 4px; }
-  .axbig { width: 96px; height: 96px; margin: 22px auto 4px; border-radius: 50%; display: grid; place-items: center; background: rgba(95,215,140,.10); box-shadow: 0 0 0 1px rgba(95,215,140,.22); } .axbig.wr { background: rgba(235,168,121,.12); box-shadow: 0 0 0 1px rgba(235,168,121,.3); } .axbig svg { width: 58px; height: 58px; }
+  .axbig { width: 96px; height: 96px; margin: 22px auto 4px; border-radius: 50%; display: grid; place-items: center; background: rgba(95,215,140,.10); box-shadow: 0 0 0 1px rgba(95,215,140,.22); } .axbig.wr { background: rgba(235,168,121,.12); box-shadow: 0 0 0 1px rgba(235,168,121,.3); } .axbig svg { width: 58px; height: 58px; } .axbig:has(.i3:not(.bad)) { background: none; box-shadow: none; } .axbig .i3 { width: 96px; height: 96px; }
   .axst { text-align: center; font-size: 15px; font-weight: 600; margin-top: 10px; } .axst span { display: block; font-size: 13px; font-weight: 500; color: #9AA8BA; margin-top: 2px; }
   .axcard { background: rgba(255,255,255,.045); border-radius: 16px; padding: 12px 14px; margin: 14px 0 0; }
   .axcard .axch2 { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: #8b95a8; font-weight: 600; margin: 0 0 2px; }
@@ -6377,6 +6377,8 @@ const HPSTYLE = `
   :host(:not([data-th])) .wx.pk .wxi .pici, :host(:not([data-th])) .wx.pk .wxi .ptk { width: 62px !important; max-width: none; margin: 0 -3px; }
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx), :host(:not([data-th])) .was .wx.tight:not(.pk):not(.evx) { grid-template-columns: 56px minmax(0, 1fr) auto !important; column-gap: 20px !important; }
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx) .wxi { justify-self: center; }
+  /* v614: lampen op de tegels 10% kleiner (47 px in het vak van 52, zelfde midden), zodat ze niet zwaarder ogen dan computer, server en rolluiken */
+  :host(:not([data-th])) .lt.lb:not(.wol) .mi2 .i3.i3 { width: 47px !important; height: 47px !important; margin: auto; }
   /* v611 (keuze B): knoppen Alles open/dicht in het rolluikenvenster alleen tekst (het 3D-icoon vulde de knop en drukte de tekst weg) */
   :host(:not([data-th])) .rlq button > :is(.i3, .i3s) { display: none !important; }
   /* v610 (keuze B): laadkaart met de matte BYD met laadpaal (160 x 110), vak 80 px + gap 12 px, plaatje 84 px breed */
@@ -10069,6 +10071,10 @@ class ThuisCard extends HTMLElement {
       const strip = (n) => { const re = new RegExp(`^(${pre})\\s+`, 'i'); let t = n.replace(re, ''); if (re.test(t) && t.replace(re, '')) t = t.replace(re, ''); t = t || r.name; return t.charAt(0).toUpperCase() + t.slice(1); };
       const scenes = sceneIds.filter((k) => k.startsWith(`scene.${slug}_`)).map((k) => { const x = st(k); return { id: k, name: strip(this._nm(x) || k), t: Date.parse(x.state) || 0 }; })
         .map((x) => ({ ...x, own: !HUE_SCENES.includes(x.name.toLowerCase()) && !/^nieuw/i.test(x.name) && !/^\d+$/.test(x.name) }));
+      // v614: hebben alle scènes hetzelfde eerste woord (de Hue-ruimte, bijv. "Overloop" in kamer Zolder) en is het weghalen ervan een standaardscène, dan dat woord weghalen
+      { const w1 = (n) => n.split(/\s+/)[0].toLowerCase(), w = scenes.length > 1 && w1(scenes[0].name), rest = (n) => n.replace(/^\S+\s+/, '');
+        if (w && scenes.every((x) => w1(x.name) === w) && scenes.some((x) => HUE_SCENES.includes(rest(x.name).toLowerCase())))
+          scenes.forEach((x) => { const t = /\s/.test(x.name.trim()) ? rest(x.name) : x.name; x.name = t.charAt(0).toUpperCase() + t.slice(1); x.own = !HUE_SCENES.includes(x.name.toLowerCase()) && !/^nieuw/i.test(x.name) && !/^\d+$/.test(x.name); }); }
       const E = this._hass.entities || {}, S = this._hass.states;
       // sensoren per apparaat: hoofdsensor + lux en batterij van hetzelfde apparaat
       const seenDev = new Set();

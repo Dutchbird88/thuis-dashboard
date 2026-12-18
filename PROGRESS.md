@@ -484,6 +484,7 @@
 | v611 | Telefoon: knoppen Alles open/dicht alleen tekst; stippellijnen op Zon precies onder de iconen. |
 | v612 | Telefoon, Zon: avondversie van het losse huis (photo.house_night) na zonsondergang; panelen lichten op via house_panels. |
 | v613 | Telefoon: rolluik-icoon toont de echte stand (pantser schuift mee met het percentage dicht), nieuwe rolluikplaatjes in iconen/bediening. |
+| v614 | Telefoon: lampen 10% kleiner, slot/band in Auto-vensters zonder cirkel, scènes zonder voorvoegsel van de Hue-ruimte, HomePod-plaatjes 512 px in iconen/homepod. |
 
 ## Volgende stappen
 
