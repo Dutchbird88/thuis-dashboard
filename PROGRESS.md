@@ -487,6 +487,7 @@
 | v614 | Telefoon: lampen 10% kleiner, slot/band in Auto-vensters zonder cirkel, scènes zonder voorvoegsel van de Hue-ruimte, HomePod-plaatjes 512 px in iconen/homepod. |
 | v615 | Telefoon: HomePod-venster zonder hoes wisselt het plaatje mee bij afspelen/pauze. |
 | v616 | Herstel: HomePod-venster toonde geen hoes of plaatje meer (fout in v615). |
+| v617 | Telefoon: het bolletje van een lamp die aan is gloeit warm (keuze D1). |
 
 ## Volgende stappen
 

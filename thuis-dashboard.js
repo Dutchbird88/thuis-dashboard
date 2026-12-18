@@ -332,7 +332,7 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', syst
 const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
 /* v602: 3D-iconen (I3): standaard het oude icoon; op de telefoon in donker het plaatje, tenzij het niet laadt */
-.i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; } .rl3 { position: relative; } .rl3 > img { display: block; width: 100%; height: 100%; } .rl3 > span { position: absolute; overflow: hidden; } .rl3 > span > img { position: absolute; display: block; max-width: none; } .rl3 .rlc { left: 12.89%; top: 25.39%; width: 74.02%; height: 67.38%; } .rl3 .rlc > img { left: -17.41%; top: var(--rt); width: 135.09%; height: 148.41%; } .rl3 .rlk { left: 0; top: 0; width: 100%; height: 25.39%; } .rl3 .rlk > img { left: 0; top: 0; width: 100%; height: 393.85%; }
+.i3 { display: none; } .i3.bad { display: none !important; } .i3g { display: none; } .i3s { display: contents; } .rl3 { position: relative; } .rl3 > img { display: block; width: 100%; height: 100%; } .rl3 > span { position: absolute; overflow: hidden; } .rl3 > span > img { position: absolute; display: block; max-width: none; } .rl3 .rlc { left: 12.89%; top: 25.39%; width: 74.02%; height: 67.38%; } .rl3 .rlc > img { left: -17.41%; top: var(--rt); width: 135.09%; height: 148.41%; } .rl3 .rlk { left: 0; top: 0; width: 100%; height: 25.39%; } .rl3 .rlk > img { left: 0; top: 0; width: 100%; height: 393.85%; }
 @media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .znu .mvals:has(.i3:not(.bad)) .mcon { width: 34px; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } :host(:not([data-th])) .mobig.mobig:has(> .i3:not(.bad)), :host(:not([data-th])) .smring.smring:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; } :host(:not([data-th])) :is(.mobig, .smring) > .i3 { width: 88px; height: 88px; } }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '616';
+const CARD_VERSION = '617';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5793,7 +5793,8 @@ const CAKE = '<defs><linearGradient id="ckP" x1="0" y1="0" x2="0" y2="1"><stop o
   + [34, 50, 66].map((x) => `<rect x="${x - 3}" y="26" width="6" height="20" rx="3" fill="url(#ckK)"/><path transform="translate(${x} 22) scale(.9)" d="M0 -11 C5 -5 6 -1 4 3 A5 5 0 0 1 -4 3 C-6 -1 -4 -5 0 -11Z" fill="url(#ckF)"/>`).join('')
   + '<path d="M24 62v10" stroke="#fff" stroke-opacity=".55" stroke-width="4" fill="none" stroke-linecap="round"/>';
 const FLAME3 = () => I3('gas', '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>', 'gf'); // v607: verwarmen = 3D-vlam (gas.png uit de iconenset)
-const gBulb = (on) => I3(on ? 'lamp-aan' : 'lamp-uit', `<svg viewBox="0 0 100 100"><use href="#${on ? 'gBulbOn' : 'gBulbOff'}"/></svg>`);
+// v617 (keuze D1): bij een lamp die aan is een laag over het bolletje (masker = hetzelfde plaatje) die warm gloeit; alleen zichtbaar op de tegels
+const gBulb = (on) => I3(on ? 'lamp-aan' : 'lamp-uit', `<svg viewBox="0 0 100 100"><use href="#${on ? 'gBulbOn' : 'gBulbOff'}"/></svg>`) + (on && ICO3 ? `<span class="i3g" style="-webkit-mask-image:url('${ICO3}/lamp-aan.png');mask-image:url('${ICO3}/lamp-aan.png')"></span>` : '');
 // v602: helpers voor 3D-iconen met het oude icoon als terugval
 const BINK = { binGft: 'gft', binPap: 'papier', binPmd: 'pmd', binRst: 'rest' };
 const gBin = (sym, cls = '') => I3('afval/' + (BINK[sym] || 'rest'), `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100"><use href="#${sym}"/></svg>`, cls);
@@ -6379,6 +6380,8 @@ const HPSTYLE = `
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx) .wxi { justify-self: center; }
   /* v614: lampen op de tegels 10% kleiner (47 px in het vak van 52, zelfde midden), zodat ze niet zwaarder ogen dan computer, server en rolluiken */
   :host(:not([data-th])) .lt.lb:not(.wol) .mi2 .i3.i3 { width: 47px !important; height: 47px !important; margin: auto; }
+  /* v617 (keuze D1): het bolletje van een lamp die aan is gloeit warm vanuit het midden (alleen binnen de vorm van de lamp, geen filter: Safari) */
+  :host(:not([data-th])) .lt.lb.on:not(.wol) .mi2 .i3:not(.bad) ~ .i3g { display: block; position: absolute; left: 50%; top: 50%; width: 47px; height: 47px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; background: radial-gradient(circle at 50% 38%, rgba(255,250,225,.95) 0, rgba(255,214,110,.45) 22%, transparent 46%); }
   /* v611 (keuze B): knoppen Alles open/dicht in het rolluikenvenster alleen tekst (het 3D-icoon vulde de knop en drukte de tekst weg) */
   :host(:not([data-th])) .rlq button > :is(.i3, .i3s) { display: none !important; }
   /* v610 (keuze B): laadkaart met de matte BYD met laadpaal (160 x 110), vak 80 px + gap 12 px, plaatje 84 px breed */
