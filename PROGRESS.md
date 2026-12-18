@@ -483,6 +483,7 @@
 | v610 | Telefoon: laadkaart met de matte BYD en laadpaal (laden met lichtpuls, aangesloten grijs), keuze B; laadknoppen in het kamervenster weer zichtbaar (v609 verborg ze). |
 | v611 | Telefoon: knoppen Alles open/dicht alleen tekst; stippellijnen op Zon precies onder de iconen. |
 | v612 | Telefoon, Zon: avondversie van het losse huis (photo.house_night) na zonsondergang; panelen lichten op via house_panels. |
+| v613 | Telefoon: rolluik-icoon toont de echte stand (pantser schuift mee met het percentage dicht), nieuwe rolluikplaatjes in iconen/bediening. |
 
 ## Volgende stappen
 

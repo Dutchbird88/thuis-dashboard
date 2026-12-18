@@ -332,7 +332,7 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', syst
 const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
 /* v602: 3D-iconen (I3): standaard het oude icoon; op de telefoon in donker het plaatje, tenzij het niet laadt */
-.i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; }
+.i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; } .rl3 { position: relative; } .rl3 > img { display: block; width: 100%; height: 100%; } .rl3 > span { position: absolute; overflow: hidden; } .rl3 > span > img { position: absolute; display: block; max-width: none; } .rl3 .rlc { left: 12.89%; top: 25.39%; width: 74.02%; height: 67.38%; } .rl3 .rlc > img { left: -17.41%; top: var(--rt); width: 135.09%; height: 148.41%; } .rl3 .rlk { left: 0; top: 0; width: 100%; height: 25.39%; } .rl3 .rlk > img { left: 0; top: 0; width: 100%; height: 393.85%; }
 @media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .znu .mvals:has(.i3:not(.bad)) .mcon { width: 34px; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } :host(:not([data-th])) .mobig.mobig:has(> .i3:not(.bad)), :host(:not([data-th])) .smring.smring:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; } :host(:not([data-th])) :is(.mobig, .smring) > .i3 { width: 88px; height: 88px; } }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '612';
+const CARD_VERSION = '613';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5803,7 +5803,13 @@ const WX3 = { wSunny: 'zon', wPartly: 'weer/half-bewolkt', wCloud: 'wolk', wRain
 const gWx = (sym, cls = '') => I3(WX3[sym] || 'wolk', `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100"><use href="#${sym}"/></svg>`, cls);
 const SENS3 = (x) => I3({ leak: 'water', motion: x.on ? 'beweging' : 'beweging-inactief', door: x.on ? 'deur-open' : 'deur-dicht', window: x.on ? 'raam-open' : 'raam-dicht', smoke: x.alarm || (x.on && !x.warn) ? 'rookmelder-alarm' : x.warn || (x.bat != null && x.bat <= 20) ? 'rookmelder-waarschuwing' : 'rookmelder-ok' }[x.kind] || 'beweging-inactief', SENS_ICON(x), x.off ? 'off' : '');
 const HPICON3 = (on) => I3(on ? 'homepod-actief' : 'homepod-rust', HPICON(on));
-const gBlind = (p) => I3(p < 99 ? 'bediening/rolluik-dicht' : 'bediening/rolluik-open', RIC.svg('blind', p < 99 ? 'on' : 'off'));
+// v613: rolluik in de echte stand: open-plaatje met daarover het pantser uit het dicht-plaatje, zo ver omlaag geschoven als het rolluik dicht is (zoals rolluik.js van de gebruiker: kast 0-130 px, pantser 66-445 x 130-475 px, 316 px slag op 512)
+const gBlind = (p) => {
+  const fb = RIC.svg('blind', p < 99 ? 'on' : 'off');
+  if (!ICO3 || p >= 99 || p <= 1) return I3(p < 99 ? 'bediening/rolluik-dicht' : 'bediening/rolluik-open', fb);
+  const o = Math.max(0, Math.min(100, p)), bad = "onerror=\"this.closest('.i3').classList.add('bad')\"";
+  return `<span class="i3 rl3" style="--rt:${(-(130 + 3.16 * o) / 3.45).toFixed(2)}%"><img src="${ICO3}/bediening/rolluik-open.png" alt="" ${bad}><span class="rlc"><img src="${ICO3}/bediening/rolluik-dicht.png" alt="" ${bad}></span><span class="rlk"><img src="${ICO3}/bediening/rolluik-dicht.png" alt=""></span></span><span class="i3s">${fb}</span>`;
+};
 // standaardscènes van Hue: in het kamerpaneel alleen de eigen scènes tonen
 const HUE_SCENES = ['ontspannen', 'concentreren', 'energie', 'lezen', 'helder', 'gedimd', 'nachtlampje', 'arctische dageraad', 'lentebloesem', 'savanne zonsondergang', 'tropische schemering'];
 const KSTYLE = `
