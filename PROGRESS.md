@@ -489,6 +489,7 @@
 | v616 | Herstel: HomePod-venster toonde geen hoes of plaatje meer (fout in v615). |
 | v617 | Telefoon: het bolletje van een lamp die aan is gloeit warm (keuze D1). |
 | v618 | Iconen automatisch bijwerken: `tools/iconen_bijwerken.py`, map `iconen/` met dezelfde indeling als dashboard-iconen. |
+| v619 | Telefoon: tabbalk donkerblauw glas, dunnere rand, minder glans; gekozen tabblad donkerder (keuze B). |
 
 ## Volgende stappen
 
