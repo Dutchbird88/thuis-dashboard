@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '607';
+const CARD_VERSION = '608';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6365,6 +6365,10 @@ const HPSTYLE = `
   :host(:not([data-th])) .nrow .mi .i3 { width: 42px !important; height: 42px !important; }
   /* v607: wasmachine als 3D-plaatje met animatie (wasmachine/stil|wassen|centrifugeren.svg in de iconenmap), groter dan het vak van 44 px */
   :host(:not([data-th])) .wx .wxi .i3.wx3 { width: 62px !important; height: 62px !important; margin: -5px -9px; max-width: none; }
+  /* v608 (keuze B): titels van Picnic en de apparaatkaarten op dezelfde lijn (icoonvak 56 px + 20 px), Picnic-busje 10% groter (62 px) */
+  :host(:not([data-th])) .wx.pk .wxi .pici, :host(:not([data-th])) .wx.pk .wxi .ptk { width: 62px !important; max-width: none; margin: 0 -3px; }
+  :host(:not([data-th])) .was .wx:not(.pk):not(.evx), :host(:not([data-th])) .was .wx.tight:not(.pk):not(.evx) { grid-template-columns: 56px minmax(0, 1fr) auto !important; column-gap: 20px !important; }
+  :host(:not([data-th])) .was .wx:not(.pk):not(.evx) .wxi { justify-self: center; }
   /* v605: rolluiktekst gelijk met de lampen (icoon en tekst 1-2 px naar links), computer/server kleiner (44 px, zelfde midden) */
   :host(:not([data-th])) .cv.cv.cv.cv.cv:has(.mi2 > .i3:not(.bad)) { grid-template-columns: 47px minmax(0, 1fr); }
   :host(:not([data-th])) .cv.cv.cv.cv.cv .mi2.mi2:has(> .i3:not(.bad)) { margin-left: -2px; }
