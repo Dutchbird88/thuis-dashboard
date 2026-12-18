@@ -477,6 +477,7 @@
 | v604 | Picnic: het 3D-busje uit de iconen-map wint van het standaardplaatje `/local/picnic.png` (dat stond in de standaard `agenda_icons`, waardoor v603 niet werkte). |
 | v605 | Telefoon, 3D-iconen: rolluiktekst en -icoon gelijk met de lampen, computer/server-icoon kleiner (44 px). Nieuwe lampen (contour) alleen als bestanden. |
 | v606 | Telefoon, 3D-iconen: rolluik kleiner (tegel 40 px, pil 27 px), zodat het even zwaar oogt als de lampen. |
+| v607 | Telefoon, 3D-iconen: vlam bij verwarmen (gas.png) en animerende Miele-wasmachine (wassen/centrifugeren/stil, SVG's in iconen/wasmachine). |
 
 ## Volgende stappen
 

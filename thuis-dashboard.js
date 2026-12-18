@@ -749,7 +749,7 @@ const hideScrollbars = (el) => {
 const LIGHT_Q = '(prefers-color-scheme: light)';
 // v602: eigen 3D-iconen (YAML: icons: /local/dashboard-iconen), alleen telefoon in donker; mislukt een plaatje, dan het oude icoon (via CSS)
 let ICO3 = null;
-const I3 = (k, fb = '', cls = '') => (ICO3 ? `<img class="i3${cls ? ' ' + cls : ''}" src="${ICO3}/${k}.png" alt="" onerror="this.classList.add('bad')"><span class="i3s">${fb}</span>` : fb);
+const I3 = (k, fb = '', cls = '') => (ICO3 ? `<img class="i3${cls ? ' ' + cls : ''}" src="${ICO3}/${/\.\w+$/.test(k) ? k : k + '.png'}" alt="" onerror="this.classList.add('bad')"><span class="i3s">${fb}</span>` : fb);
 const applyTheme = (el, cfg) => {
   if (cfg?.icons) ICO3 = String(cfg.icons).replace(/\/+$/, '');
   // v309: 'glas' (licht glas, ontwerp van de gebruiker) = licht thema + data-gl; voorlopig de standaard op Kamers
@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '606';
+const CARD_VERSION = '607';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -5790,6 +5790,7 @@ const CAKE = '<defs><linearGradient id="ckP" x1="0" y1="0" x2="0" y2="1"><stop o
   + '<rect x="12" y="78" width="76" height="8" rx="4" fill="url(#ckB)"/><rect x="18" y="46" width="64" height="34" rx="10" fill="url(#ckC)"/><path d="M18 56 q8 10 16 0 t16 0 t16 0 t16 0 V52 a8 8 0 0 0-8-6 H26 a8 8 0 0 0-8 6z" fill="url(#ckP)"/>'
   + [34, 50, 66].map((x) => `<rect x="${x - 3}" y="26" width="6" height="20" rx="3" fill="url(#ckK)"/><path transform="translate(${x} 22) scale(.9)" d="M0 -11 C5 -5 6 -1 4 3 A5 5 0 0 1 -4 3 C-6 -1 -4 -5 0 -11Z" fill="url(#ckF)"/>`).join('')
   + '<path d="M24 62v10" stroke="#fff" stroke-opacity=".55" stroke-width="4" fill="none" stroke-linecap="round"/>';
+const FLAME3 = () => I3('gas', '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>', 'gf'); // v607: verwarmen = 3D-vlam (gas.png uit de iconenset)
 const gBulb = (on) => I3(on ? 'lamp-aan' : 'lamp-uit', `<svg viewBox="0 0 100 100"><use href="#${on ? 'gBulbOn' : 'gBulbOff'}"/></svg>`);
 // v602: helpers voor 3D-iconen met het oude icoon als terugval
 const BINK = { binGft: 'gft', binPap: 'papier', binPmd: 'pmd', binRst: 'rest' };
@@ -6362,6 +6363,8 @@ const HPSTYLE = `
   :host(:not([data-th])) .i3.off { filter: grayscale(1) opacity(.55); }
   :host(:not([data-th])) :is(#notTile, .rmn, .nrow) .nrow .mi.mi:has(> .i3:not(.bad)), :host(:not([data-th])) .nrow .mi.mi:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; border: 0 !important; }
   :host(:not([data-th])) .nrow .mi .i3 { width: 42px !important; height: 42px !important; }
+  /* v607: wasmachine als 3D-plaatje met animatie (wasmachine/stil|wassen|centrifugeren.svg in de iconenmap), groter dan het vak van 44 px */
+  :host(:not([data-th])) .wx .wxi .i3.wx3 { width: 62px !important; height: 62px !important; margin: -5px -9px; max-width: none; }
   /* v605: rolluiktekst gelijk met de lampen (icoon en tekst 1-2 px naar links), computer/server kleiner (44 px, zelfde midden) */
   :host(:not([data-th])) .cv.cv.cv.cv.cv:has(.mi2 > .i3:not(.bad)) { grid-template-columns: 47px minmax(0, 1fr); }
   :host(:not([data-th])) .cv.cv.cv.cv.cv .mi2.mi2:has(> .i3:not(.bad)) { margin-left: -2px; }
@@ -6816,7 +6819,7 @@ class ThuisCard extends HTMLElement {
     set('mDl', ww ? (wwMin < 1 ? 'zojuist' : `al ${wwMin} min`) : cl.state === 'off' ? (pm || '') : `Doel <b>${tt}</b>`);
     const thK = heating ? 'h' : cl.state === 'off' ? 'u' : 'o';
     if (this._thmK !== thK) { this._thmK = thK; this.$('mThm').innerHTML = gTherm3(thK, `<svg viewBox="0 0 100 100">${thK === 'h' ? RIC.draw('therm', 'orange') : thK === 'u' ? RIC.draw('therm', 'off') : RIC.draw('therm', 'green').replace(/url\(#g-green\)/g, 'url(#g-sky)')}</svg>`); }
-    set('mIc', ww ? I3('warm-water', WWTAP, 'tap') : heating ? '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>' : cl.state === 'off' ? '' : '<i class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></i>');
+    set('mIc', ww ? I3('warm-water', WWTAP, 'tap') : heating ? FLAME3() : cl.state === 'off' ? '' : '<i class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></i>');
     this.$('mTh').classList.toggle('hot', heating);
     this.$('mTh').classList.toggle('ok', !ww && !heating && cl.state !== 'off');
     this.$('mTh').classList.toggle('ww', ww);
@@ -8488,7 +8491,7 @@ class ThuisCard extends HTMLElement {
     const temp = num('temperatuur'), sub = [progName, temp ? `${fmt(temp)}°` : ''].filter(Boolean).join(' · ');
     const ic = '<svg viewBox="0 0 100 100"><use href="#gWash"/></svg>';
     // v366: telefoonkaart (één indeling voor alle standen); em = programma · temperatuur, big = resterende tijd, rechts statuslabel + regel, balk alleen bij pc != null
-    const wxCard = (k, mode, pill, sub2, big, line, pc) => wxCardH('Wasmachine', WXN(mode), k, pill, sub2, big, line, pc);
+    const wxCard = (k, mode, pill, sub2, big, line, pc) => wxCardH('Wasmachine', I3(`wasmachine/${['stil', 'wassen', 'centrifugeren'][mode] || 'stil'}.svg`, WXN(mode), 'wx3'), k, pill, sub2, big, line, pc);
     let cls, html;
     if (['in_use', 'pause', 'rinse_hold'].includes(status)) {
       const pct = left != null && done != null && left + done > 0 ? done / (left + done) * 100 : 0;
@@ -9597,7 +9600,7 @@ class ThuisCard extends HTMLElement {
     const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`);
     const t1 = (v) => fmt(v, 1), sup = '<sup>°</sup>';
     const dayLab = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'vandaag' : k === 1 ? 'gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }); };
-    const flame = '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>';
+    const flame = FLAME3();
 
     // wie: een automatisering of script dat vlak ervoor liep
     const AL = (Array.isArray(alog) ? alog : []).map((l) => ({ t: Date.parse(l.when), n: l.name || (l.entity_id || '').split('.')[1]?.replace(/_/g, ' ') })).filter((l) => !isNaN(l.t));
@@ -9783,7 +9786,7 @@ class ThuisCard extends HTMLElement {
       set('thS', off ? 'Uit' : this._tDragging ? 'Loslaten om in te stellen' : hot ? 'Verwarmen' : 'Op temperatuur');
       set('thN', cur != null ? `${fmt(cur, 1)}<small>°</small>` : '—');
       set('thL', hot ? 'Verwarmt tot' : 'Ingesteld op');
-      set('thT', `${hot ? '<svg class="gf" viewBox="0 0 100 100"><use href="#gFlame"/></svg>' : '<span class="okc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></span>'}${fmt(tgt, tgt % 1 ? 1 : 0)}°`);
+      set('thT', `${hot ? FLAME3() : '<span class="okc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></span>'}${fmt(tgt, tgt % 1 ? 1 : 0)}°`);
       // boog
       const cx = 145, cy = 140, r = 118, a0 = 135, a1 = 405, ang = (v) => a0 + (clamp(v, min, max) - min) / (max - min || 1) * (a1 - a0);
       const pt = (d) => [cx + r * Math.cos(d * Math.PI / 180), cy + r * Math.sin(d * Math.PI / 180)];
