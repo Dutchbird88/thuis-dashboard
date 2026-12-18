@@ -1015,7 +1015,7 @@ class ZonnepanelenCard extends HTMLElement {
           <!-- telefoon: mijn huis met de energiestroom, en twee meters -->
           <div class="tile mob mhome">
             <div class="th"><span class="label">Mijn huis</span><span class="aside" id="mSt"></span></div>
-            <div class="mhg"><div class="mimg" id="mImg">${Array.isArray(c.photo.house_panels) ? `<img src="${c.photo.house || c.photo.image}" alt="">${this._hpSvg()}` : `<img src="${photoSrc}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=${JSON.stringify(c.photo.house || c.photo.image).replace(/"/g, '&quot;')};this.nextElementSibling.style.display='none'}"><svg class="mhp" id="mPs" viewBox="0 0 ${c.photo.width} ${c.photo.height}" preserveAspectRatio="xMidYMid meet"></svg>`}</div><div class="msep"></div>
+            <div class="mhg"><div class="mimg" id="mImg">${Array.isArray(c.photo.house_panels) ? `<img id="mHImg" src="${c.photo.house || c.photo.image}" alt="">${this._hpSvg()}` : `<img src="${photoSrc}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=${JSON.stringify(c.photo.house || c.photo.image).replace(/"/g, '&quot;')};this.nextElementSibling.style.display='none'}"><svg class="mhp" id="mPs" viewBox="0 0 ${c.photo.width} ${c.photo.height}" preserveAspectRatio="xMidYMid meet"></svg>`}</div><div class="msep"></div>
               <div class="mvals">
                 <div class="mv" data-e="${c.solar_power}">${I3('zon', '<svg viewBox="0 0 100 100"><use href="#gSun"/></svg>')}<div><b class="num" id="mSun">—</b><span>Zonnepanelen</span></div></div>
                 <i class="mcon" id="mc1"></i>
@@ -1501,6 +1501,8 @@ class ZonnepanelenCard extends HTMLElement {
     set('mSt', this.$('frontSum').innerHTML); this._fetchGridDay(); this._updSunAdv();
     if (window.matchMedia('(max-width: 600px)').matches) { const fsum = this.$('frontSum').innerHTML; set('date', fsum || new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })); }
     this._mPhoto();
+    // v612: losse huisfoto met een avondversie (photo.house_night) zodra de zon onder is
+    const hImg = this.$('mHImg'); if (hImg && c.photo.house_night) { const src = this._hass?.states?.[c.sun || 'sun.sun']?.state === 'below_horizon' ? c.photo.house_night : (c.photo.house || c.photo.image); if (hImg.getAttribute('src') !== src) hImg.setAttribute('src', src); }
     this.shadowRoot.querySelectorAll('.hpc').forEach((g) => { const d = g.dataset.hpe && this.shadowRoot.querySelector(`[data-panel="${g.dataset.hpe}"]`); g.style.setProperty('--p', d ? d.style.getPropertyValue('--p') || 0 : clamp((pv || 0) / (c.max_power || 1), 0, 1)); });
     set('mSun', pw(pv)); set('mHomeW', pw(home)); set('mGrid', pw(grid));
     if (this.$('mScn') && this.$('mScn').closest('.scn')) { this._updScene(pv, grid, today, speed); }
@@ -2052,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '611';
+const CARD_VERSION = '612';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
