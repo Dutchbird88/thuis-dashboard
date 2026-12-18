@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '603';
+const CARD_VERSION = '604';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -8201,6 +8201,11 @@ class ThuisCard extends HTMLElement {
     list.querySelectorAll('.nrow').forEach((r) => this._swipe(r, () => r.querySelector('button')?.click()));
   }
 
+  // v604: Picnic-plaatje: eigen plaatje uit agenda_icons; het standaardplaatje /local/picnic.png wijkt voor het 3D-busje uit icons
+  _picIcon() {
+    const im = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image;
+    return ICO3 && (!im || im === '/local/picnic.png') ? `${ICO3}/picnic.png` : im || '/local/picnic.png';
+  }
   _notRow(n, ph) {
     const k = /salt_lack|zout_op/.test(n.id) || (n.ic === 'warn' && /salt/.test(n.id)) ? 'saltEmpty' : n.ic;
     const nir = () => (!ph || n.svg ? '' : NIR(k)), fb = n.svg || nir() || NI[n.ic];
@@ -8881,11 +8886,11 @@ class ThuisCard extends HTMLElement {
     const show = s != null && e != null && startOfDay(s) === day0 && (done ? now - dt < 15 * 60000 : now < e);
     let html = '';
     if (show && done) {
-      const icon = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image || (ICO3 ? `${ICO3}/picnic.png` : '/local/picnic.png'); // v603: 3D-busje uit icons
+      const icon = this._picIcon();
       html = `<div class="r"><img class="pici" src="${icon}" alt=""><div class="t"><b>Picnic is bezorgd</b><span class="tm" style="color:#fff">${fmtTime(dt)}</span></div><div class="rt"><b>Bezorgd</b>${relTime(dt)}</div></div>`
         + wxCardH('Picnic', picImg(icon), 'pk ok', `${WXI.check}Bezorgd`, 'Boodschappen', fmtTime(dt), cap(relTime(dt)), null); // v499: zelfde indeling als de andere apparaatkaarten
     } else if (show) {
-      const icon = ([].concat(this._config.agenda_icons || []).find((x) => [].concat(x.match).some((w) => /picnic/i.test(w))) || {}).image || (ICO3 ? `${ICO3}/picnic.png` : '/local/picnic.png'); // v603: 3D-busje uit icons
+      const icon = this._picIcon();
       const mins = (m) => (m >= 90 ? `${Math.round(m / 60)} uur` : `${Math.max(1, Math.round(m))} min`), pm = (m) => (m >= 90 ? `${Math.round(m / 60)} u` : `${Math.max(1, Math.round(m))} min`);
       const busy = now >= s, pct = busy ? Math.min(100, Math.round((now - s) / (e - s) * 100)) : null;
       html = `<div class="r"><img class="pici" src="${icon}" alt=""><div class="t"><b>Picnic komt bezorgen</b><span class="tm" style="color:#fff">${fmtTime(s)} – ${fmtTime(e)}</span></div>`
