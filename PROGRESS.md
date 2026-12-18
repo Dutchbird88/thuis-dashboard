@@ -475,6 +475,7 @@
 | v602 | 3D-iconen in de hele app (telefoon, donker) via `icons:` in de YAML: Bediening, pillen, thermostaat, afval, weer, meldingen, camera, verjaardag, warm water, HomePod, kamervenster, Kamers (kamericonen uit `<icons>/kamers`), Zon, Energie, Auto-lijst en -vensters, Thuis-pil Auto. Tabbalk, BYD-foto en Auto-snelknoppen ongewijzigd; zonder `icons` of bij een plaatje dat niet laadt het oude icoon. |
 | v603 | 3D-iconen ook in de detailvensters (beweging, deur/raam, licht, temperatuur, rookmelder) en het Picnic-busje uit de iconen-map. |
 | v604 | Picnic: het 3D-busje uit de iconen-map wint van het standaardplaatje `/local/picnic.png` (dat stond in de standaard `agenda_icons`, waardoor v603 niet werkte). |
+| v605 | Telefoon, 3D-iconen: rolluiktekst en -icoon gelijk met de lampen, computer/server-icoon kleiner (44 px). Nieuwe lampen (contour) alleen als bestanden. |
 
 ## Volgende stappen
 

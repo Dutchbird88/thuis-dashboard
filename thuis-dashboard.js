@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '604';
+const CARD_VERSION = '605';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6362,6 +6362,11 @@ const HPSTYLE = `
   :host(:not([data-th])) .i3.off { filter: grayscale(1) opacity(.55); }
   :host(:not([data-th])) :is(#notTile, .rmn, .nrow) .nrow .mi.mi:has(> .i3:not(.bad)), :host(:not([data-th])) .nrow .mi.mi:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; border: 0 !important; }
   :host(:not([data-th])) .nrow .mi .i3 { width: 42px !important; height: 42px !important; }
+  /* v605: rolluiktekst gelijk met de lampen (icoon en tekst 1-2 px naar links), computer/server kleiner (44 px, zelfde midden) */
+  :host(:not([data-th])) .cv.cv.cv.cv.cv:has(.mi2 > .i3:not(.bad)) { grid-template-columns: 47px minmax(0, 1fr); }
+  :host(:not([data-th])) .cv.cv.cv.cv.cv .mi2.mi2:has(> .i3:not(.bad)) { margin-left: -2px; }
+  :host(:not([data-th])) .lt.wol .mi2.mi2.mi2.mi2.mi2.mi2:has(> .i3:not(.bad)), :host(:not([data-th])) .lt.wol .mi2 .i3 { width: 44px !important; height: 44px !important; }
+  :host(:not([data-th])) .lt.wol .mi2.mi2.mi2.mi2.mi2.mi2:has(> .i3:not(.bad)) { left: 12px !important; top: calc(50% - 22px) !important; }
 }
 `;
 
