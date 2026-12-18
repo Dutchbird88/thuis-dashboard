@@ -247,6 +247,17 @@ Eigen 3D-iconen voor de hele app (telefoon, donker thema): zet een map met plaat
 
 Bestandsnamen (PNG, doorzichtige achtergrond, ongeveer 192 × 192 pixels): `lamp-aan`, `lamp-uit`, `bediening/` (`pc-aan`, `pc-uit`, `pc-opstarten`, `server-aan`, `server-uit`, `rolluik-open`, `rolluik-dicht`), `afval/` (`gft`, `pmd`, `papier`, `rest`), `klimaat-blauw`, `klimaat-oranje`, `zon`, `zon-inactief`, `maan`, `wolk`, `weer/` (`half-bewolkt`, `regen`, `sneeuw`, `onweer`, `mist`, `wind`, `hagel`), `camera/` (`camera`, `persoon`, `pakket`, `deurbel`, `dier`), `meldingen/` (`batterij-leeg`, `zout`, `onderhoud`, `waarschuwing`), `beweging`, `beweging-inactief`, `deur-open`, `deur-dicht`, `raam-open`, `raam-dicht`, `water`, `rookmelder-ok`, `rookmelder-waarschuwing`, `rookmelder-alarm`, `stekker`, `scene`, `homepod-actief`, `homepod-rust`, `taart`, `warm-water`, `auto`, `auto/` (`slot-dicht`, `slot-open`, `locatie`, `band`), `huisverbruik`, `net-afname`, `net-teruglevering`, `energie`, `stroom`, `gas`, `sluipverbruik`, `aansluiting`, `nav-kamers-actief` en `kamers/<kamer>-aan` en `-uit`. Voor de wasmachine: `wasmachine/stil.svg`, `wasmachine/wassen.svg` en `wasmachine/centrifugeren.svg` (bewegende SVG's; een voorbeeld staat in de map `iconen/wasmachine` van deze repository). Voor de laadkaart: `byd/laden.svg`, `byd/aangesloten.svg` en `byd/stil.svg` (voorbeeld in `iconen/byd`).
 
+**Iconen automatisch bijwerken.** De map `iconen/` in deze repository heeft dezelfde indeling als `/config/www/dashboard-iconen`. Het script `tools/iconen_bijwerken.py` haalt wat daar nieuw of gewijzigd is op en zet het in die map; eigen plaatjes blijven staan. Eenmalig instellen:
+
+1. Script ophalen (Terminal): `mkdir -p /config/scripts && curl -fsSL -o /config/scripts/iconen_bijwerken.py https://raw.githubusercontent.com/Dutchbird88/thuis-dashboard/main/tools/iconen_bijwerken.py`
+2. In `configuration.yaml`:
+   ```yaml
+   shell_command:
+     iconen_bijwerken: python3 /config/scripts/iconen_bijwerken.py
+   ```
+   en Home Assistant herstarten.
+3. Een automatisering die `shell_command.iconen_bijwerken` elk uur uitvoert (trigger `time_pattern`, `minutes: 7`).
+
 Op de telefoon opent een tik op de pil **Rolluiken** een venster met alle rolluiken als ramen: tik = open of dicht (of stop als hij beweegt), omhoog of omlaag vegen = stand. De volgorde kies je met `cover_order` (namen of entity-ids; niet genoemde rolluiken komen erachter):
 
 ```yaml

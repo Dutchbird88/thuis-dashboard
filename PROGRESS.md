@@ -488,6 +488,7 @@
 | v615 | Telefoon: HomePod-venster zonder hoes wisselt het plaatje mee bij afspelen/pauze. |
 | v616 | Herstel: HomePod-venster toonde geen hoes of plaatje meer (fout in v615). |
 | v617 | Telefoon: het bolletje van een lamp die aan is gloeit warm (keuze D1). |
+| v618 | Iconen automatisch bijwerken: `tools/iconen_bijwerken.py`, map `iconen/` met dezelfde indeling als dashboard-iconen. |
 
 ## Volgende stappen
 
