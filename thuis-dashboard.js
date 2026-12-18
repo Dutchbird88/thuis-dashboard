@@ -333,7 +333,7 @@ const XSVG = '<svg class="xsv" viewBox="0 0 24 24" fill="none" stroke="currentCo
 const FONTCSS = `:host { font-family: ${FONT}; } button, input, select, textarea { font-family: inherit; } button[aria-label="Sluiten"] { font-family: var(--ha-font-family-body, Roboto, sans-serif); }
 /* v602: 3D-iconen (I3): standaard het oude icoon; op de telefoon in donker het plaatje, tenzij het niet laadt */
 .i3 { display: none; } .i3.bad { display: none !important; } .i3s { display: contents; }
-@media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } :host(:not([data-th])) .mobig.mobig:has(> .i3:not(.bad)), :host(:not([data-th])) .smring.smring:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; } :host(:not([data-th])) :is(.mobig, .smring) > .i3 { width: 88px; height: 88px; } }
+@media (max-width: 600px) { :host(:not([data-th])) .i3:not(.bad) { display: block; object-fit: contain; } :host(:not([data-th])) :where(.i3) { width: 100%; height: 100%; } :host(:not([data-th])) .i3:not(.bad) + .i3s.i3s { display: none !important; } :host(:not([data-th])) h1 .i3.hi { width: 36px; height: 36px; flex: none; } :host(:not([data-th])) .mv .i3 { width: 34px; height: 34px; flex: none; } :host(:not([data-th])) .znu .mvals:has(.i3:not(.bad)) .mcon { width: 34px; } :host(:not([data-th])) .msah > .i3 { width: 22px; height: 22px; flex: none; } :host(:not([data-th])) .wsr .i3 { width: 56px; height: 56px; flex: none; } :host(:not([data-th])) .mobig.mobig:has(> .i3:not(.bad)), :host(:not([data-th])) .smring.smring:has(> .i3:not(.bad)) { background: none !important; box-shadow: none !important; } :host(:not([data-th])) :is(.mobig, .smring) > .i3 { width: 88px; height: 88px; } }
 @media (max-width: 600px) { /* v570 (keuze B): sluiten en historie in de vensters als ronde knop van 38 px, wit op licht glas */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx, :host(:not([data-th])) .ex.ex, :host(:not([data-th])) .sheet .shx.shx, :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: rgba(255,255,255,.12) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: .5px solid rgba(255,255,255,.22) !important; box-shadow: inset 0 .5px 0 rgba(255,255,255,.35) !important; box-sizing: border-box; color: #fff !important; display: grid; place-items: center; line-height: normal !important; padding: 0 !important; } /* v574 (keuze C): zacht neutraal glas zonder schaduw, zoals iOS */
   :host(:not([data-th])) .sheet .cvx.cvx, :host(:not([data-th])) #cFull .cxx.cxx, :host(:not([data-th])) .axx.axx { right: 14px !important; top: 12px !important; } :host(:not([data-th])) .sheet .cvhb.cvhb, :host(:not([data-th])) #cFull .cxhb.cxhb { left: 14px !important; top: 12px !important; }
@@ -2052,7 +2052,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '610';
+const CARD_VERSION = '611';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6369,6 +6369,8 @@ const HPSTYLE = `
   :host(:not([data-th])) .wx.pk .wxi .pici, :host(:not([data-th])) .wx.pk .wxi .ptk { width: 62px !important; max-width: none; margin: 0 -3px; }
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx), :host(:not([data-th])) .was .wx.tight:not(.pk):not(.evx) { grid-template-columns: 56px minmax(0, 1fr) auto !important; column-gap: 20px !important; }
   :host(:not([data-th])) .was .wx:not(.pk):not(.evx) .wxi { justify-self: center; }
+  /* v611 (keuze B): knoppen Alles open/dicht in het rolluikenvenster alleen tekst (het 3D-icoon vulde de knop en drukte de tekst weg) */
+  :host(:not([data-th])) .rlq button > :is(.i3, .i3s) { display: none !important; }
   /* v610 (keuze B): laadkaart met de matte BYD met laadpaal (160 x 110), vak 80 px + gap 12 px, plaatje 84 px breed */
   :host(:not([data-th])) .was .wx.evx:has(.i3.ev3:not(.bad)), :host(:not([data-th])) .was .wx.evx.tight:has(.i3.ev3:not(.bad)) { grid-template-columns: 80px minmax(0, 1fr) auto !important; column-gap: 12px !important; }
   :host(:not([data-th])) .wx.evx .wxi .i3.ev3 { width: 84px !important; height: auto !important; aspect-ratio: 160 / 110; margin-left: -4px; max-width: none; }
