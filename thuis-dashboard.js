@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '615';
+const CARD_VERSION = '616';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -8837,7 +8837,8 @@ class ThuisCard extends HTMLElement {
     if (this._sheet !== 'hp' || !this.$('hpN')) return;
     const m = this._hpInfo(this._cvId), set = (id, h) => { const el = this.$(id); if (el && el.innerHTML !== h) el.innerHTML = h; };
     set('hpN', m.area || m.dev); set('hpS', `${m.area && m.dev !== m.area ? `${m.dev} · ` : ''}${m.off ? 'Niet bereikbaar' : m.play ? 'Speelt' : m.paused ? 'Gepauzeerd' : 'Speelt niets af'}`);
-    const artKey = m.pic || `ic${m.play ? 1 : 0}`; // v615: zonder hoes wisselt het HomePod-plaatje mee met afspelen/pauze if (this._hpArtKey !== artKey || !this.$('hpArt').firstChild) { this._hpArtKey = artKey; this.$('hpArt').innerHTML = m.pic ? `<img class="big" src="${m.pic}" alt="">` : `<div class="big ic">${HPICON3(m.play)}</div>`; }
+    // v615/v616: zonder hoes wisselt het HomePod-plaatje mee met afspelen/pauze
+    const artKey = m.pic || `ic${m.play ? 1 : 0}`; if (this._hpArtKey !== artKey || !this.$('hpArt').firstChild) { this._hpArtKey = artKey; this.$('hpArt').innerHTML = m.pic ? `<img class="big" src="${m.pic}" alt="">` : `<div class="big ic">${HPICON3(m.play)}</div>`; }
     set('hpT', m.title || (m.play ? 'Muziek' : 'Niets aan het afspelen')); set('hpA', m.artist);
     const mmss = (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
     this.$('hpP').style.visibility = this.$('hpTm').style.visibility = m.dur ? '' : 'hidden';
