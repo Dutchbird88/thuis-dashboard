@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '625';
+const CARD_VERSION = '626';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -8308,7 +8308,7 @@ class ThuisCard extends HTMLElement {
       let type = '', qty = 1;
       if (o.dev) Object.keys(E).some((k) => { if (E[k].device_id !== o.dev) return false; const at = S[k]?.attributes; if (at?.battery_type) { type = at.battery_type; qty = +at.battery_quantity || 1; return true; } if (/_battery_type$/.test(k) && S[k] && !/unknown|unavailable/.test(S[k].state)) { type = S[k].state; return true; } return false; });
       const t = `${id} ${raw} ${d.model || ''}`.toLowerCase();
-      if (!type) { const m = `${d.model || ''} ${d.model_id || ''}`, f = BAT_LIB.find(([re]) => re.test(m)); if (f) [, qty, type] = f; }
+      if (!type) { const m = `${d.model || ''} ${d.model_id || ''}`, f = BAT_LIB.find(([re]) => re.test(m)); if (f) [, qty, type] = f; else if (/smoke|rook|nest.?protect|topaz/.test(t) && this._isNest(o.dev)) { qty = 6; type = 'AA'; } }
       const kind = /smoke|rook|nest_protect|nest protect|topaz/.test(t) ? 'smoke' : /dimmer|tap.?dial|wall.?switch|wandschakelaar/.test(t) ? 'dimmer' : /button|knop|remote|afstandsbediening/.test(t) ? 'button'
         : /leak|water|lek/.test(t) ? 'water' : /motion|beweging|presence|aanwezig/.test(t) ? (/outdoor|buiten/.test(t) ? 'motionOut' : 'motion') : /deur|door(?!_window)|door$/.test(raw.toLowerCase()) ? 'door' : /raam|window|door.?window|contact/.test(t) ? 'window'
         : /temp|hmd|humid|klimaat|vocht/.test(t) ? 'temp' : /doorbell|deurbel/.test(t) ? 'bell' : /lock|slot/.test(t) ? 'lock' : 'other';
