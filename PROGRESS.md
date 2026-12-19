@@ -495,6 +495,7 @@
 | v622 | Telefoon: batterijscherm (Aandacht / In orde, met batterijtype van Battery Notes) en pil Batterijen op Thuis bij bijna leeg. |
 | v623 | Batterijscherm: eigen 3D-iconen voor dimmer, beweging binnen/buiten, deur/raam, waterlek, temperatuur en batterij vol (in `iconen/`, komen vanzelf via de automatisering). |
 | v624 | Batterijscherm: Smart button krijgt het icoon van de Hue dimmer. |
+| v625 | Batterijscherm: batterijtype per model (Hue, IKEA) als Battery Notes niets geeft. |
 
 ## Volgende stappen
 
