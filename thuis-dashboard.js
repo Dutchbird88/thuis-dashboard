@@ -576,7 +576,7 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .xtabs button { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 26px; }
   .xtabs button svg { width: 23px; height: 23px; }
   /* v244: actief tabblad wit, de rest grijzer; sinds v295 het actieve tabblad lichtblauw (de kleur van Thuis) */
-  .xtabs button.on { color: #7cb6ff; background: rgba(8,12,20,.62); box-shadow: inset 0 1px 2px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.06); } .xtabs button:not(.on) { color: #F2F5FA; } /* v516: gekozen tabblad donker verzonken, de andere wit */
+  .xtabs button.on { color: #6CB5F7; background: rgba(8,12,20,.62); box-shadow: inset 0 1px 2px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.06); } .xtabs button:not(.on) { color: #F2F5FA; } /* v516: gekozen tabblad donker verzonken, de andere wit */
   .wrap { padding: 20px 12px calc(92px + env(safe-area-inset-bottom, 0px) / 3); background: radial-gradient(520px 360px at 12% 240px, rgba(255,150,40,.10), transparent 70%), var(--bg); }
   .tile { padding: 16px; border-radius: 18px; }
   h1 { font-size: 26px; }
@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '627';
+const CARD_VERSION = '628';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],

@@ -498,6 +498,7 @@
 | v625 | Batterijscherm: batterijtype per model (Hue, IKEA) als Battery Notes niets geeft. |
 | v626 | Batterijscherm: Nest Protect 6× AA. |
 | v627 | Telefoon: Auto als vijfde tabblad in de tabbalk. |
+| v628 | Telefoon: actief tabblad in het blauw van de HA-app (`#6CB5F7`). |
 
 ## Volgende stappen
 
