@@ -12,6 +12,7 @@
 //   th=licht|donker|automatisch         thema
 //   hp=playing|paused|idle              HomePod mini toevoegen;  art=1  met albumhoes
 //   dup=1                               HomePod die als twee mediaspelers binnenkomt
+//   bat=1                               meer apparaten op batterij (batterijscherm, v622)
 //   wt=gft0|gft1|pmd0|...               afval: <bak>0 = vandaag, <bak>1 = morgen (standaard rest0)
 //   ev=connected_charging|connected_finished|connected_requesting|disconnected   laadpaal (standaard laden)
 //   pv=1240                             opwek in W op het tabblad Nu
@@ -85,6 +86,13 @@ ent('sensor.bewegingssensor_temperatuur', '18.6', { device_class: 'temperature',
 dev('d_ds', 'Raamsensor', 'slaap'); ent('binary_sensor.raamsensor_raam', 'off', { device_class: 'window' }, { dev: 'd_ds', hen: true, name: 'Raam' });
 dev('d_ws', 'Lekdetector', 'bad'); ent('binary_sensor.lekdetector_water', q.get('alarm') === 'water' ? 'on' : 'off', { device_class: 'moisture' }, { dev: 'd_ws', hen: true, name: 'Water' });
 ent('sensor.lekdetector_batterij', '3', { device_class: 'battery', unit_of_measurement: '%' }, { dev: 'd_ws', hen: true, name: 'Batterij' });
+// v622: bat=1 = meer apparaten op batterij (dimmer met Battery Notes-type, knop, raamsensor niet bereikbaar, temperatuursensor met losse lage-batterijmelding)
+if (q.get('bat')) {
+  dev('d_dim', 'Dimmer woonkamer', 'woon', { model: 'Hue dimmer switch' }); ent('sensor.dimmer_woonkamer_batterij', '4', { device_class: 'battery', unit_of_measurement: '%' }, { dev: 'd_dim', hen: true, name: 'Batterij' }); ent('sensor.dimmer_woonkamer_battery_type', 'CR2450', { battery_type: 'CR2450', battery_quantity: 1 }, { dev: 'd_dim', hen: true, name: 'Batterijtype' });
+  dev('d_btn', 'Smart button toilet', 'bad', { model: 'Hue Smart button' }); ent('sensor.smart_button_batterij', '62', { device_class: 'battery', unit_of_measurement: '%' }, { dev: 'd_btn', hen: true, name: 'Batterij' });
+  dev('d_rs', 'Raam sensor slaapkamer', 'slaap', { model: 'door/window sensor' }); ent('sensor.raam_sensor_batterij', 'unavailable', { device_class: 'battery', unit_of_measurement: '%' }, { dev: 'd_rs', hen: true, name: 'Batterij' }); ent('sensor.raam_sensor_battery_type', 'AAA', { battery_type: 'AAA', battery_quantity: 1 }, { dev: 'd_rs', hen: true, name: 'Batterijtype' });
+  dev('d_tmp', 'Temperatuursensor werkkamer', 'woon', { model: 'temp/hmd sensor' }); ent('sensor.temp_werk_batterij', '40', { device_class: 'battery', unit_of_measurement: '%' }, { dev: 'd_tmp', hen: true, name: 'Batterij' }); ent('binary_sensor.temp_werk_batterij', 'off', { device_class: 'battery' }, { dev: 'd_tmp', hen: true, name: 'Batterij' });
+}
 dev('d_sm', 'Rookmelder', 'slaap', { manufacturer: 'Google', model: 'Nest Protect' }); ent('binary_sensor.rookmelder_rook', q.get('alarm') === 'rook' ? 'on' : 'off', { device_class: 'smoke' }, { dev: 'd_sm', hen: true, name: 'Rook' });
 // v494: rookmelder zoals Nest Protect (rm=bat: batterij bijna leeg, rm=offline: geen verbinding)
 { const R = q.get('rm') || '', o = { dev: 'd_sm', hen: true };

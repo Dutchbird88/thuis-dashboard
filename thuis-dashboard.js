@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '621';
+const CARD_VERSION = '622';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6384,6 +6384,18 @@ const HPSTYLE = `
   :host(:not([data-th])) .lt.lb.on:not(.wol) .mi2 .i3:not(.bad) ~ .i3g { display: block; position: absolute; left: 50%; top: 50%; width: 47px; height: 47px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; background: radial-gradient(circle at 50% 38%, rgba(255,250,225,.95) 0, rgba(255,214,110,.45) 22%, transparent 46%); }
   /* v621: 3D-weericoon in de datumregel bovenaan (was nog het oude icoon) */
   :host(:not([data-th])) .mdate .i3:not(.bad) { width: 28px; height: 28px; margin: -2px 0; }
+  /* v622 (keuze B): batterijscherm, gegroepeerd in Aandacht en In orde */
+  .bthd { font-size: 13px; font-weight: 600; color: #8E9AAD; text-transform: uppercase; letter-spacing: .04em; margin: 6px 4px 8px; }
+  .btc { background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); border-radius: 20px; margin-bottom: 16px; }
+  .bti { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px 12px 12px; cursor: pointer; }
+  .bti + .bti { border-top: .5px solid rgba(255,255,255,.07); }
+  .bic { width: 52px; height: 52px; display: grid; place-items: center; } .bic svg { width: 40px; height: 40px; } .bic .i3.i3 { width: 48px !important; height: 48px !important; }
+  .btm { min-width: 0; display: flex; flex-direction: column; } .btr { font-size: 12.5px; color: #8E9AAD; } .btm b { font-size: 16px; font-weight: 600; color: #E6ECF5; margin: 1px 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btt { font-size: 13px; color: #9AA8BA; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btcr { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d7dde6, #8d96a3); } .btaa { width: 18px; height: 6px; border-radius: 2px; background: linear-gradient(90deg, #c7ced8, #8d96a3); }
+  .btna { font-style: normal; padding: 2px 8px; border-radius: 99px; background: rgba(235,168,121,.14); color: #EBA879; font-size: 12px; font-weight: 600; }
+  .btv { text-align: right; } .btv b { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px; font-variant-numeric: tabular-nums; color: #C9D3E2; }
+  .btv b.r { color: #FF7A7A; } .btv b.o, .btv b.na { color: #F5A04A; } .btg { width: 34px; height: 17px; }
   /* v611 (keuze B): knoppen Alles open/dicht in het rolluikenvenster alleen tekst (het 3D-icoon vulde de knop en drukte de tekst weg) */
   :host(:not([data-th])) .rlq button > :is(.i3, .i3s) { display: none !important; }
   /* v610 (keuze B): laadkaart met de matte BYD met laadpaal (160 x 110), vak 80 px + gap 12 px, plaatje 84 px breed */
@@ -8235,6 +8247,8 @@ class ThuisCard extends HTMLElement {
     list._k = html; list.innerHTML = html;
     list.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => this._notDone(b)));
     list.querySelectorAll('.nrow').forEach((r) => this._swipe(r, () => r.querySelector('button')?.click()));
+    // v622 (telefoon): tik op een batterijmelding = batterijscherm
+    if (ph) list.querySelectorAll('.nrow').forEach((r) => { const id = r.querySelector('button')?.dataset.id || ''; if (/^bat:|bat$/.test(id)) r.addEventListener('click', (e) => { if (!e.target.closest('button')) this._openSheet('bat'); }); });
   }
 
   // v604: Picnic-plaatje: eigen plaatje uit agenda_icons; het standaardplaatje /local/picnic.png wijkt voor het 3D-busje uit icons
@@ -8260,6 +8274,60 @@ class ThuisCard extends HTMLElement {
     const lc = (x) => String(x || '').trim().toLowerCase(), by = {}; Object.entries(A).forEach(([k, v]) => { by[lc(v.name)] = k; by[lc(k)] = k; });
     Object.entries(this._config.room_merge || {}).forEach(([f, t]) => { if (by[lc(f)] === a && by[lc(t)]) a = by[lc(t)]; });
     return a;
+  }
+  // v622: alle apparaten op batterij (zonder telefoons, horloges, auto en tandenborstel), één regel per apparaat
+  _batList() {
+    if (this._bl && this._bl.h === this._hass && Date.now() - this._bl.t < 5000) return this._bl.v;
+    const h = this._hass, S = h.states, E = h.entities || {}, D = h.devices || {}, A = h.areas || {}, c = this._config, by = {};
+    const skip = /byd|iphone|ipad|telefoon|phone|watch|airpods|io_series|io series|toothbrush|tandenborstel/i;
+    Object.keys(S).forEach((id) => {
+      const x = S[id], a = x.attributes; if (a.device_class !== 'battery') return;
+      const sen = id.startsWith('sensor.'), bin = id.startsWith('binary_sensor.'); if (!sen && !bin) return;
+      if (sen && a.unit_of_measurement && a.unit_of_measurement !== '%') return;
+      const e = E[id] || {}, d = D[e.device_id] || {};
+      if (e.platform === 'mobile_app' || id === c.car_battery || skip.test(`${id} ${d.name || ''} ${d.model || ''}`)) return;
+      const k = e.device_id || id, o = by[k] ||= { dev: e.device_id, ents: [] };
+      o.ents.push(id); if (sen && !o.id) o.id = id; if (bin && !o.bin) o.bin = id;
+    });
+    const v = Object.values(by).map((o) => {
+      const id = o.id || o.bin, x = S[id], e = E[id] || {}, d = D[o.dev] || {};
+      const raw = d.name_by_user || d.name || this._nm(id) || id.split('.')[1].replace(/_/g, ' ');
+      let nm = raw.replace(/[\s_]*(batterij(niveau|status)?|battery( level)?)\s*$/i, '').trim(); nm = nm.charAt(0).toUpperCase() + nm.slice(1);
+      const area = A[e.area_id || d.area_id]?.name || '';
+      const na = x.state === 'unavailable' || x.state === 'unknown';
+      let pct = o.id && !na ? parseFloat(x.state) : null; if (isNaN(pct)) pct = null;
+      const lowBin = o.bin && S[o.bin]?.state === 'on';
+      // batterijtype van Battery Notes (attribuut battery_type / battery_quantity op een entiteit van hetzelfde apparaat)
+      let type = '', qty = 1;
+      if (o.dev) Object.keys(E).some((k) => { if (E[k].device_id !== o.dev) return false; const at = S[k]?.attributes; if (at?.battery_type) { type = at.battery_type; qty = +at.battery_quantity || 1; return true; } if (/_battery_type$/.test(k) && S[k] && !/unknown|unavailable/.test(S[k].state)) { type = S[k].state; return true; } return false; });
+      const t = `${id} ${raw} ${d.model || ''}`.toLowerCase();
+      const kind = /smoke|rook|nest_protect|nest protect|topaz/.test(t) ? 'smoke' : /dimmer|tap.?dial|wall.?switch|wandschakelaar/.test(t) ? 'dimmer' : /button|knop|remote|afstandsbediening/.test(t) ? 'button'
+        : /leak|water|lek/.test(t) ? 'water' : /motion|beweging|presence|aanwezig/.test(t) ? 'motion' : /deur|door(?!_window)|door$/.test(raw.toLowerCase()) ? 'door' : /raam|window|door.?window|contact/.test(t) ? 'window'
+        : /temp|hmd|humid|klimaat|vocht/.test(t) ? 'temp' : /doorbell|deurbel/.test(t) ? 'bell' : /lock|slot/.test(t) ? 'lock' : 'other';
+      const low = na || (pct != null ? pct <= 20 : !!lowBin);
+      return { id, nm, area, pct, na, low, type, qty, kind };
+    }).sort((p, q) => (p.na - q.na) || ((p.pct ?? (p.low ? 0 : 101)) - (q.pct ?? (q.low ? 0 : 101))) || p.nm.localeCompare(q.nm));
+    this._bl = { h, t: Date.now(), v }; return v;
+  }
+  _updBatSheet() {
+    const B = this.$('batB'); if (!B) return;
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const L = this._batList(), low = L.filter((x) => x.low), ok = L.filter((x) => !x.low);
+    const col = (v) => v <= 10 ? '#FF6B6B' : v <= 20 ? '#F5A04A' : '#4fd07f';
+    const batSvg = (v) => `<svg class="btg" viewBox="0 0 34 17"><rect x="1" y="1" width="28" height="15" rx="4" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/><rect x="30.5" y="5.5" width="2.5" height="6" rx="1.2" fill="rgba(255,255,255,.4)"/>${v > 0 ? `<rect x="3.4" y="3.4" width="${Math.max(2, 23.2 * v / 100).toFixed(1)}" height="10.2" rx="2.2" fill="${col(v)}"/>` : ''}</svg>`;
+    const IC = { smoke: 'rookmelder-ok', motion: 'beweging', door: 'deur-dicht', window: 'raam-dicht', water: 'water', temp: 'klimaat-blauw', bell: 'camera/deurbel', dimmer: 'batterij/dimmer', button: 'batterij/knop', lock: 'batterij/slot', other: 'batterij/overig' };
+    const row = (x) => {
+      const v = x.pct, cls = x.na ? 'na' : v == null ? (x.low ? 'o' : 'm') : v <= 10 ? 'r' : v <= 20 ? 'o' : 'm';
+      const big = x.na ? '—' : v == null ? (x.low ? 'Laag' : 'Goed') : `${Math.round(v)}%`;
+      const cell = /aa|lr6|lr03|^\d?a$/i.test(x.type) ? '<span class="btaa"></span>' : '<span class="btcr"></span>';
+      const ty = x.type ? `${cell}${x.qty}× ${esc(x.type)}` : '';
+      return `<div class="bti" data-id="${x.id}"><span class="bic">${I3(IC[x.kind], RIC.svg('battery', 'on', v ?? (x.low ? 10 : 90)))}</span><div class="btm">${x.area ? `<span class="btr">${esc(x.area)}</span>` : ''}<b>${esc(x.nm)}</b>${ty || x.na ? `<span class="btt">${ty}${x.na ? '<em class="btna">Niet beschikbaar</em>' : ''}</span>` : ''}</div><div class="btv"><b class="${cls}">${big}</b>${batSvg(x.na ? 0 : v ?? (x.low ? 10 : 90))}</div></div>`;
+    };
+    const set = (id, h) => { const el = this.$(id); if (el && el.innerHTML !== h) el.innerHTML = h; };
+    set('batS', `${L.length} ${L.length === 1 ? 'apparaat' : 'apparaten'} · ${low.length ? `${low.length} aandacht` : 'alles in orde'}`);
+    const h = (low.length ? `<div class="bthd">Aandacht</div><div class="btc">${low.map(row).join('')}</div>` : '') + (ok.length ? `<div class="bthd">In orde</div><div class="btc">${ok.map(row).join('')}</div>` : '') || '<div class="wempty">Geen apparaten op batterij gevonden</div>';
+    if (B._h === h) return; B._h = h; B.innerHTML = h;
+    B.querySelectorAll('.bti').forEach((r) => r.addEventListener('click', () => this._moreInfo(r.dataset.id)));
   }
   _lowBat() {
     if (this._lb && Date.now() - this._lb.t < 20000) return this._lb.v;
@@ -9235,7 +9303,7 @@ class ThuisCard extends HTMLElement {
     if (!this._mq?.matches) return;
     this._sheet = kind; this._shKey = null; this._cvId = id; this._thArc = null;
     const sh = this.$('sheet'), body = this.$('shBody');
-    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl', 'll'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('cvsh', kind === 'cv'); sh.classList.toggle('therm', kind === 'th');
+    sh.classList.toggle('full', ['cv', 'lt', 'th', 'room', 'rh', 'ppl', 'waste', 'pc', 'mo', 'rl', 'll', 'bat'].includes(kind)); sh.classList.toggle('lamp', kind === 'lt'); sh.classList.toggle('cvsh', kind === 'cv'); sh.classList.toggle('therm', kind === 'th');
     const HB = '<button class="cvhb" id="cvHb" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>';
     if (kind === 'lt') {
       this._cvHist = false;
@@ -9291,6 +9359,9 @@ class ThuisCard extends HTMLElement {
         setTimeout(() => { if (Date.now() - this._cvHold >= 2900) { this._cvDrag = null; this._updSheet(); } }, 3000);
       };
       sl.addEventListener('pointerup', end); sl.addEventListener('pointercancel', () => { y0 = null; this._cvDrag = null; this._updSheet(); });
+    } else if (kind === 'bat') {
+      this._cvHist = false;
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Batterijen</b><span id="batS"></span></div><div id="batB"></div>`;
     } else if (kind === 'll') {
       this._cvHist = false; if (!this._llKeep) { this._llLay = null; this._llOpen = false; } this._llKeep = false;
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Lampen</b><span id="llS"></span></div>
@@ -9779,6 +9850,7 @@ class ThuisCard extends HTMLElement {
     if (this._sheet === 'ppl') { this._updPplSheet(); return; }
     if (this._sheet === 'rl') { this._updRlSheet(); return; }
     if (this._sheet === 'll') { this._updLlSheet(); return; }
+    if (this._sheet === 'bat') { this._updBatSheet(); return; }
     const sh = this.$('sheet');
     if (this._sheet === 'lt') {
       const st = this._state(this._cvId); if (!st || this._cvHist || !this.$('cvF')) return;
@@ -10538,7 +10610,9 @@ class ThuisCard extends HTMLElement {
     const night = this._state('sun.sun')?.state === 'below_horizon';
     const km = this._carRange();
     const car = parseFloat(this._state(c.car_battery)?.state), chg = /charg|laden|laadt/i.test(this._state(c.car_charging)?.state || '') || this._carCharging();
-    let html = (rNow || rm ? P('rain', '#38bdf8', I3(rNow ? 'weer/regen' : 'water', u(rNow ? 'wRain' : 'gDrop')), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
+    // v622 (telefoon): pil Batterijen alleen als er iets bijna leeg of niet bereikbaar is
+    let bat = ''; if (this._mq?.matches) { const bl = this._batList().filter((x) => x.low), nl = bl.filter((x) => !x.na).length; if (bl.length) bat = P('bat', '#ff9a4d', I3('meldingen/batterij-leeg', RIC.svg('battery', 'on', 10)), 'Batterijen', nl ? `${nl} bijna leeg` : `${bl.length} niet bereikbaar`, 1); }
+    let html = bat + (rNow || rm ? P('rain', '#38bdf8', I3(rNow ? 'weer/regen' : 'water', u(rNow ? 'wRain' : 'gDrop')), rNow ? 'Het regent' : 'Regen', rNow ? 'nu' : `over ${rm[1]} min`, 1) : '')
       + (lights.length ? P('lt', '#ffc83d', gBulb(lOn > 0), 'Lampen', lOn ? `${lOn} aan` : 'alles uit', lOn > 0) : '')
       + (covers.length ? P('cv', '#5aa2ff', gBlind(minPos), 'Rolluiken', cDown ? `${cDown} dicht` : 'alles open', cDown > 0) : '')
       + P('nu', 'var(--sun)', I3(pv > 5 ? 'zon' : night ? 'maan' : 'zon-inactief', pv > 5 ? u('gSun') : night ? u('wNight') : RIC.svg('sun', 'off')), 'Zon', pv > 5 ? pw : 'geen opwek', pv > 5)
@@ -10557,6 +10631,7 @@ class ThuisCard extends HTMLElement {
       const k = el.dataset.k;
       if (k === 'cv' && this._mq?.matches) this._openSheet('rl');
       else if (k === 'lt' && this._mq?.matches) this._openSheet('ll');
+      else if (k === 'bat') this._openSheet('bat');
       else if (k === 'bed' || k === 'cv' || k === 'lt') this.$('bedTile').scrollIntoView({ behavior: 'smooth', block: 'start' });
       else if (k === 'nu') this.shadowRoot.querySelector(`.xtabs [data-nav="${NAV.nu}"]`)?.click();
       else if (k === 'auto') go({ dataset: { nav: NAV.auto } });

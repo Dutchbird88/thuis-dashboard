@@ -492,6 +492,7 @@
 | v619 | Telefoon: tabbalk donkerblauw glas, dunnere rand, minder glans; gekozen tabblad donkerder (keuze B). |
 | v620 | Telefoon: tabbalk weer zoals v516 (v619 teruggedraaid). |
 | v621 | Telefoon: 3D-weericoon ook in de weerregel bovenaan Thuis. |
+| v622 | Telefoon: batterijscherm (Aandacht / In orde, met batterijtype van Battery Notes) en pil Batterijen op Thuis bij bijna leeg. |
 
 ## Volgende stappen
 
