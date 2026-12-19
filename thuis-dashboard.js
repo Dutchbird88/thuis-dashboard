@@ -569,11 +569,11 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: linear-gradient(180deg, rgba(10,17,29,0), rgba(10,17,29,.55));
     -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%); mask-image: linear-gradient(180deg, transparent, #000 45%); }
   /* telefoon: tabbalk onderin, binnen bereik van de duim */
-  .xtabs { position: fixed !important; left: 14px; right: 14px; width: auto !important; justify-self: stretch !important; align-self: auto !important; bottom: calc(6px + env(safe-area-inset-bottom, 0px) / 3); z-index: 30; margin: 0 !important; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 5px; border-radius: 32px;
+  .xtabs { position: fixed !important; left: 14px; right: 14px; width: auto !important; justify-self: stretch !important; align-self: auto !important; bottom: calc(6px + env(safe-area-inset-bottom, 0px) / 3); z-index: 30; margin: 0 !important; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px; border-radius: 32px;
     background: linear-gradient(180deg, rgba(64,78,102,.62), rgba(44,56,76,.62)); -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -1px 0 rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.45); } /* v516 (keuze E, voorbeeld van de gebruiker): Liquid Glass in blauwgrijs met glansrand; v515 was donker en dicht; v619 (donkerblauw) in v620 teruggedraaid */
-  .xtabs button.tk { display: inline-flex; } .xtabs button.ta { display: none; }
+  .xtabs button.tk, .xtabs button.ta { display: inline-flex; } /* v627: Auto als vijfde tabblad (advies, gebruiker akkoord) */
   /* telefoon: tabkleuren — Thuis hemelsblauw, Kamers paars (Zon is al geel) */
-  .xtabs button { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 6px; font-size: 11px; font-weight: 600; border-radius: 26px; }
+  .xtabs button { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 6px; font-size: 10.5px; font-weight: 600; border-radius: 26px; }
   .xtabs button svg { width: 23px; height: 23px; }
   /* v244: actief tabblad wit, de rest grijzer; sinds v295 het actieve tabblad lichtblauw (de kleur van Thuis) */
   .xtabs button.on { color: #7cb6ff; background: rgba(8,12,20,.62); box-shadow: inset 0 1px 2px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.06); } .xtabs button:not(.on) { color: #F2F5FA; } /* v516: gekozen tabblad donker verzonken, de andere wit */
@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '626';
+const CARD_VERSION = '627';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],

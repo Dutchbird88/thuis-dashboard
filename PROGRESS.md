@@ -497,6 +497,7 @@
 | v624 | Batterijscherm: Smart button krijgt het icoon van de Hue dimmer. |
 | v625 | Batterijscherm: batterijtype per model (Hue, IKEA) als Battery Notes niets geeft. |
 | v626 | Batterijscherm: Nest Protect 6× AA. |
+| v627 | Telefoon: Auto als vijfde tabblad in de tabbalk. |
 
 ## Volgende stappen
 
