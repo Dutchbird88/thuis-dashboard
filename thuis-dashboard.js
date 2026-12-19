@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '622';
+const CARD_VERSION = '623';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -8302,7 +8302,7 @@ class ThuisCard extends HTMLElement {
       if (o.dev) Object.keys(E).some((k) => { if (E[k].device_id !== o.dev) return false; const at = S[k]?.attributes; if (at?.battery_type) { type = at.battery_type; qty = +at.battery_quantity || 1; return true; } if (/_battery_type$/.test(k) && S[k] && !/unknown|unavailable/.test(S[k].state)) { type = S[k].state; return true; } return false; });
       const t = `${id} ${raw} ${d.model || ''}`.toLowerCase();
       const kind = /smoke|rook|nest_protect|nest protect|topaz/.test(t) ? 'smoke' : /dimmer|tap.?dial|wall.?switch|wandschakelaar/.test(t) ? 'dimmer' : /button|knop|remote|afstandsbediening/.test(t) ? 'button'
-        : /leak|water|lek/.test(t) ? 'water' : /motion|beweging|presence|aanwezig/.test(t) ? 'motion' : /deur|door(?!_window)|door$/.test(raw.toLowerCase()) ? 'door' : /raam|window|door.?window|contact/.test(t) ? 'window'
+        : /leak|water|lek/.test(t) ? 'water' : /motion|beweging|presence|aanwezig/.test(t) ? (/outdoor|buiten/.test(t) ? 'motionOut' : 'motion') : /deur|door(?!_window)|door$/.test(raw.toLowerCase()) ? 'door' : /raam|window|door.?window|contact/.test(t) ? 'window'
         : /temp|hmd|humid|klimaat|vocht/.test(t) ? 'temp' : /doorbell|deurbel/.test(t) ? 'bell' : /lock|slot/.test(t) ? 'lock' : 'other';
       const low = na || (pct != null ? pct <= 20 : !!lowBin);
       return { id, nm, area, pct, na, low, type, qty, kind };
@@ -8315,7 +8315,7 @@ class ThuisCard extends HTMLElement {
     const L = this._batList(), low = L.filter((x) => x.low), ok = L.filter((x) => !x.low);
     const col = (v) => v <= 10 ? '#FF6B6B' : v <= 20 ? '#F5A04A' : '#4fd07f';
     const batSvg = (v) => `<svg class="btg" viewBox="0 0 34 17"><rect x="1" y="1" width="28" height="15" rx="4" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/><rect x="30.5" y="5.5" width="2.5" height="6" rx="1.2" fill="rgba(255,255,255,.4)"/>${v > 0 ? `<rect x="3.4" y="3.4" width="${Math.max(2, 23.2 * v / 100).toFixed(1)}" height="10.2" rx="2.2" fill="${col(v)}"/>` : ''}</svg>`;
-    const IC = { smoke: 'rookmelder-ok', motion: 'beweging', door: 'deur-dicht', window: 'raam-dicht', water: 'water', temp: 'klimaat-blauw', bell: 'camera/deurbel', dimmer: 'batterij/dimmer', button: 'batterij/knop', lock: 'batterij/slot', other: 'batterij/overig' };
+    const IC = { smoke: 'rookmelder-ok', motion: 'batterij/beweging', motionOut: 'batterij/beweging-buiten', door: 'batterij/deur-raam', window: 'batterij/deur-raam', water: 'batterij/water', temp: 'batterij/temperatuur', bell: 'camera/deurbel', dimmer: 'batterij/dimmer', button: 'batterij/knop', lock: 'batterij/slot', other: 'meldingen/batterij-vol' };
     const row = (x) => {
       const v = x.pct, cls = x.na ? 'na' : v == null ? (x.low ? 'o' : 'm') : v <= 10 ? 'r' : v <= 20 ? 'o' : 'm';
       const big = x.na ? '—' : v == null ? (x.low ? 'Laag' : 'Goed') : `${Math.round(v)}%`;
