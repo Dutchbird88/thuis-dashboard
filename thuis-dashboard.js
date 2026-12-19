@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '620';
+const CARD_VERSION = '621';
 // telefoon: de balk boven (achter klok en batterij) in dezelfde kleur als het dashboard, op elk tabblad.
 // HA zet de themakleuren terug bij laden, wisselen van tabblad of thema; daarom houden we het in de gaten en zetten we het direct opnieuw.
 (() => {
@@ -6382,6 +6382,8 @@ const HPSTYLE = `
   :host(:not([data-th])) .lt.lb:not(.wol) .mi2 .i3.i3 { width: 47px !important; height: 47px !important; margin: auto; }
   /* v617 (keuze D1): het bolletje van een lamp die aan is gloeit warm vanuit het midden (alleen binnen de vorm van de lamp, geen filter: Safari) */
   :host(:not([data-th])) .lt.lb.on:not(.wol) .mi2 .i3:not(.bad) ~ .i3g { display: block; position: absolute; left: 50%; top: 50%; width: 47px; height: 47px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; background: radial-gradient(circle at 50% 38%, rgba(255,250,225,.95) 0, rgba(255,214,110,.45) 22%, transparent 46%); }
+  /* v621: 3D-weericoon in de datumregel bovenaan (was nog het oude icoon) */
+  :host(:not([data-th])) .mdate .i3:not(.bad) { width: 28px; height: 28px; margin: -2px 0; }
   /* v611 (keuze B): knoppen Alles open/dicht in het rolluikenvenster alleen tekst (het 3D-icoon vulde de knop en drukte de tekst weg) */
   :host(:not([data-th])) .rlq button > :is(.i3, .i3s) { display: none !important; }
   /* v610 (keuze B): laadkaart met de matte BYD met laadpaal (160 x 110), vak 80 px + gap 12 px, plaatje 84 px breed */
@@ -6568,7 +6570,7 @@ class ThuisCard extends HTMLElement {
           </div>
         </div>
         <div class="mcol" id="mcol">
-          <div class="mhead"><div><div class="mdate"><svg viewBox="0 0 100 100"><use id="mWIc" href="#wPartly"/></svg><b id="mWT"></b><span id="mDt"></span></div><h1 id="mGreet"></h1></div><div id="mPpl"></div></div>
+          <div class="mhead"><div><div class="mdate"><span id="mWx" style="display:contents">${gWx('wPartly')}</span><b id="mWT"></b><span id="mDt"></span></div><h1 id="mGreet"></h1></div><div id="mPpl"></div></div>
           <div class="mpills" id="mPills"></div>
           <div class="mstack" id="mA"></div>
           <div class="mrow">
@@ -6940,7 +6942,7 @@ class ThuisCard extends HTMLElement {
     if (this.$('wIcB')._k !== ic) { this.$('wIcB')._k = ic; this.$('wIcB').innerHTML = gWx(ic, 'skyic'); }
     set('wT', `${fmt(a.temperature)}°`);
     set('wD', label);
-    this.$('mWIc').setAttribute('href', '#' + ic);
+    this._wxIc = ic; if (this.$('mWx')._k !== ic) { this.$('mWx')._k = ic; this.$('mWx').innerHTML = gWx(ic); } // v621: 3D-weericoon ook in de datumregel van de telefoon
     set('mWT', `${fmt(a.temperature)}°`);
     const dir = a.wind_bearing != null ? DIRS[Math.round(a.wind_bearing / 45) % 8] : '';
     const hrs = (this._fc_hourly || []).filter((f) => Date.parse(f.datetime) >= Date.now() - 3600000).slice(0, 12);
@@ -9860,7 +9862,7 @@ class ThuisCard extends HTMLElement {
     }
     // weer (v539, ontwerp A): samenvatting, regen komende 2 uur, per uur, komende dagen en tegels met wind, zon, vochtigheid, luchtdruk, zicht en neerslag
     const w = this._wxState(); if (!w) return;
-    const a = w.attributes, ic = this.$('mWIc').getAttribute('href').slice(1), label = this.$('wD').textContent;
+    const a = w.attributes, ic = this._wxIc || 'wPartly', label = this.$('wD').textContent;
     const I = (k) => gWx(k); // v602: 3D-iconen met terugval
     const now = Date.now(), num = (v) => (v == null || v === '' || isNaN(+v) ? null : +v), hm = (t) => fmtTime(t), esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     const wn = (e) => /buienradar/.test(e || '') ? 'Buienradar' : /^weather\.forecast_/.test(e || '') ? 'Met.no' : (this._nm(e) || e || '').replace(/^Forecast\s*/i, '');
