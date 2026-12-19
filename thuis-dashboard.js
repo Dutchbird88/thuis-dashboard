@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '629';
+const CARD_VERSION = '630';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -4147,6 +4147,42 @@ class AutoCard extends HTMLElement {
     this.shadowRoot.querySelectorAll('.axr[data-ax]').forEach((r) => r.addEventListener('click', () => this._axOpen(r.dataset.ax)));
     this.$('axBg').addEventListener('click', () => this._axClose());
     this.$('axX').addEventListener('click', () => this._axClose());
+    // v630: omlaag vegen vanaf de bovenkant sluit het venster (zoals op Thuis); de veeg wordt opgeëist, anders ververst de HA-app
+    {
+      const pn = this.$('axPn'), bg = this.$('axBg'); let drag = null;
+      const reset = () => { pn.style.transition = ''; pn.style.transform = ''; bg.style.transition = ''; bg.style.opacity = ''; };
+      pn.addEventListener('touchstart', (e) => {
+        drag = e.touches.length === 1 && pn.scrollTop <= 0 && !e.target.closest?.('.dial, #kDial, #cTrack, #map, .hamap')
+          ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, on: false, v: 0, ly: e.touches[0].clientY, lt: e.timeStamp } : null;
+      }, { passive: true });
+      pn.addEventListener('touchmove', (e) => {
+        if (!drag) return;
+        const y = e.touches[0].clientY, d = y - drag.y;
+        if (!drag.on) {
+          const dx = Math.abs(e.touches[0].clientX - drag.x);
+          if (d < 0 || pn.scrollTop > 0) { if (d < -4 || pn.scrollTop > 0) drag = null; return; }
+          if (dx > 6 && dx > d * 0.8) { drag = null; return; }
+          if (d > dx && e.cancelable) e.preventDefault();
+          if (d < 10 || d < dx * 1.5) return;
+          drag.on = true; drag.y = y; pn.style.transition = 'none'; bg.style.transition = 'none';
+        }
+        if (e.cancelable) e.preventDefault();
+        const dt = Math.max(1, e.timeStamp - drag.lt);
+        drag.v = drag.v * 0.4 + ((y - drag.ly) / dt) * 0.6; drag.ly = y; drag.lt = e.timeStamp; drag.d = Math.max(0, d);
+        pn.style.transform = `translateY(${drag.d}px)`;
+        bg.style.opacity = String(Math.max(0.15, 1 - drag.d / ((pn.offsetHeight || 600) * 1.1)));
+      }, { passive: false });
+      const end = () => {
+        const g = drag; drag = null;
+        if (!g || !g.on) return;
+        const close = g.d > 110 || (g.d > 24 && g.v > 0.45);
+        pn.style.transition = 'transform .24s cubic-bezier(.3,.7,.2,1)'; bg.style.transition = 'opacity .24s';
+        if (close) { pn.style.transform = 'translateY(100%)'; bg.style.opacity = '0'; setTimeout(() => { this._axClose(); setTimeout(reset, 300); }, 220); }
+        else { pn.style.transform = ''; bg.style.opacity = ''; setTimeout(reset, 260); }
+      };
+      pn.addEventListener('touchend', end); pn.addEventListener('touchcancel', end);
+      bg.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    }
     this.$('axALock').addEventListener('click', () => (this._axLockId() ? this._axAct('lock') : this._axOpen('vg'))); // v523: direct vergrendelen/ontgrendelen
     this.$('axLk').addEventListener('click', () => this._axOpen('vg'));
     this.$('axBody').addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'); if (b) { ev.stopPropagation(); this._axAct(b.dataset.a, b); } });
