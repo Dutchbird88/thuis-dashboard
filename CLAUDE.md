@@ -346,6 +346,7 @@ Verdere regels:
 - v586: pil Auto op Thuis laadt ook volgens de auto zelf: `_carCharging()` = een `binary_sensor` met device_class `battery_charging` van het apparaat van `car_battery` staat aan (naast de modus van de eigen paal). Mock: auto-apparaat `d_car`, `card=thuis&ev=publiek`.
 - v587: in `#axTb` achter het percentage een groen bliksemschichtje `.axbo` (`#3BCE6B`, 22 px), alleen bij laden (`.axtb.ch`), ook aan een openbare paal; stond in de mockup van v581 maar was niet gebouwd.
 - v588 (mockup akkoord): openbare paal, middelste vak "Vol om" = nu + (100 − accu)% × `battery_kwh` / vermogen × 1,05 (battery_power is wat de accu in gaat, dus geen `efficiency`; +5% omdat het laden aan het eind afneemt, kwam zo overeen met de BYD-app); zonder vermogen weer "Sinds". De BYD-koppeling heeft geen sensor voor resterende tijd (de BYD-app wel).
+- v629 (gebruiker: Klimaat "aan" terwijl de BYD-app uit zegt): de BYD-koppeling meldt `unknown` voor `climate.<prefix>_klimaat` als het klimaat uit staat; `_klIsOn(k)` telt off, unavailable en unknown als uit (snelknop, regel Klimaat, venster, aan/uit-knop en de controles na een opdracht). Het slot vangt unknown al af via de binaire sensor (`_axLocked`).
 - Mock: `card=auto` met slot/deuren/ramen/kofferbak/banden/klimaat/locatie/knoppen; `auto=open` (niet op slot, raam open), `auto=klimaat` (klimaat aan). Testviews `auto-telefoon(-thuis)`, `auto-venster-klimaat|laden|banden|slot|locatie`.
 
 **localStorage-sleutels** (allemaal met try/catch):

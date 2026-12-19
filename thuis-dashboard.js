@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '628';
+const CARD_VERSION = '629';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -4239,7 +4239,7 @@ class AutoCard extends HTMLElement {
     const B = (a, ic, t, on, dis) => `<button data-a="${a}"${on ? ' class="on"' : ''}${dis ? ' disabled' : ''}>${ic}${t}</button>`;
     let cls = k, title = '', sub = '', h = '';
     if (k === 'kl') {
-      const kl = this._kl(), a = kl?.attributes || {}, ok = kl && kl.state !== 'unavailable', on = ok && kl.state !== 'off';
+      const kl = this._kl(), a = kl?.attributes || {}, ok = kl && kl.state !== 'unavailable', on = this._klIsOn(kl);
       const tIn = this._num(e('sensor', 'cabine_temperatuur')) ?? a.current_temperature ?? null, tOut = this._num(e('sensor', 'buitentemperatuur'));
       const tgt = kl ? this._klTargetNow(kl) : 21, min = a.min_temp ?? 17, max = a.max_temp ?? 33, hot = on && (a.preset_mode === 'max_heat' || (tIn != null && tgt > tIn + 0.5));
       const cool = on && (a.preset_mode === 'max_cool' || (tIn != null && tgt < tIn - 0.5));
@@ -4356,7 +4356,7 @@ class AutoCard extends HTMLElement {
     tg('axALock', lockSt == null ? '' : open ? 'wr' : 'ok', this._axLkBusy ? (this._axLkBusy.want ? 'Vergrendelen…' : 'Ontgrendelen…') : lockSt == null ? 'Bediening' : open ? 'Open' : 'Vergrendeld');
     this.$('axALock').classList.toggle('busy', !!this._axLkBusy);
     this.$('axALock').querySelector('i').innerHTML = axg(open ? 'open' : 'lock');
-    const kl = this._kl(), klOn = kl && !['off', 'unavailable'].includes(kl.state);
+    const kl = this._kl(), klOn = this._klIsOn(kl);
     this.$('axAKl').hidden = !kl;
     this.$('axAKl').classList.toggle('busy', !!this._klBusy);
     // v568: aan = oranje bij verwarmen, blauw bij koelen (hvac_action, anders de stand, anders doel tegenover binnen)
@@ -4746,7 +4746,7 @@ class AutoCard extends HTMLElement {
     this._klTarget = clamp(this._klTargetNow(kl) + dir * step, a.min_temp ?? 17, a.max_temp ?? 33);
     this._update();
     clearTimeout(this._klTimer);
-    if (kl.state !== 'off') {
+    if (this._klIsOn(kl)) {
       this._klTimer = setTimeout(() => {
         const t = this._klTarget;
         if (t != null && t !== this._kl()?.attributes.temperature) this._klCall('set_temperature', { temperature: t }, (k) => k.attributes.temperature === t);
@@ -4791,20 +4791,22 @@ class AutoCard extends HTMLElement {
     if (!this._klDrag) return;
     this._klDrag = false;
     const kl = this._kl(), t = this._klTarget;
-    if (kl && kl.state !== 'off' && t != null && t !== kl.attributes.temperature) this._klCall('set_temperature', { temperature: t }, (k) => k.attributes.temperature === t);
+    if (this._klIsOn(kl) && t != null && t !== kl.attributes.temperature) this._klCall('set_temperature', { temperature: t }, (k) => k.attributes.temperature === t);
     else this._update();
   }
 
+  // v629: klimaat aan = niet off, unavailable of unknown (de BYD-koppeling meldt unknown als het klimaat uit staat)
+  _klIsOn(k) { return !!k && !['off', 'unavailable', 'unknown'].includes(k.state); }
   _klToggle() {
     const kl = this._kl();
     if (!kl || kl.state === 'unavailable' || this._klBusy) return;
-    if (kl.state === 'off') {
+    if (!this._klIsOn(kl)) {
       const t = this._klTargetNow(kl);
       this._klStart = t !== kl.attributes.temperature ? t : null;
-      this._klCall('set_hvac_mode', { hvac_mode: 'heat_cool' }, (k) => k.state !== 'off');
+      this._klCall('set_hvac_mode', { hvac_mode: 'heat_cool' }, (k) => this._klIsOn(k));
     } else {
       this._klStart = null;
-      this._klCall('set_hvac_mode', { hvac_mode: 'off' }, (k) => k.state === 'off');
+      this._klCall('set_hvac_mode', { hvac_mode: 'off' }, (k) => !this._klIsOn(k));
     }
   }
 
@@ -4812,7 +4814,7 @@ class AutoCard extends HTMLElement {
     const kl = this._kl();
     if (!kl || kl.state === 'unavailable' || this._klBusy) return;
     this._klTarget = null; this._klStart = null;
-    this._klCall('set_preset_mode', { preset_mode: preset }, (k) => k.state !== 'off' && k.attributes.preset_mode === preset);
+    this._klCall('set_preset_mode', { preset_mode: preset }, (k) => this._klIsOn(k) && k.attributes.preset_mode === preset);
   }
 
   _updateClimate() {
@@ -4830,7 +4832,7 @@ class AutoCard extends HTMLElement {
     const ok = kl && kl.state !== 'unavailable';
     tile.classList.toggle('nocontrol', !ok);
     if (!kl) { set('kT', tIn == null ? '—' : `${fmt(tIn)}<small>°C</small>`); set('kS', 'binnen'); set('kNote', ''); return; }
-    const a = kl.attributes, on = kl.state !== 'off' && ok;
+    const a = kl.attributes, on = this._klIsOn(kl);
 
     // opdracht afgerond?
     if (this._klBusy && (this._klBusy.done(kl) || Date.now() - this._klBusy.t > 90000)) this._klBusy = null;
