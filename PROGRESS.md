@@ -509,6 +509,7 @@
 | v636 | Kamervenster: camerapil toont de laatste echte detectie uit de geschiedenis (geen spook-"Aangebeld" na een herstart). |
 | v637 | Kamervenster: deurbelpil toont alleen aanbellen. |
 | v638 | Kamervenster: laadpaal als 3D-plaatje. |
+| v639 | Batterijmeldingen pas vanaf 10% (was 20%): pil, Onderhoud, batterijscherm en rookmelder. |
 
 ## Volgende stappen
 

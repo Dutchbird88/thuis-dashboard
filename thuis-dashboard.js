@@ -91,7 +91,7 @@ const NESTP = (ring, dense) => {
     + (ring !== 'off' ? `<circle cx="50" cy="50" r="16.5" fill="none" stroke="${C}" stroke-width="7.5" opacity=".22"/>` : '')
     + `<circle cx="50" cy="50" r="16.5" fill="none" stroke="${C}" stroke-width="3.2"/><circle cx="50" cy="50" r="14.6" fill="#f8f9fb" stroke="#d3d9e2" stroke-width=".5"/></svg>`;
 };
-const SENS_ICON = (x) => x.kind === 'smoke' && x.np ? NESTP(x.off ? 'off' : x.on ? 'al' : x.warn || (x.bat != null && x.bat <= 20) ? 'wr' : 'ok') : x.off ? RIC.svg({ leak: 'leak', smoke: 'smoke', motion: 'motionS', door: 'contact', window: 'windowS' }[x.kind], 'off')
+const SENS_ICON = (x) => x.kind === 'smoke' && x.np ? NESTP(x.off ? 'off' : x.on ? 'al' : x.warn || (x.bat != null && x.bat <= 10) ? 'wr' : 'ok') : x.off ? RIC.svg({ leak: 'leak', smoke: 'smoke', motion: 'motionS', door: 'contact', window: 'windowS' }[x.kind], 'off')
   : x.kind === 'leak' ? RIC.svg('leak', x.on ? 'red' : 'on') : x.kind === 'smoke' ? RIC.svg('smoke', x.on ? 'red' : x.warn ? 'orange' : 'on') : x.kind === 'motion' ? RIC.svg('motionS', x.on ? 'yellow' : 'on')
   : RIC.svg(x.kind === 'door' ? 'contact' : 'windowS', x.on ? 'orange' : 'on');
 const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '638';
+const CARD_VERSION = '639';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -5858,7 +5858,7 @@ const gWol = (icon, st) => I3(`bediening/${icon === 'server' ? 'server' : 'pc'}-
 const gTherm3 = (k, fb) => I3(k === 'h' ? 'klimaat-oranje' : 'klimaat-blauw', fb, k === 'u' ? 'off' : '');
 const WX3 = { wSunny: 'zon', wPartly: 'weer/half-bewolkt', wCloud: 'wolk', wRain: 'weer/regen', wSnow: 'weer/sneeuw', wHail: 'weer/hagel', wWind: 'weer/wind', wStorm: 'weer/onweer', wStormW: 'weer/onweer', wFog: 'weer/mist', wNight: 'maan' };
 const gWx = (sym, cls = '') => I3(WX3[sym] || 'wolk', `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100"><use href="#${sym}"/></svg>`, cls);
-const SENS3 = (x) => I3({ leak: 'water', motion: x.on ? 'beweging' : 'beweging-inactief', door: x.on ? 'deur-open' : 'deur-dicht', window: x.on ? 'raam-open' : 'raam-dicht', smoke: x.alarm || (x.on && !x.warn) ? 'rookmelder-alarm' : x.warn || (x.bat != null && x.bat <= 20) ? 'rookmelder-waarschuwing' : 'rookmelder-ok' }[x.kind] || 'beweging-inactief', SENS_ICON(x), x.off ? 'off' : '');
+const SENS3 = (x) => I3({ leak: 'water', motion: x.on ? 'beweging' : 'beweging-inactief', door: x.on ? 'deur-open' : 'deur-dicht', window: x.on ? 'raam-open' : 'raam-dicht', smoke: x.alarm || (x.on && !x.warn) ? 'rookmelder-alarm' : x.warn || (x.bat != null && x.bat <= 10) ? 'rookmelder-waarschuwing' : 'rookmelder-ok' }[x.kind] || 'beweging-inactief', SENS_ICON(x), x.off ? 'off' : '');
 const HPICON3 = (on) => I3(on ? 'homepod-actief' : 'homepod-rust', HPICON(on));
 // v613: rolluik in de echte stand: open-plaatje met daarover het pantser uit het dicht-plaatje, zo ver omlaag geschoven als het rolluik dicht is (zoals rolluik.js van de gebruiker: kast 0-130 px, pantser 66-445 x 130-475 px, 316 px slag op 512)
 const gBlind = (p) => {
@@ -7758,7 +7758,7 @@ class ThuisCard extends HTMLElement {
     const na = (k) => !k || ['unavailable', 'unknown'].includes(S[k]?.state);
     const off = na(I.smoke), ls = I.lvl(I.smoke), lc = I.lvl(I.co), lh = I.lvl(I.heat), lv = Math.max(ls, lc, lh);
     const test = [I.smoke, I.co].some((k) => k && S[k]?.state === 'testing');
-    const bat = I.num(I.batL), batLow = (I.batH && S[I.batH].state === 'on') || (bat != null && bat <= 20);
+    const bat = I.num(I.batL), batLow = (I.batH && S[I.batH].state === 'on') || (bat != null && bat <= 10);
     const offline = I.online && S[I.online].state === 'off';
     const bad = (L) => L.filter((k) => S[k]?.state === 'on');
     const tBad = [...bad(I.tSens), ...bad(I.tAlarm), ...bad(I.tVoice), ...bad(I.tWifi)];
@@ -8374,7 +8374,7 @@ class ThuisCard extends HTMLElement {
       const kind = /smoke|rook|nest_protect|nest protect|topaz/.test(t) ? 'smoke' : /dimmer|tap.?dial|wall.?switch|wandschakelaar/.test(t) ? 'dimmer' : /button|knop|remote|afstandsbediening/.test(t) ? 'button'
         : /leak|water|lek/.test(t) ? 'water' : /motion|beweging|presence|aanwezig/.test(t) ? (/outdoor|buiten/.test(t) ? 'motionOut' : 'motion') : /deur|door(?!_window)|door$/.test(raw.toLowerCase()) ? 'door' : /raam|window|door.?window|contact/.test(t) ? 'window'
         : /temp|hmd|humid|klimaat|vocht/.test(t) ? 'temp' : /doorbell|deurbel/.test(t) ? 'bell' : /lock|slot/.test(t) ? 'lock' : 'other';
-      const low = na || (pct != null ? pct <= 20 : !!lowBin);
+      const low = na || (pct != null ? pct <= 10 : !!lowBin); // v639: aandacht vanaf 10% (was 20%)
       return { id, nm, area, pct, na, low, type, qty, kind };
     }).sort((p, q) => (p.na - q.na) || ((p.pct ?? (p.low ? 0 : 101)) - (q.pct ?? (q.low ? 0 : 101))) || p.nm.localeCompare(q.nm));
     this._bl = { h, t: Date.now(), v }; return v;
@@ -8393,11 +8393,11 @@ class ThuisCard extends HTMLElement {
     const B = this.$('batB'); if (!B) return;
     const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const L = this._batList(), low = L.filter((x) => x.low), ok = L.filter((x) => !x.low);
-    const col = (v) => v <= 10 ? '#FF6B6B' : v <= 20 ? '#F5A04A' : '#4fd07f';
+    const col = (v) => v <= 5 ? '#FF6B6B' : v <= 10 ? '#F5A04A' : '#4fd07f';
     const batSvg = (v) => `<svg class="btg" viewBox="0 0 34 17"><rect x="1" y="1" width="28" height="15" rx="4" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/><rect x="30.5" y="5.5" width="2.5" height="6" rx="1.2" fill="rgba(255,255,255,.4)"/>${v > 0 ? `<rect x="3.4" y="3.4" width="${Math.max(2, 23.2 * v / 100).toFixed(1)}" height="10.2" rx="2.2" fill="${col(v)}"/>` : ''}</svg>`;
     const IC = { smoke: 'rookmelder-ok', motion: 'batterij/beweging', motionOut: 'batterij/beweging-buiten', door: 'batterij/deur-raam', window: 'batterij/deur-raam', water: 'batterij/water', temp: 'batterij/temperatuur', bell: 'camera/deurbel', dimmer: 'batterij/dimmer', button: 'batterij/dimmer', lock: 'batterij/slot', other: 'meldingen/batterij-vol' };
     const row = (x) => {
-      const v = x.pct, cls = x.na ? 'na' : v == null ? (x.low ? 'o' : 'm') : v <= 10 ? 'r' : v <= 20 ? 'o' : 'm';
+      const v = x.pct, cls = x.na ? 'na' : v == null ? (x.low ? 'o' : 'm') : v <= 5 ? 'r' : v <= 10 ? 'o' : 'm';
       const big = x.na ? '—' : v == null ? (x.low ? 'Laag' : 'Goed') : `${Math.round(v)}%`;
       const cell = /aa|lr6|lr03|^\d?a$/i.test(x.type) ? '<span class="btaa"></span>' : '<span class="btcr"></span>';
       const ty = x.type ? `${cell}${x.qty}× ${esc(x.type)}` : '';
@@ -8426,7 +8426,7 @@ class ThuisCard extends HTMLElement {
         if (hid[key]) { delete hid[key]; try { localStorage.setItem('thuis-meldingen', JSON.stringify(hid)); } catch (er) { /* geen opslag */ } }
         return;
       }
-      // niet melden: rookmelders (eigen melding vanaf 20%), Hue-dimmers en -knoppen, deur- en raamsensoren
+      // niet melden: rookmelders (eigen melding vanaf 10%), Hue-dimmers en -knoppen, deur- en raamsensoren
       const d0 = D[e.device_id] || {}, dn = `${id} ${this._nm(id)} ${d0.name || ''} ${d0.name_by_user || ''} ${d0.model || ''}`;
       if (/dimmer|button|knop|smart_button|tap_dial|remote|afstandsbediening|door_window|deur|raam|window|contact|io_series|toothbrush|tandenborstel|watch|airpods/i.test(dn)) return;
       if (e.device_id && Object.keys(E).some((k) => E[k].device_id === e.device_id && (SMOKE_RE.test(k) || ['smoke', 'door', 'window', 'opening', 'garage_door'].includes(S[k]?.attributes.device_class)))) return;
@@ -8554,7 +8554,7 @@ class ThuisCard extends HTMLElement {
       if (x.alarm || x.warn) alarms.push({ ...x, room: rm.name, ri: rm.i });
       if (x.kind !== 'smoke') return;
       if (x.txt === 'Test bezig') notes.push({ id: x.id, key: 'test', t: 'Rookmelder test bezig', desc: `${rm.name} · de melder test zichzelf`, c: '#7cb6ff', ic: 'warn', i3: 'rookmelder-waarschuwing', svg: RIC.svg('smoke', 'on') });
-      if (x.bat != null && x.bat <= 20) notes.push({ id: x.id, key: 'bat', t: 'Rookmelder', desc: `Batterij bijna leeg · nog ${Math.round(x.bat)}% · ${rm.name}`, c: '#ffb340', ic: 'warn', i3: 'meldingen/batterij-leeg', svg: RIC.svg('battery', 'on', x.bat) });
+      if (x.bat != null && x.bat <= 10) notes.push({ id: x.id, key: 'bat', t: 'Rookmelder', desc: `Batterij bijna leeg · nog ${Math.round(x.bat)}% · ${rm.name}`, c: '#ffb340', ic: 'warn', i3: 'meldingen/batterij-leeg', svg: RIC.svg('battery', 'on', x.bat) });
     }));
     return { alarms, notes };
   }
