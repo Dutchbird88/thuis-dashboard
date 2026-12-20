@@ -241,6 +241,7 @@ Verdere regels:
 - Het afvalvenster toont 2 weken vooruit:
   - uit de afvalkalender als die er is, en anders de eerstvolgende datum per bak;
   - plus de groepen "Vandaag opgehaald" en "Zonder datum".
+- Afvalcheck ("Buiten gezet?" afvinken, tik op de bak of een knop) is besproken en niet gewenst (gebruiker, 20 december 2026: "Afval laten we zo"). Niet opnieuw voorstellen.
 
 **Laden (laadpaal Zaptec + auto BYD)**
 
