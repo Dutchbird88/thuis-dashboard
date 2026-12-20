@@ -511,6 +511,7 @@
 | v638 | Kamervenster: laadpaal als 3D-plaatje. |
 | v639 | Batterijmeldingen pas vanaf 10% (was 20%): pil, Onderhoud, batterijscherm en rookmelder. |
 | v640 | Vaatwasser als 3D-plaatje: wassen (bewegend), drogen, klaar, stil. |
+| v641 | Verjaardagkaart alleen bij "jarig" in de titel (niet meer bij "verjaardag"). |
 
 ## Volgende stappen
 

@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '640';
+const CARD_VERSION = '641';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -8114,8 +8114,8 @@ class ThuisCard extends HTMLElement {
     const box = this.$('bdc'); if (!box) return;
     const day0 = startOfDay(Date.now()), d1 = dayAdd(day0, 1), Y = new Date().getFullYear();
     const pd = (d) => (d.dateTime ? Date.parse(d.dateTime) : new Date(...d.date.split('-').map((x, i) => (i === 1 ? x - 1 : +x))).getTime());
-    const RE = /jarig|verjaardag|birthday|geburtstag/i;
-    const list = (this._events || []).filter((e) => { const st = pd(e.start), en = pd(e.end); return st < d1 && en > day0 && st >= day0 - DAY && (RE.test(e.summary || '') || RE.test(`${e.cal?.entity} ${e.cal?.name || ''} ${this._nm(e.cal?.entity) || ''}`)); })
+    const RE = /\bjarig\b/i; // v641 (gebruiker): alleen "jarig" in de titel, niet "verjaardag" (dat is vaak een feestje)
+    const list = (this._events || []).filter((e) => { const st = pd(e.start), en = pd(e.end); return st < d1 && en > day0 && st >= day0 - DAY && RE.test(e.summary || ''); })
       .map((e) => {
         const t = String(e.summary || '');
         const yr = t.match(/\b(19\d{2}|20\d{2})\b/), num = t.match(/\((\d{1,3})\)|wordt\s+(\d{1,3})/i);
