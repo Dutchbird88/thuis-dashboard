@@ -501,6 +501,7 @@
 | v628 | Telefoon: actief tabblad in het blauw van de HA-app (`#6CB5F7`). |
 | v629 | Auto: klimaat met status `unknown` telt als uit (stond ten onrechte op "aan"). |
 | v630 | Auto: vensters sluiten met omlaag vegen (de HA-app ververst niet meer). |
+| v631 | Thuis (telefoon): vaste regel Onderhoud · Batterijen onderaan, opent het batterijscherm. |
 
 ## Volgende stappen
 

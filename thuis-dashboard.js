@@ -2054,7 +2054,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '630';
+const CARD_VERSION = '631';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6032,7 +6032,7 @@ const CXSTYLE = `
 const HPSTYLE = `
 
 /* v367: wasmachinekaart (telefoon), het voorbeeld van de gebruiker nagemaakt: diep donkerblauw met schuine lichtinval rechtsboven; links icoon, "Wasmachine" (schuin), programma, groot de resterende tijd; rechts effen statuslabel + klokregel; balk over de hele breedte */
-.wx { display: none; }
+.wx { display: none; } .mond { display: none; }
 @media (max-width: 600px) {
   #was#was.was:has(.wx), #evc#evc.was:has(.wx), #dish#dish.was:has(.wx), #pic#pic.was:has(.wx), #oven#oven.was:has(.wx), .mstack > .was[data-k].was.was:has(> .wx) { padding: 12px 19px 10px 20px !important; border-radius: 20px !important; border: 1px solid rgba(115,155,215,.30) !important; background: linear-gradient(118deg, rgba(80,130,190,0) 68%, rgba(80,130,190,.16) 78%, rgba(80,130,190,0) 88%), radial-gradient(70% 110% at 100% 0%, rgba(36,70,106,.75), rgba(36,70,106,0) 65%), radial-gradient(50% 70% at 0% 0%, rgba(130,150,185,.06), rgba(130,150,185,0) 70%), linear-gradient(180deg, #101B2D 0%, #0f1a2b 45%, #0C1525 100%) !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   #was.was:has(.wx) > :not(.wx), #evc.was:has(.wx) > :not(.wx), #dish.was:has(.wx) > :not(.wx), #pic.was:has(.wx) > :not(.wx), #oven.was:has(.wx) > :not(.wx), .mstack > .was[data-k]:has(> .wx) > :not(.wx) { display: none !important; } /* v372: ook de kopie in het kamervenster */
@@ -6428,6 +6428,14 @@ const HPSTYLE = `
   :host(:not([data-th])) .lt.lb.on:not(.wol) .mi2 .i3:not(.bad) ~ .i3g { display: block; position: absolute; left: 50%; top: 50%; width: 47px; height: 47px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; background: radial-gradient(circle at 50% 38%, rgba(255,250,225,.95) 0, rgba(255,214,110,.45) 22%, transparent 46%); }
   /* v621: 3D-weericoon in de datumregel bovenaan (was nog het oude icoon) */
   :host(:not([data-th])) .mdate .i3:not(.bad) { width: 28px; height: 28px; margin: -2px 0; }
+  /* v631 (keuze A): regel Onderhoud onderaan Thuis */
+  :host(:not([data-th])) .mond:not(:empty) { display: block; }
+  .mondh { font-size: 18px; font-weight: 600; color: #E6ECF5; margin: 26px 2px 12px; }
+  .mondr { display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); cursor: pointer; }
+  .mondr:active { transform: scale(.98); }
+  .mondi { width: 44px; height: 44px; display: grid; place-items: center; } .mondi svg { width: 36px; height: 36px; } .mondi .i3.i3 { width: 42px !important; height: 42px !important; }
+  .mondr b { display: block; font-size: 17px; font-weight: 600; color: #F2F5FA; } .mondr > div > span { display: block; font-size: 15px; color: #9AA8BA; margin-top: 2px; } .mondr .o { color: #F5A04A; }
+  .mondc { width: 18px; height: 18px; color: #6b7a90; }
   /* v622 (keuze B): batterijscherm, gegroepeerd in Aandacht en In orde */
   .bthd { font-size: 13px; font-weight: 600; color: #8E9AAD; text-transform: uppercase; letter-spacing: .04em; margin: 6px 4px 8px; }
   .btc { background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); border-radius: 20px; margin-bottom: 16px; }
@@ -6572,6 +6580,7 @@ class ThuisCard extends HTMLElement {
               <div class="th mcvh"><span class="label">Rolluiken</span></div>
               <div class="covers" id="covers"></div>
             </div>
+            <div class="mond" id="mOnd"></div>
           </div>
 
           <div class="tcol">
@@ -6804,6 +6813,7 @@ class ThuisCard extends HTMLElement {
     this._updWaste();
     this._alignMrow();
     this._updPills();
+    this._updOnd();
     this._updPicnic();
     this._updFlight();
     this._updMedia();
@@ -8354,6 +8364,16 @@ class ThuisCard extends HTMLElement {
       return { id, nm, area, pct, na, low, type, qty, kind };
     }).sort((p, q) => (p.na - q.na) || ((p.pct ?? (p.low ? 0 : 101)) - (q.pct ?? (q.low ? 0 : 101))) || p.nm.localeCompare(q.nm));
     this._bl = { h, t: Date.now(), v }; return v;
+  }
+  // v631 (keuze A): vaste regel Onderhoud · Batterijen onderaan Thuis (telefoon), tik = batterijscherm
+  _updOnd() {
+    const el = this.$('mOnd'); if (!el) return;
+    const bt = this.$('bedTile'); if (bt && el.previousElementSibling !== bt) bt.after(el); // de telefoon verplaatst Bediening; Onderhoud komt er direct onder
+    const L = this._kmode || !this._mq?.matches ? [] : this._batList(), low = L.filter((x) => x.low), nl = low.filter((x) => !x.na).length;
+    const sub = !L.length ? '' : low.length ? `<span class="o">${nl ? `${nl} bijna leeg` : ''}${nl && low.length > nl ? ' · ' : ''}${low.length > nl ? `${low.length - nl} niet bereikbaar` : ''}</span>` : `${L.length} ${L.length === 1 ? 'apparaat' : 'apparaten'} · alles in orde`;
+    const h = !L.length ? '' : `<div class="mondh">Onderhoud</div><div class="mondr" role="button"><span class="mondi">${I3(low.length ? 'meldingen/batterij-leeg' : 'meldingen/batterij-vol', RIC.svg('battery', 'on', low.length ? 10 : 90))}</span><div><b>Batterijen</b><span>${sub}</span></div><svg class="mondc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg></div>`;
+    if (el._h === h) return; el._h = h; el.innerHTML = h;
+    el.querySelector('.mondr')?.addEventListener('click', () => this._openSheet('bat'));
   }
   _updBatSheet() {
     const B = this.$('batB'); if (!B) return;
