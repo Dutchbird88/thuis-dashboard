@@ -662,6 +662,9 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .mpanels .panel::after { z-index: 1; opacity: calc(var(--p) * .85); mix-blend-mode: normal; }
   .znu .mpanels .panel .pn { top: 7px; left: 8px; z-index: 2; font-size: 10.5px; font-weight: 700; color: #cfd8e6; }
   .znu .mpanels .panel .pw { top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  /* v633 (keuze B): panelen groter, liggend 3 per rij over de hele breedte; staand even groot (zelfde paneel, gedraaid), links uitgelijnd */
+  .znu .mpanels .mpg { gap: 10px; } .znu .mpanels .mpg.pt { grid-template-columns: repeat(auto-fill, calc((100% - 20px) / 3 / 1.652)); } .znu .mpanels .mpg.ls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .znu .mpanels .panel .pw { font-size: 16px; } .znu .mpanels .panel .pn { font-size: 12px; }
   /* v632 (keuze B): antraciet panelen van de gebruiker (icons/zon/paneel-staand|liggend.png); warm licht van binnenuit naar de opbrengst (--p), alleen binnen de vorm van het paneel */
   .znu .mpanels .panel .pim, .znu .mpanels .panel .pgl { display: none; }
   :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad]) { background: none; padding: 0; border-radius: 0; overflow: visible; box-shadow: none; }
@@ -2063,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '632';
+const CARD_VERSION = '633';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],

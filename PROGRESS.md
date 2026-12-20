@@ -503,6 +503,7 @@
 | v630 | Auto: vensters sluiten met omlaag vegen (de HA-app ververst niet meer). |
 | v631 | Thuis (telefoon): vaste regel Onderhoud · Batterijen onderaan, opent het batterijscherm. |
 | v632 | Zon (telefoon): antraciet panelen met warm licht van binnenuit naar de opbrengst. |
+| v633 | Zon (telefoon): panelen groter, staand en liggend even groot. |
 
 ## Volgende stappen
 
