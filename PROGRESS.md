@@ -507,6 +507,7 @@
 | v634 | Thuis: ruimte rond Onderhoud gelijk aan Rolluiken, kaart even hoog als de tegels. |
 | v635 | Camera-icoon: UniFi G4 Pro; een deurbel houdt het deurbel-icoon. |
 | v636 | Kamervenster: camerapil toont de laatste echte detectie uit de geschiedenis (geen spook-"Aangebeld" na een herstart). |
+| v637 | Kamervenster: deurbelpil toont alleen aanbellen. |
 
 ## Volgende stappen
 
