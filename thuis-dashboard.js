@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '639';
+const CARD_VERSION = '640';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -8217,20 +8217,22 @@ class ThuisCard extends HTMLElement {
       if (done && (door?.state === 'open' || (door && Date.parse(door.last_changed) > done.at) || Date.now() - done.at > 12 * HOUR)) save(done = null);
       // v336: zachte stoomwolkjes achter de kaart tijdens het afwassen (telefoon, keuze A); vaste posities zodat de kaart niet steeds opnieuw wordt opgebouwd
       const vx = (k, icon, pill, sub, big, line, pc) => wxCardH('Vaatwasser', icon, k, pill, sub, big, line, pc); // v370: telefoonkaart
+      // v640: vaatwasser als 3D-plaatje met animatie (vaatwasser/stil|drogen|klaar.png en wassen.webp (bewegend) in de iconenmap); drogen = laatste 20% van het programma
+      const V3 = (k, svg) => I3(`vaatwasser/${k === 'wassen' ? 'wassen.webp' : k}`, svg, 'wx3');
       const disp = dl != null ? (dl >= 60 ? `${Math.floor(dl / 60)}:${String(Math.round(dl % 60)).padStart(2, '0')}` : `${Math.round(dl)}′`) : '';
       const steam = `<div class="wst">${[[6, 6.4, 0.6], [26, 7.6, 3.3], [46, 5.8, 1.9], [66, 7.0, 4.8], [84, 6.6, 2.7]].map(([x, d, l]) => `<i style="left:${x}%;animation-duration:${d}s;animation-delay:-${l}s"></i>`).join('')}</div>`;
       if (ds === 'run') put(dBox, 'dish run steam', steam + block(dishSvg(true), 'Vaatwasser', dl != null ? dur(dl) : '—', 'Bezig', `${dp}${dpct != null ? ` · ${fmt(dpct)}%` : ''}<br>${de ? `klaar ${de}` : ''}`, dpct ?? 0, chips)
-        + vx('run', VXN(true, disp), 'Afwassen', dp, dl != null ? `${wxDur(dl)}<small>resterend</small>` : '', de ? `${WXI.clock}Klaar ${de}` : '', dpct ?? 0));
+        + vx('run', V3(dpct != null && dpct >= 80 ? 'drogen' : 'wassen', VXN(true, disp)), 'Afwassen', dp, dl != null ? `${wxDur(dl)}<small>resterend</small>` : '', de ? `${WXI.clock}Klaar ${de}` : '', dpct ?? 0));
       else if (ds === 'delayedstart') put(dBox, 'dish run', block(dishSvg(false), 'Vaatwasser', 'Gepland', 'Uitgesteld', `${dp}<br>${de ? `klaar ${de}` : ''}`, null, chips)
-        + vx('plan', VXN(false), 'Gepland', dp || 'Programma gekozen', '', de ? `${WXI.clock}Klaar ${de}` : '', null));
+        + vx('plan', V3('stil', VXN(false)), 'Gepland', dp || 'Programma gekozen', '', de ? `${WXI.clock}Klaar ${de}` : '', null));
       else if (ds === 'pause') put(dBox, 'dish run', block(dishSvg(false), 'Vaatwasser', dl != null ? dur(dl) : '—', 'Gepauzeerd', `${dp}<br>${de ? `klaar ${de}` : ''}`, dpct ?? 0)
-        + vx('run', VXN(false, disp), 'Gepauzeerd', dp, dl != null ? `${wxDur(dl)}<small>resterend</small>` : '', de ? `${WXI.clock}Klaar ${de}` : '', dpct ?? 0));
+        + vx('run', V3('stil', VXN(false, disp)), 'Gepauzeerd', dp, dl != null ? `${wxDur(dl)}<small>resterend</small>` : '', de ? `${WXI.clock}Klaar ${de}` : '', dpct ?? 0));
       else if (done) put(dBox, 'done', block(dishSvg(false), 'Vaat is klaar', done.end, 'Klaar', 'deur nog dicht —<br>laat de stoom eruit', 100)
-        + vx('ok', VXN(false), `${WXI.check}Deur nog dicht`, dp || prog(`select.${d}_geselecteerd_programma`, DISH_PROG) || 'Vaat is klaar', 'Klaar', `${WXI.clock}Sinds ${done.end}`, 100));
+        + vx('ok', V3('klaar', VXN(false)), `${WXI.check}Deur nog dicht`, dp || prog(`select.${d}_geselecteerd_programma`, DISH_PROG) || 'Vaat is klaar', 'Klaar', `${WXI.clock}Sinds ${done.end}`, 100));
       else if (['actionrequired', 'error'].includes(ds)) put(dBox, 'bad', block(dishSvg(false), 'Vaatwasser', '', ds === 'error' ? 'Storing' : 'Actie nodig', 'controleer de machine', null)
-        + vx('warn', VXN(false, '', true), `${WXI.warn}${ds === 'error' ? 'Storing' : 'Actie nodig'}`, 'Controleer de vaatwasser', '', '<b>Bekijk details →</b>', null));
+        + vx('warn', V3('stil', VXN(false, '', true)), `${WXI.warn}${ds === 'error' ? 'Storing' : 'Actie nodig'}`, 'Controleer de vaatwasser', '', '<b>Bekijk details →</b>', null));
       else if (st(`switch.${d}_inschakelen`) === 'on') put(dBox, 'ready', block(dishSvg(false), 'Vaatwasser', prog(`select.${d}_geselecteerd_programma`, DISH_PROG) || '—', 'Aan', prog(`select.${d}_geselecteerd_programma`, DISH_PROG) ? 'klaar om te starten' : 'geen programma gekozen', null)
-        + vx('off', VXN(false), 'Aan', prog(`select.${d}_geselecteerd_programma`, DISH_PROG) || 'Geen programma gekozen', '', '', null));
+        + vx('off', V3('stil', VXN(false)), 'Aan', prog(`select.${d}_geselecteerd_programma`, DISH_PROG) || 'Geen programma gekozen', '', '', null));
       else put(dBox, '', '');
       this._wxFit(dBox);
     }
