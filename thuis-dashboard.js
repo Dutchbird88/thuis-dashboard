@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '637';
+const CARD_VERSION = '638';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6448,6 +6448,8 @@ const HPSTYLE = `
   .mondi { width: 44px; height: 44px; display: grid; place-items: center; } .mondi svg { width: 36px; height: 36px; } .mondi .i3.i3 { width: 42px !important; height: 42px !important; }
   .mondr b { display: block; font-size: 17px; font-weight: 600; color: #F2F5FA; } .mondr > div > span { display: block; font-size: 15px; color: #9AA8BA; margin-top: 2px; } .mondr .o { color: #F5A04A; }
   .mondc { width: 18px; height: 18px; color: #6b7a90; }
+  /* v638: laadpaal in het kamervenster (niet aangesloten) als 3D-plaatje van de gebruiker (auto/laadpaal) */
+  :host(:not([data-th])) .evsec .evoff .i3.xi3:not(.bad) { width: 70px; height: 78px; margin: -3px 2px -3px 0; flex: none; }
   /* v622 (keuze B): batterijscherm, gegroepeerd in Aandacht en In orde */
   .bthd { font-size: 13px; font-weight: 600; color: #8E9AAD; text-transform: uppercase; letter-spacing: .04em; margin: 6px 4px 8px; }
   .btc { background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); border-radius: 20px; margin-bottom: 16px; }
@@ -8483,7 +8485,7 @@ class ThuisCard extends HTMLElement {
       const on = S[c.charger_online], fw = S[c.charger_firmware];
       const hl = `<div class="evh">${on ? `<span><i style="background:${on.state === 'on' ? '#3ddc97' : '#ff6b5e'}"></i>${on.state === 'on' ? 'online' : 'offline'}</span>` : ''}${fw ? `<span>firmware <b${fw.state === 'on' ? ' style="color:var(--sun)"' : ''}>${fw.state === 'on' ? 'update' : 'actueel'}</b></span>` : ''}</div>`;
       card = `<div class="was xchg evwait evoff"><div class="xr"><div class="xl"><div class="xh"><div><b>Niet aangesloten</b></div></div>${hl}</div>
-        <svg class="xi xo" viewBox="140 0 46 74"><rect x="148" y="6" width="32" height="50" rx="10" fill="url(#g-white)"/><rect x="155.5" y="14" width="17" height="6.5" rx="3.2" fill="#8a94a6"/><circle cx="163" cy="37" r="5.5" fill="url(#g-metal)"/><rect x="158" y="56" width="10" height="14" rx="3" fill="url(#g-metal)"/><path d="M163 42c0 14 2 22-6 26" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/></svg></div></div>`;
+        ${I3('auto/laadpaal', `<svg class="xi xo" viewBox="140 0 46 74"><rect x="148" y="6" width="32" height="50" rx="10" fill="url(#g-white)"/><rect x="155.5" y="14" width="17" height="6.5" rx="3.2" fill="#8a94a6"/><circle cx="163" cy="37" r="5.5" fill="url(#g-metal)"/><rect x="158" y="56" width="10" height="14" rx="3" fill="url(#g-metal)"/><path d="M163 42c0 14 2 22-6 26" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/></svg>`, 'xi3')}</div></div>`;
     }
     const dis = st.plugged ? '' : ' disabled', B = (a, l, ic, on) => `<button data-a="${a}" class="${on ? 'on' : ''}"${dis}><svg viewBox="0 0 24 24">${ic}</svg><span>${l}</span></button>`;
     if (this._evErr && st.charging) this._evErr = null;

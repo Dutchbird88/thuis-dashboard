@@ -508,6 +508,7 @@
 | v635 | Camera-icoon: UniFi G4 Pro; een deurbel houdt het deurbel-icoon. |
 | v636 | Kamervenster: camerapil toont de laatste echte detectie uit de geschiedenis (geen spook-"Aangebeld" na een herstart). |
 | v637 | Kamervenster: deurbelpil toont alleen aanbellen. |
+| v638 | Kamervenster: laadpaal als 3D-plaatje. |
 
 ## Volgende stappen
 
