@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '633';
+const CARD_VERSION = '634';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6442,8 +6442,8 @@ const HPSTYLE = `
   :host(:not([data-th])) .mdate .i3:not(.bad) { width: 28px; height: 28px; margin: -2px 0; }
   /* v631 (keuze A): regel Onderhoud onderaan Thuis */
   :host(:not([data-th])) .mond:not(:empty) { display: block; }
-  .mondh { font-size: 18px; font-weight: 600; color: #E6ECF5; margin: 26px 2px 12px; }
-  .mondr { display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); cursor: pointer; }
+  .mondh { font-size: 18px; font-weight: 600; color: #E6ECF5; margin: 10px 2px 10px; } /* v634: zelfde ruimte als boven Rolluiken (22 px incl. de ruimte tussen de blokken) */
+  .mondr { display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 14px; align-items: center; padding: 10px 16px; border-radius: 20px; background: linear-gradient(180deg, #132036, #0f1828); border: 1px solid rgba(130,170,255,.11); cursor: pointer; }
   .mondr:active { transform: scale(.98); }
   .mondi { width: 44px; height: 44px; display: grid; place-items: center; } .mondi svg { width: 36px; height: 36px; } .mondi .i3.i3 { width: 42px !important; height: 42px !important; }
   .mondr b { display: block; font-size: 17px; font-weight: 600; color: #F2F5FA; } .mondr > div > span { display: block; font-size: 15px; color: #9AA8BA; margin-top: 2px; } .mondr .o { color: #F5A04A; }

@@ -504,6 +504,7 @@
 | v631 | Thuis (telefoon): vaste regel Onderhoud · Batterijen onderaan, opent het batterijscherm. |
 | v632 | Zon (telefoon): antraciet panelen met warm licht van binnenuit naar de opbrengst. |
 | v633 | Zon (telefoon): panelen groter, staand en liggend even groot. |
+| v634 | Thuis: ruimte rond Onderhoud gelijk aan Rolluiken, kaart even hoog als de tegels. |
 
 ## Volgende stappen
 
