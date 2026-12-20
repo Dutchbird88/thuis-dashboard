@@ -662,6 +662,15 @@ h1 svg:not(.hi) { width: 30px; height: 30px; stroke: var(--sun); fill: none; str
   .znu .mpanels .panel::after { z-index: 1; opacity: calc(var(--p) * .85); mix-blend-mode: normal; }
   .znu .mpanels .panel .pn { top: 7px; left: 8px; z-index: 2; font-size: 10.5px; font-weight: 700; color: #cfd8e6; }
   .znu .mpanels .panel .pw { top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  /* v632 (keuze B): antraciet panelen van de gebruiker (icons/zon/paneel-staand|liggend.png); warm licht van binnenuit naar de opbrengst (--p), alleen binnen de vorm van het paneel */
+  .znu .mpanels .panel .pim, .znu .mpanels .panel .pgl { display: none; }
+  :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad]) { background: none; padding: 0; border-radius: 0; overflow: visible; box-shadow: none; }
+  :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad])::before, :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad])::after { display: none; }
+  :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad]) .pim { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad]) .pgl { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,236,190,.95), rgba(255,180,70,.55) 45%, rgba(255,140,40,.15) 80%); opacity: calc(var(--p) * .75); mix-blend-mode: screen; transition: opacity 1s; }
+  :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad]) .pn { top: 8%; left: 13%; }
+  :host(:not([data-th])) .znu .mpanels .mpg.ls .panel.p3 .pn { top: 11%; left: 9%; }
+  :host(:not([data-th])) .znu .mpanels .panel.p3:not([data-bad]) .pw { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
   .znu .minv.mob { display: flex; justify-content: space-between; align-items: center; margin: 12px -14px -12px; padding: 11px 14px; border-top: 1px solid rgba(130,170,255,.12); font-size: 13px; color: var(--muted); cursor: pointer; }
   .znu .minv .chev { font-size: 17px; transition: transform .2s; } .znu.mdet .minv .chev { transform: rotate(90deg); }
   .znu .minv .ist { display: none; align-items: center; gap: 7px; color: var(--text); font-weight: 500; } .znu .minv.hasst .ist { display: inline-flex; } .znu .minv.hasst .chev { display: none; }
@@ -1130,7 +1139,7 @@ class ZonnepanelenCard extends HTMLElement {
           <div class="tile s12 tpan">
             <div class="th"><span class="label"><span class="dl">Panelen &amp; omvormers</span><span class="ml">Panelen</span></span><span class="aside dl" id="panelsNote"></span><span class="aside ml" id="mPanSum"></span></div>
             <div class="alert" id="alert" hidden></div>
-            <div class="mpanels mob" style="--mc:${Math.min(6, Math.max(1, ...Object.values(sides).map((v) => v.flatMap((i) => i.panels).length)))}">${Object.entries(sides).sort((a, b) => Math.min(...a[1].map(first)) - Math.min(...b[1].map(first))).map(([sd, invs]) => `<div class="mside">${c.sides[sd] || sd}</div>${(() => { const n = invs.flatMap((inv) => inv.panels).length, ls = /^(liggend|landscape|l)$/i.test(String((c.panel_orientation || {})[sd] || '')); return `<div class="mpg ${ls ? 'ls' : 'pt'}" style="--mc:${ls ? 4 : 6}">`; })()}${invs.flatMap((inv) => inv.panels).sort((a, b) => a.n - b.n).map((p) => `<div class="panel" data-mp="${p.entity}" data-e="${p.entity}"><div class="pn">${p.n}</div><div class="pw num">—</div></div>`).join('')}</div>`).join('')}</div>
+            <div class="mpanels mob" style="--mc:${Math.min(6, Math.max(1, ...Object.values(sides).map((v) => v.flatMap((i) => i.panels).length)))}">${Object.entries(sides).sort((a, b) => Math.min(...a[1].map(first)) - Math.min(...b[1].map(first))).map(([sd, invs]) => { const ls = /^(liggend|landscape|l)$/i.test(String((c.panel_orientation || {})[sd] || '')), pim = ICO3 ? `${ICO3}/zon/paneel-${ls ? 'liggend' : 'staand'}.png` : ''; return `<div class="mside">${c.sides[sd] || sd}</div><div class="mpg ${ls ? 'ls' : 'pt'}" style="--mc:${ls ? 4 : 6}">${invs.flatMap((inv) => inv.panels).sort((a, b) => a.n - b.n).map((p) => `<div class="panel${pim ? ' p3' : ''}" data-mp="${p.entity}" data-e="${p.entity}">${pim ? `<img class="pim" src="${pim}" alt="" onerror="this.parentNode.dataset.bad=1"><span class="pgl" style="--m:url('${pim}')"></span>` : ''}<div class="pct" style="display:contents"><div class="pn">${p.n}</div><div class="pw num">—</div></div></div>`).join('')}</div>`; }).join('')}</div>
             <div class="minv mob" id="mInv"><span>Omvormers<span id="mInvT"></span></span><span class="chev">›</span><span class="ist" id="mIst"><i></i><span></span></span></div>
             <div class="sides">${sidesHtml}</div>
           </div>
@@ -1533,8 +1542,8 @@ class ZonnepanelenCard extends HTMLElement {
     let tot = 0; const temps = [];
     this.shadowRoot.querySelectorAll('[data-mp]').forEach((m) => {
       const d = this.shadowRoot.querySelector(`[data-panel="${m.dataset.mp}"]`); if (!d) return;
-      if (m.innerHTML !== d.innerHTML) m.innerHTML = d.innerHTML;
-      m.className = d.className; m.style.setProperty('--p', d.style.getPropertyValue('--p'));
+      const ct = m.querySelector('.pct') || m; if (ct.innerHTML !== d.innerHTML) ct.innerHTML = d.innerHTML; // v632: plaatje en gloed (p3) blijven staan
+      m._p3 ??= m.classList.contains('p3'); m.className = d.className + (m._p3 ? ' p3' : ''); m.style.setProperty('--p', d.style.getPropertyValue('--p'));
       tot += this._power(m.dataset.mp) || 0;
     });
     for (const inv of c.inverters) { const t = this._num(inv.temp); if (t != null) temps.push(t); }
@@ -2054,7 +2063,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '631';
+const CARD_VERSION = '632';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],

@@ -502,6 +502,7 @@
 | v629 | Auto: klimaat met status `unknown` telt als uit (stond ten onrechte op "aan"). |
 | v630 | Auto: vensters sluiten met omlaag vegen (de HA-app ververst niet meer). |
 | v631 | Thuis (telefoon): vaste regel Onderhoud · Batterijen onderaan, opent het batterijscherm. |
+| v632 | Zon (telefoon): antraciet panelen met warm licht van binnenuit naar de opbrengst. |
 
 ## Volgende stappen
 
