@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '635';
+const CARD_VERSION = '636';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -10275,7 +10275,12 @@ class ThuisCard extends HTMLElement {
           .map((k) => { const m = KIND.find(([re]) => re.test(k)); return m ? { k, lb: m[1], on: S[k].state === 'on', t: Date.parse(S[k].last_changed) || 0, pr: KIND.indexOf(m) } : null; }).filter(Boolean);
         const cur = det.filter((x) => x.on).sort((p, q) => p.pr - q.pr)[0];
         const last = det.sort((p, q) => (q.t - p.t) || (p.pr - q.pr))[0];
-        return { id, nm: dv.name_by_user || dv.name || this._nm(id) || 'Camera', on: !!cur, txt: cur ? `${cur.lb} nu` : last ? `${last.lb} · ${relTime(last.t)}` : 'Geen detectie' };
+        // v636: laatste detectie uit de geschiedenis (_cxLoad, echte aan-momenten); last_changed verspringt ook bij een herstart of herverbinding ("Aangebeld" zonder aanbellen)
+        const csig = this._cxSensors(id).map((x) => S[x.k]?.last_changed).join('|');
+        if (this._mq?.matches && this._cxC?.[id]?.sig !== csig && Date.now() - ((this._cxLd ||= {})[id] || 0) > 15000) { this._cxLd[id] = Date.now(); this._cxLoad(id).catch(() => {}); } // nieuwe detectie: geschiedenis verversen
+        const hev = this._cxC?.[id]?.ev, he = hev && !this._cxC[id].err ? hev[0] : undefined;
+        const txt = cur ? `${cur.lb} nu` : he ? `${he.lb} · ${relTime(he.t)}` : hev && !this._cxC[id].err ? 'Geen detectie' : last ? `${last.lb} · ${relTime(last.t)}` : 'Geen detectie';
+        return { id, nm: dv.name_by_user || dv.name || this._nm(id) || 'Camera', on: !!cur, txt };
       });
       const speakers = this._spkDedupe((r.speakers || []).filter((id) => S[id]));
       return { i, r, name: r.name, floor: r.floor || '', icon: r.icon, lights, on, covers, temp, hum, heat, apps, offApps, scenes, sensors, plugs, cams, speakers, wol: r.wol || [] };
