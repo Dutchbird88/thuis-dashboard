@@ -513,6 +513,7 @@
 | v640 | Vaatwasser als 3D-plaatje: wassen (bewegend), drogen, klaar, stil. |
 | v641 | Verjaardagkaart alleen bij "jarig" in de titel (niet meer bij "verjaardag"). |
 | v642 | Kleuren van wat aan staat duidelijker (keuze B): Bediening, rolluiken, pillen, Kamers en de apparaatkaarten. |
+| v643 | Apparaatkaarten: alleen de kaart Klaar/Gereed gekleurd, actieve kaarten weer neutraal. |
 
 ## Volgende stappen
 
