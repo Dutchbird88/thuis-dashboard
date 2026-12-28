@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '645';
+const CARD_VERSION = '646';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -5690,6 +5690,7 @@ const WXN = (() => {
 })();
 // v366/v370: telefoonkaart voor wasmachine en vaatwasser (één indeling voor alle standen); sub = programma, big = resterende tijd, rechts statuslabel + regel, balk alleen bij pc != null
 // v371: resterende tijd op de telefoonkaart: '45 min', '1 u' of '1 u 05' (niet '1:00', dat leest als 1 minuut)
+const CALSVG = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const wxDur = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} u${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}` : `${m} min`; };
 // v374: Picnic-afbeelding (eigen plaatje uit agenda_icons of /local/picnic.png); lukt laden niet, dan een getekend busje
 const PTRUCK = '<svg class="ptk" viewBox="0 0 120 80"><rect x="6" y="14" width="66" height="44" rx="6" fill="#f4f1ea"/><rect x="18" y="24" width="20" height="20" rx="3" fill="#d6363b"/><path d="M72 28h20l14 16v14H72z" fill="#f4f1ea"/><path d="M76 32h14l10 12H76z" fill="#2a3346"/><rect x="72" y="50" width="34" height="8" fill="#1d2433"/><circle cx="26" cy="60" r="8" fill="#2a2f3a"/><circle cx="26" cy="60" r="3.2" fill="#9aa3b2"/><circle cx="88" cy="60" r="8" fill="#2a2f3a"/><circle cx="88" cy="60" r="3.2" fill="#9aa3b2"/><rect x="4" y="66" width="104" height="4" rx="2" fill="#5aa04a" opacity=".8"/></svg>';
@@ -5908,6 +5909,9 @@ const KSTYLE = `
 .atl { position: relative; } .atl::before { content: ''; position: absolute; left: 21px; top: 30px; bottom: 14px; width: 2px; background: rgba(130,170,255,.12); }
 .pev.aev { align-items: center; } .pev.aev.ap { align-items: flex-start; } .aev.ap .aic { padding-top: 1px; } .pev.aev::after { display: none; } .aev .aic { width: 38px; display: grid; place-items: center; position: relative; z-index: 1; flex: none; } .aev .pav { width: 36px; height: 36px; }
 .adot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--bg, #0a111d), 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); display: block; }
+.dpw { display: flex; justify-content: center; gap: 10px; margin: 18px 0 8px; } .dpw:empty { display: none; }
+.dpick { all: unset; position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 12px 20px; border-radius: 16px; background: rgba(255,255,255,.12); border: .5px solid rgba(255,255,255,.22); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.dpick svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; } .dpick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; padding: 0; margin: 0; -webkit-appearance: none; appearance: none; }
 .aev time { font-size: 12.5px; color: rgba(255,255,255,.5); white-space: nowrap; }
 .kpre .fi { width: 24px; height: 24px; fill: currentColor; display: block; }
 .kspills { display: flex; gap: 8px; overflow-x: auto; margin: 14px -16px 0; padding: 2px 16px 4px; scrollbar-width: none; } .kspills::-webkit-scrollbar { display: none; }
@@ -9529,9 +9533,9 @@ class ThuisCard extends HTMLElement {
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Afval</b><span>Komende twee weken</span></div><div id="wsB"><div class="hnone">Laden…</div></div>`;
       setTimeout(() => this._wasteSheet(), 0);
     } else if (kind === 'ppl') {
-      this._cvHist = false; this._pplMapEl = null;
+      this._cvHist = false; this._pplMapEl = null; this._pplDay = 0;
       body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Activiteiten</b><span id="pplS"></span></div>
-        <div class="pmap" id="pplMap"><div class="hnone">Kaart laden…</div></div><div class="pwho" id="pplWho"></div><div class="atlh"><b>Tijdlijn</b><span>laatste 7 dagen</span></div><div id="pplTl"><div class="hnone">Laden…</div></div>`;
+        <div class="pmap" id="pplMap"><div class="hnone">Kaart laden…</div></div><div class="pwho" id="pplWho"></div><div class="atlh" id="pplTh"><b>Vandaag</b><span></span></div><div id="pplTl"><div class="hnone">Laden…</div></div><div class="dpw" id="pplPick"></div>`;
       const pm = this.$('pplMap'); pm.addEventListener('touchmove', (e) => { e.stopPropagation(); if (e.cancelable && e.touches.length === 1 && !e.target.closest?.('ha-map, .leaflet-container, canvas')) e.preventDefault(); }, { passive: false });
       setTimeout(() => { this._pplMap(); this._pplLog(); }, 0);
     } else if (kind === 'room') {
@@ -10666,56 +10670,103 @@ class ThuisCard extends HTMLElement {
     clearTimeout(this._pplPicT);
     if (this._sheet === 'ppl' && this._pplMapEl === el) this._pplPicT = setTimeout(() => this._pplMarkers(tries + 1), found ? 1500 : 250);
   }
-  // v644 (Activiteiten, mockup akkoord): tijdlijn van 7 dagen met komen en gaan (profielfoto) en stippen voor aanbellen/pakket, apparaat klaar,
-  // auto laden, deur/raam langer dan 3 min open en alarmen; zonder filterpillen, alleen wat telt
+  // v644 (Activiteiten, mockup akkoord): tijdlijn met komen en gaan (profielfoto) en stippen voor aanbellen/pakket, apparaat klaar,
+  // auto laden, deuren, ramen (≥ 3 min), rolluiken en alarmen; zonder filterpillen. v646 (variant A): één dag (`_pplDay`, 0 = vandaag),
+  // onderaan "Andere dag kiezen" (datumkiezer van het systeem); deuren elke keer (binnen 10 min samengevoegd), rolluiken per groep met wie
   async _pplLog() {
     const c = this._config, S = this._hass.states, ps = this._pplList(), box = this.$('pplTl'); if (!box) return;
-    const now = Date.now(), from = new Date(now - 7 * DAY).toISOString();
+    const now = Date.now(), back = this._pplDay || 0, d0 = dayAdd(startOfDay(now), -back), d1 = Math.min(dayAdd(d0, 1), now);
+    const ymd = (t) => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    const head = this.$('pplTh');
+    if (head) { const dl = new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+      head.innerHTML = `<b>${back === 0 ? 'Vandaag' : back === 1 ? 'Gisteren' : dl.charAt(0).toUpperCase() + dl.slice(1)}</b><span>${back <= 1 ? dl : ''}</span>`; }
+    const pick = this.$('pplPick');
+    if (pick) {
+      pick.innerHTML = `<label class="dpick">${CALSVG}Andere dag kiezen<input type="date" id="pplDate" max="${ymd(now)}" min="${ymd(dayAdd(startOfDay(now), -60))}" value="${ymd(d0)}" aria-label="Dag kiezen"></label>${back ? '<button class="dpick dtd" id="pplToday">Vandaag</button>' : ''}`;
+      const inp = this.$('pplDate'), go = (n) => { if (n === this._pplDay) return; this._pplDay = n; box.innerHTML = '<div class="hnone">Laden…</div>'; this._pplLog(); };
+      inp.onchange = () => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(inp.value || ''); if (!m) return; const t = new Date(+m[1], m[2] - 1, +m[3]).getTime(); go(Math.max(0, Math.round((startOfDay(now) - t) / DAY))); };
+      const td = this.$('pplToday'); if (td) td.onclick = () => go(0);
+    }
     const byId = Object.fromEntries(ps.map((p) => [p.entity, p]));
-    const kind = {}, add = (id, k) => { if (id && S[id]) kind[id] = k; };
+    const kind = {}, camOf = {}, add = (id, k) => { if (id && S[id]) kind[id] = k; };
     ps.forEach((p) => add(p.entity, 'p'));
-    try { this._cameraIds().forEach((cam) => this._cxSensors(cam).forEach((x) => { if (x.kind === 'bell' || x.kind === 'box') { add(x.k, x.kind); kind[x.k + '#cam'] = cam; } })); } catch (e) { /* geen camera's */ }
+    try { this._cameraIds().forEach((cam) => this._cxSensors(cam).forEach((x) => { if (x.kind === 'bell' || x.kind === 'box') { add(x.k, x.kind); camOf[x.k] = cam; } })); } catch (e) { /* geen camera's */ }
     add(c.washer, 'wash'); if (c.dishwasher) add(`sensor.${c.dishwasher}_status`, 'dish'); add(c.car_charging, 'car');
+    let covers = []; try { covers = this._rlList().map((x) => x.id); } catch (e) { /* geen rolluiken */ }
+    covers.forEach((id) => add(id, 'cv'));
     Object.keys(S).forEach((id) => {
       if (!id.startsWith('binary_sensor.')) return; const dc = S[id].attributes.device_class;
-      if (['door', 'window', 'garage_door'].includes(dc) && !/byd|auto|car|seal/i.test(id)) add(id, 'door');
+      if (/byd|auto|car|seal/i.test(id) && ['door', 'window'].includes(dc)) return;
+      if (dc === 'door' || dc === 'garage_door') add(id, 'door');
+      else if (dc === 'window') add(id, 'win');
       else if (dc === 'moisture' || dc === 'smoke' || SMOKE_RE.test(id)) add(id, 'alarm');
     });
-    const ids = Object.keys(kind).filter((k) => !k.includes('#')); if (!ids.length) { box.innerHTML = '<div class="hnone">Geen activiteiten in de afgelopen 7 dagen</div>'; return; }
-    const log = await this._hass.callApi('GET', `logbook/${from}?entity=${ids.join(',')}&end_time=${encodeURIComponent(new Date(now).toISOString())}`).catch(() => []);
-    if (this._sheet !== 'ppl' || !this.$('pplTl')) return;
+    const ids = Object.keys(kind);
+    const empty = '<div class="hnone">Geen activiteiten op deze dag</div>';
+    if (!ids.length) { box.innerHTML = empty; return; }
+    const q0 = new Date(d0 - 6 * 3600000).toISOString(), q1 = new Date(d1).toISOString();
+    const [log, ch] = await Promise.all([
+      this._hass.callApi('GET', `logbook/${q0}?entity=${ids.join(',')}&end_time=${encodeURIComponent(q1)}`).catch(() => []),
+      covers.length ? this._hass.callWS({ type: 'history/history_during_period', start_time: q0, end_time: q1, entity_ids: covers, minimal_response: false, no_attributes: false, significant_changes_only: false }).catch(() => ({})) : {},
+    ]);
+    if (this._sheet !== 'ppl' || !this.$('pplTl') || (this._pplDay || 0) !== back) return;
     const L = (Array.isArray(log) ? log : []).filter((l) => kind[l.entity_id] && l.state && !['unknown', 'unavailable'].includes(l.state)).map((l) => ({ ...l, t: Date.parse(l.when) })).sort((a, b) => a.t - b.t);
-    const ev = [], prev = {}, openAt = {};
+    const ev = [], prev = {}, openAt = {}, inDay = (t) => t >= d0 && t < d1;
     const dn = (id) => { const w = String(this._nm(id) || id).split(/\s+/).filter((x) => x && !/(sensor|contact|status)$/i.test(x)); const u = w.filter((x, i) => w.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i); const n = u.join(' ') || String(this._nm(id) || id); return n.charAt(0).toUpperCase() + n.slice(1); };
+    const doors = [];
     for (const l of L) {
       const k = kind[l.entity_id], was = prev[l.entity_id]; prev[l.entity_id] = l.state;
+      if (k === 'door' || k === 'win') {
+        if (l.state === 'on' && was !== 'on') openAt[l.entity_id] = l.t;
+        else if (l.state === 'off' && openAt[l.entity_id]) { const t = openAt[l.entity_id]; delete openAt[l.entity_id]; if (!inDay(t)) continue;
+          if (k === 'door') doors.push({ id: l.entity_id, t, e: l.t });
+          else if ((l.t - t) / 60000 >= 3) ev.push({ t, c: '#f59a55', b: `${dn(l.entity_id)} open`, s: wxDur((l.t - t) / 60000) }); }
+        continue;
+      }
+      if (!inDay(l.t)) continue;
       if (k === 'p') {
         const p = byId[l.entity_id], home = l.state === 'home', away = l.state === 'not_home', zn = home ? 'Thuis' : away ? 'Weg' : (this._nm(`zone.${l.state}`) || l.state);
-        ev.push({ t: l.t, p, c: home ? '#3ddc97' : away ? '#8fa6c8' : '#7cb6ff', b: home ? `${p.name} is thuisgekomen` : away ? `${p.name} is weggegaan` : `${p.name} is bij ${zn}`, tag: zn.toLowerCase() }); // v645: personen exact zoals voorheen (tijd onder de tekst, label rechts)
+        ev.push({ t: l.t, p, c: home ? '#3ddc97' : away ? '#8fa6c8' : '#7cb6ff', b: home ? `${p.name} is thuisgekomen` : away ? `${p.name} is weggegaan` : `${p.name} is bij ${zn}`, tag: zn.toLowerCase() });
       } else if ((k === 'bell' || k === 'box') && l.state === 'on') {
-        const cam = kind[l.entity_id + '#cam']; ev.push({ t: l.t, c: '#f5c84c', b: k === 'bell' ? 'Aangebeld' : 'Pakket bezorgd', s: cam ? (((d) => d && (d.name_by_user || d.name))(this._hass.devices?.[this._hass.entities?.[cam]?.device_id]) || this._nm(cam) || '') : '' });
+        const cam = camOf[l.entity_id]; ev.push({ t: l.t, c: '#f5c84c', b: k === 'bell' ? 'Aangebeld' : 'Pakket bezorgd', s: cam ? (((d) => d && (d.name_by_user || d.name))(this._hass.devices?.[this._hass.entities?.[cam]?.device_id]) || this._nm(cam) || '') : '' });
       } else if (k === 'wash' && l.state === 'program_ended' && was !== 'program_ended') ev.push({ t: l.t, c: '#4fd07f', b: 'Wasmachine klaar', s: '' });
       else if (k === 'dish' && l.state === 'finished' && was !== 'finished') ev.push({ t: l.t, c: '#4fd07f', b: 'Vaatwasser klaar', s: '' });
       else if (k === 'car' && l.state !== was) {
         if (l.state === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto laden gestart', s: '' });
         else if (l.state === 'connected_finished' && was === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto klaar met laden', s: '' });
-      } else if (k === 'door') {
-        if (l.state === 'on' && was !== 'on') openAt[l.entity_id] = l.t;
-        else if (l.state === 'off' && openAt[l.entity_id]) { const m = (l.t - openAt[l.entity_id]) / 60000; if (m >= 3) ev.push({ t: openAt[l.entity_id], c: '#f59a55', b: `${dn(l.entity_id)} open`, s: `${wxDur(m)} open` }); delete openAt[l.entity_id]; }
       } else if (k === 'alarm' && l.state !== 'off' && l.state !== was && !/^(ok|clear|idle|normal)$/i.test(l.state)) ev.push({ t: l.t, c: '#ff6b6b', b: S[l.entity_id]?.attributes.device_class === 'moisture' ? 'Water gedetecteerd' : 'Rookmelder', s: dn(l.entity_id) });
     }
-    Object.entries(openAt).forEach(([id, t]) => { const m = (now - t) / 60000; if (m >= 3 && S[id]?.state === 'on') ev.push({ t, c: '#f59a55', b: `${dn(id)} staat open`, s: `al ${wxDur(m)}` }); });
+    // deuren: elke keer open; binnen 10 min opnieuw open = één regel "3× open · 17:10–17:25"
+    const today = back === 0;
+    Object.entries(openAt).forEach(([id, t]) => { if (!today || S[id]?.state !== 'on' || !inDay(t)) return;
+      if (kind[id] === 'door') doors.push({ id, t, e: null }); else if ((now - t) / 60000 >= 3) ev.push({ t, c: '#f59a55', b: `${dn(id)} staat open`, s: `al ${wxDur((now - t) / 60000)}` }); });
+    const dg = {}; doors.sort((a, b) => a.t - b.t).forEach((x) => { const g = dg[x.id]?.at(-1); if (g && g.e != null && x.t - g.e < 600000) { g.n++; g.e = x.e; } else (dg[x.id] ||= []).push({ t: x.t, e: x.e, n: 1, t1: x.t }); });
+    Object.entries(dg).forEach(([id, gs]) => gs.forEach((g) => {
+      const nm = dn(id), m = g.e == null ? (now - g.t1) / 60000 : null;
+      if (g.e == null && g.n === 1) ev.push({ t: g.t, c: '#f59a55', b: `${nm} staat open`, s: `al ${wxDur(m)}` });
+      else if (g.n === 1) { const d = (g.e - g.t) / 60000; ev.push({ t: g.t, c: '#f59a55', b: `${nm} open`, s: d < 1 ? 'korter dan 1 min' : wxDur(d) }); }
+      else ev.push({ t: g.t, c: '#f59a55', b: `${nm} ${g.n}× open`, s: `${fmtTime(g.t)}–${g.e == null ? 'nu' : fmtTime(g.e)}` });
+    }));
+    // rolluiken: stand na elke beweging (historie met attributen); binnen 3 min dezelfde kant op = één regel; wie uit het logboek
+    const cvAll = covers.length, mv = [];
+    covers.forEach((id) => { const H = (ch && ch[id]) || []; let last = null;
+      H.forEach((h) => { const st = h.s ?? h.state, a = h.a ?? h.attributes ?? {}, t = (h.lu ?? h.lc) != null ? (h.lu ?? h.lc) * 1000 : Date.parse(h.last_updated || h.last_changed); if (!['open', 'closed'].includes(st)) return;
+        const pos = a.current_position ?? (st === 'closed' ? 0 : 100); if (last != null && pos !== last && inDay(t)) mv.push({ id, t, pos, up: pos > last }); last = pos; }); });
+    const whoOf = (x) => { const l = L.filter((y) => y.entity_id === x.id && y.t <= x.t + 5000 && x.t - y.t < 180000).at(-1); if (!l) return '';
+      const ce = l.context_entity_id || ''; if (/^(automation|script)\./.test(ce)) return 'via automatisering'; if (/^scene\./.test(ce) || l.context_domain === 'scene') return 'via scène';
+      if (l.context_user_id) { const hit = (c.persons || []).find((p) => this._state(p.entity)?.attributes.user_id === l.context_user_id); if (hit?.name) return `via ${hit.name}`; } return ''; };
+    const cg = []; mv.sort((a, b) => a.t - b.t).forEach((x) => { const g = cg.at(-1); if (g && g.up === x.up && x.t - g.t < 180000 && !g.m.some((y) => y.id === x.id)) g.m.push(x); else cg.push({ t: x.t, up: x.up, m: [x] }); });
+    cg.forEach((g) => {
+      const n = g.m.length, full = g.m.every((x) => x.pos === (g.up ? 100 : 0)), w = whoOf(g.m[0]), word = g.up ? (full ? 'open' : 'omhoog') : (full ? 'dicht' : 'omlaag');
+      if (n === 1) { const x = g.m[0], half = x.pos > 0 && x.pos < 100; ev.push({ t: g.t, c: '#5a9bff', b: `${dn(x.id)} ${half ? 'halfopen' : x.pos === 100 ? 'open' : 'dicht'}`, s: [half ? `${x.pos}% open` : '', w].filter(Boolean).join(' · ') }); }
+      else ev.push({ t: g.t, c: '#5a9bff', b: n === cvAll ? `Alle rolluiken ${word}` : `Rolluiken ${word}`, s: [n === cvAll ? '' : `${n} van ${cvAll}`, w].filter(Boolean).join(' · ') });
+    });
     ev.sort((a, b) => b.t - a.t);
-    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
-    const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-    let last = '', rows = '';
-    for (const e of ev.slice(0, 80)) {
-      const d = dname(e.t); if (d !== last) { rows += `<div class="hday">${d}</div>`; last = d; }
-      const ic = e.p ? `<div class="pav" style="--c:${e.c};${e.p.pic ? `background-image:url('${e.p.pic}')` : ''}">${e.p.pic ? '' : esc((e.p.name || '?')[0])}</div>` : `<i class="adot" style="--c:${e.c}"></i>`;
-      rows += e.p ? `<div class="pev aev ap" style="--c:${e.c}"><div class="aic">${ic}</div><div class="pt"><b>${esc(e.b)}</b><span>${fmtTime(e.t)}</span></div><span class="ptag">${esc(e.tag)}</span></div>`
-        : `<div class="pev aev"><div class="aic">${ic}</div><div class="pt"><b>${esc(e.b)}</b>${e.s ? `<span>${esc(e.s)}</span>` : ''}</div><time>${fmtTime(e.t)}</time></div>`;
-    }
-    this.$('pplTl').innerHTML = rows ? `<div class="atl">${rows}</div>` : '<div class="hnone">Geen activiteiten in de afgelopen 7 dagen</div>';
+    const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (chr) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[chr]));
+    const rows = ev.slice(0, 150).map((e) => e.p
+      ? `<div class="pev aev ap" style="--c:${e.c}"><div class="aic"><div class="pav" style="--c:${e.c};${e.p.pic ? `background-image:url('${e.p.pic}')` : ''}">${e.p.pic ? '' : esc((e.p.name || '?')[0])}</div></div><div class="pt"><b>${esc(e.b)}</b><span>${fmtTime(e.t)}</span></div><span class="ptag">${esc(e.tag)}</span></div>`
+      : `<div class="pev aev"><div class="aic"><i class="adot" style="--c:${e.c}"></i></div><div class="pt"><b>${esc(e.b)}</b>${e.s ? `<span>${esc(e.s)}</span>` : ''}</div><time>${fmtTime(e.t)}</time></div>`).join('');
+    this.$('pplTl').innerHTML = rows ? `<div class="atl">${rows}</div>` : empty;
   }
 
   _updPills() {
