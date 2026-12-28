@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '644';
+const CARD_VERSION = '645';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -5906,7 +5906,7 @@ const KSTYLE = `
 .ptag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); white-space: nowrap; }
 .atlh { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 4px 2px; } .atlh b { font-size: 18px; font-weight: 600; color: #E6ECF5; } .atlh span { font-size: 12.5px; color: rgba(255,255,255,.5); }
 .atl { position: relative; } .atl::before { content: ''; position: absolute; left: 21px; top: 30px; bottom: 14px; width: 2px; background: rgba(130,170,255,.12); }
-.pev.aev { align-items: center; } .pev.aev::after { display: none; } .aev .aic { width: 38px; display: grid; place-items: center; position: relative; z-index: 1; flex: none; } .aev .pav { width: 36px; height: 36px; }
+.pev.aev { align-items: center; } .pev.aev.ap { align-items: flex-start; } .aev.ap .aic { padding-top: 1px; } .pev.aev::after { display: none; } .aev .aic { width: 38px; display: grid; place-items: center; position: relative; z-index: 1; flex: none; } .aev .pav { width: 36px; height: 36px; }
 .adot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--bg, #0a111d), 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); display: block; }
 .aev time { font-size: 12.5px; color: rgba(255,255,255,.5); white-space: nowrap; }
 .kpre .fi { width: 24px; height: 24px; fill: currentColor; display: block; }
@@ -10691,7 +10691,7 @@ class ThuisCard extends HTMLElement {
       const k = kind[l.entity_id], was = prev[l.entity_id]; prev[l.entity_id] = l.state;
       if (k === 'p') {
         const p = byId[l.entity_id], home = l.state === 'home', away = l.state === 'not_home', zn = home ? 'Thuis' : away ? 'Weg' : (this._nm(`zone.${l.state}`) || l.state);
-        ev.push({ t: l.t, p, c: home ? '#3ddc97' : away ? '#f5a04a' : '#7cb6ff', b: home ? `${p.name} is thuis` : away ? `${p.name} is vertrokken` : `${p.name} is bij ${zn}`, s: home ? 'aangekomen' : away ? 'weg van huis' : zn });
+        ev.push({ t: l.t, p, c: home ? '#3ddc97' : away ? '#8fa6c8' : '#7cb6ff', b: home ? `${p.name} is thuisgekomen` : away ? `${p.name} is weggegaan` : `${p.name} is bij ${zn}`, tag: zn.toLowerCase() }); // v645: personen exact zoals voorheen (tijd onder de tekst, label rechts)
       } else if ((k === 'bell' || k === 'box') && l.state === 'on') {
         const cam = kind[l.entity_id + '#cam']; ev.push({ t: l.t, c: '#f5c84c', b: k === 'bell' ? 'Aangebeld' : 'Pakket bezorgd', s: cam ? (((d) => d && (d.name_by_user || d.name))(this._hass.devices?.[this._hass.entities?.[cam]?.device_id]) || this._nm(cam) || '') : '' });
       } else if (k === 'wash' && l.state === 'program_ended' && was !== 'program_ended') ev.push({ t: l.t, c: '#4fd07f', b: 'Wasmachine klaar', s: '' });
@@ -10712,7 +10712,8 @@ class ThuisCard extends HTMLElement {
     for (const e of ev.slice(0, 80)) {
       const d = dname(e.t); if (d !== last) { rows += `<div class="hday">${d}</div>`; last = d; }
       const ic = e.p ? `<div class="pav" style="--c:${e.c};${e.p.pic ? `background-image:url('${e.p.pic}')` : ''}">${e.p.pic ? '' : esc((e.p.name || '?')[0])}</div>` : `<i class="adot" style="--c:${e.c}"></i>`;
-      rows += `<div class="pev aev"><div class="aic">${ic}</div><div class="pt"><b>${esc(e.b)}</b>${e.s ? `<span>${esc(e.s)}</span>` : ''}</div><time>${fmtTime(e.t)}</time></div>`;
+      rows += e.p ? `<div class="pev aev ap" style="--c:${e.c}"><div class="aic">${ic}</div><div class="pt"><b>${esc(e.b)}</b><span>${fmtTime(e.t)}</span></div><span class="ptag">${esc(e.tag)}</span></div>`
+        : `<div class="pev aev"><div class="aic">${ic}</div><div class="pt"><b>${esc(e.b)}</b>${e.s ? `<span>${esc(e.s)}</span>` : ''}</div><time>${fmtTime(e.t)}</time></div>`;
     }
     this.$('pplTl').innerHTML = rows ? `<div class="atl">${rows}</div>` : '<div class="hnone">Geen activiteiten in de afgelopen 7 dagen</div>';
   }

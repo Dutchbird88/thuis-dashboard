@@ -515,6 +515,7 @@
 | v642 | Kleuren van wat aan staat duidelijker (keuze B): Bediening, rolluiken, pillen, Kamers en de apparaatkaarten. |
 | v643 | Apparaatkaarten: alleen de kaart Klaar/Gereed gekleurd, actieve kaarten weer neutraal. |
 | v644 | Venster Activiteiten (tik op profielfoto's): kaart en personen, met daaronder een tijdlijn met stippen. |
+| v645 | Activiteiten: personen weer exact zoals de oude lijst (tijd onder de tekst, label thuis/weg/zone rechts). |
 
 ## Volgende stappen
 
