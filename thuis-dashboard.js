@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '648';
+const CARD_VERSION = '649';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -5908,7 +5908,7 @@ const KSTYLE = `
 .ptag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); white-space: nowrap; }
 .atlh { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 4px 2px; } .atlh b { font-size: 18px; font-weight: 600; color: #E6ECF5; } .atlh span { font-size: 12.5px; color: rgba(255,255,255,.5); }
 .atl { position: relative; } .atl::before { content: ''; position: absolute; left: 21px; top: 30px; bottom: 14px; width: 2px; background: rgba(130,170,255,.12); }
-.pev.aev { align-items: center; } .pev.aev.ap { align-items: flex-start; } .aev.ap .aic { padding-top: 1px; } .pev.aev::after { display: none; } .aev .aic { width: 38px; display: grid; place-items: center; position: relative; z-index: 1; flex: none; } .aev .pav { width: 36px; height: 36px; }
+.pev.aev { align-items: center; } .pev.aev.ap { align-items: flex-start; } .aev.ap .aic { padding-top: 1px; } .aev.ap .adot { margin-top: 4px; } .pev.aev::after { display: none; } .aev .aic { width: 38px; display: grid; place-items: center; position: relative; z-index: 1; flex: none; } .aev .pav { width: 36px; height: 36px; }
 .adot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--bg, #0a111d), 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); display: block; }
 .dpw { display: flex; justify-content: center; gap: 10px; margin: 18px 0 8px; } .dpw:empty { display: none; }
 .dpick { all: unset; position: relative; display: inline-flex; align-items: center; gap: 9px; padding: 12px 20px; border-radius: 16px; background: rgba(255,255,255,.12); border: .5px solid rgba(255,255,255,.22); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -10726,7 +10726,7 @@ class ThuisCard extends HTMLElement {
         if (l.state === 'on' && was !== 'on') openAt[l.entity_id] = l.t;
         else if (l.state === 'off' && openAt[l.entity_id]) { const t = openAt[l.entity_id]; delete openAt[l.entity_id]; if (!inDay(t)) continue;
           if (k === 'door') doors.push({ id: l.entity_id, t, e: l.t });
-          else if ((l.t - t) / 60000 >= 3) ev.push({ t, c: '#f59a55', b: `${dn(l.entity_id)} open`, s: wxDur((l.t - t) / 60000) }); }
+          else if ((l.t - t) / 60000 >= 3) ev.push({ t, c: '#f59a55', b: dn(l.entity_id), s: wxDur((l.t - t) / 60000), tag: 'open' }); }
         continue;
       }
       if (!inDay(l.t)) continue;
@@ -10734,24 +10734,24 @@ class ThuisCard extends HTMLElement {
         const p = byId[l.entity_id], home = l.state === 'home', away = l.state === 'not_home', zn = home ? 'Thuis' : away ? 'Weg' : (this._nm(`zone.${l.state}`) || l.state);
         ev.push({ t: l.t, p, c: home ? '#3ddc97' : away ? '#8fa6c8' : '#7cb6ff', b: home ? `${p.name} is thuisgekomen` : away ? `${p.name} is weggegaan` : `${p.name} is bij ${zn}`, tag: zn.toLowerCase() });
       } else if ((k === 'bell' || k === 'box') && l.state === 'on') {
-        const cam = camOf[l.entity_id]; ev.push({ t: l.t, c: '#f5c84c', b: k === 'bell' ? 'Aangebeld' : 'Pakket bezorgd', s: cam ? (((d) => d && (d.name_by_user || d.name))(this._hass.devices?.[this._hass.entities?.[cam]?.device_id]) || this._nm(cam) || '') : '' });
-      } else if (k === 'wash' && l.state === 'program_ended' && was !== 'program_ended') ev.push({ t: l.t, c: '#4fd07f', b: 'Wasmachine klaar', s: '' });
-      else if (k === 'dish' && l.state === 'finished' && was !== 'finished') ev.push({ t: l.t, c: '#4fd07f', b: 'Vaatwasser klaar', s: '' });
+        const cam = camOf[l.entity_id]; ev.push({ t: l.t, c: '#f5c84c', b: (cam ? (((d) => d && (d.name_by_user || d.name))(this._hass.devices?.[this._hass.entities?.[cam]?.device_id]) || this._nm(cam)) : '') || 'Deurbel', s: '', tag: k === 'bell' ? 'aangebeld' : 'pakket' });
+      } else if (k === 'wash' && l.state === 'program_ended' && was !== 'program_ended') ev.push({ t: l.t, c: '#4fd07f', b: 'Wasmachine', s: '', tag: 'klaar' });
+      else if (k === 'dish' && l.state === 'finished' && was !== 'finished') ev.push({ t: l.t, c: '#4fd07f', b: 'Vaatwasser', s: '', tag: 'klaar' });
       else if (k === 'car' && l.state !== was) {
-        if (l.state === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto laden gestart', s: '' });
-        else if (l.state === 'connected_finished' && was === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto klaar met laden', s: '' });
-      } else if (k === 'alarm' && l.state !== 'off' && l.state !== was && !/^(ok|clear|idle|normal)$/i.test(l.state)) ev.push({ t: l.t, c: '#ff6b6b', b: S[l.entity_id]?.attributes.device_class === 'moisture' ? 'Water gedetecteerd' : 'Rookmelder', s: dn(l.entity_id) });
+        if (l.state === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto', s: 'laden gestart', tag: 'laadt' });
+        else if (l.state === 'connected_finished' && was === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto', s: 'klaar met laden', tag: 'vol' });
+      } else if (k === 'alarm' && l.state !== 'off' && l.state !== was && !/^(ok|clear|idle|normal)$/i.test(l.state)) ev.push({ t: l.t, c: '#ff6b6b', b: dn(l.entity_id), s: '', tag: S[l.entity_id]?.attributes.device_class === 'moisture' ? 'water' : 'rook' });
     }
     // deuren: elke keer open; binnen 10 min opnieuw open = één regel "3× open · 17:10–17:25"
     const today = back === 0;
     Object.entries(openAt).forEach(([id, t]) => { if (!today || S[id]?.state !== 'on' || !inDay(t)) return;
-      if (kind[id] === 'door') doors.push({ id, t, e: null }); else if ((now - t) / 60000 >= 3) ev.push({ t, c: '#f59a55', b: `${dn(id)} staat open`, s: `al ${wxDur((now - t) / 60000)}` }); });
+      if (kind[id] === 'door') doors.push({ id, t, e: null }); else if ((now - t) / 60000 >= 3) ev.push({ t, c: '#f59a55', b: dn(id), s: `al ${wxDur((now - t) / 60000)}`, tag: 'open' }); });
     const dg = {}; doors.sort((a, b) => a.t - b.t).forEach((x) => { const g = dg[x.id]?.at(-1); if (g && g.e != null && x.t - g.e < 600000) { g.n++; g.e = x.e; } else (dg[x.id] ||= []).push({ t: x.t, e: x.e, n: 1, t1: x.t }); });
     Object.entries(dg).forEach(([id, gs]) => gs.forEach((g) => {
       const nm = dn(id), m = g.e == null ? (now - g.t1) / 60000 : null;
-      if (g.e == null && g.n === 1) ev.push({ t: g.t, c: '#f59a55', b: `${nm} staat open`, s: `al ${wxDur(m)}` });
-      else if (g.n === 1) { const d = (g.e - g.t) / 60000; ev.push({ t: g.t, c: '#f59a55', b: `${nm} open`, s: d < 1 ? 'korter dan 1 min' : wxDur(d) }); }
-      else ev.push({ t: g.t, c: '#f59a55', b: `${nm} ${g.n}× open`, s: `${fmtTime(g.t)}–${g.e == null ? 'nu' : fmtTime(g.e)}` });
+      if (g.e == null && g.n === 1) ev.push({ t: g.t, c: '#f59a55', b: nm, s: `al ${wxDur(m)}`, tag: 'open' });
+      else if (g.n === 1) { const d = (g.e - g.t) / 60000; ev.push({ t: g.t, c: '#f59a55', b: nm, s: d < 1 ? 'korter dan 1 min' : wxDur(d), tag: 'open' }); }
+      else ev.push({ t: g.t, c: '#f59a55', b: nm, full: `${fmtTime(g.t)}–${g.e == null ? 'nu' : fmtTime(g.e)} · ${g.n}×`, tag: 'open' });
     }));
     // v648: computer/server aan en uit (Ping-sensor); korter dan 3 min uit telt niet als uit; "via <naam>" als de Wake on LAN-knop kort ervoor is ingedrukt
     wol.forEach((w) => {
@@ -10761,8 +10761,8 @@ class ThuisCard extends HTMLElement {
       per.forEach((x) => {
         if (inDay(x.s)) { const pr = L.filter((l) => l.entity_id === w.id && l.t <= x.s && x.s - l.t < 600000).at(-1);
           const hit = pr?.context_user_id && (c.persons || []).find((pp) => this._state(pp.entity)?.attributes.user_id === pr.context_user_id);
-          ev.push({ t: x.s, c: '#4fd07f', b: `${w.name} aan`, s: pr ? `opgestart${hit?.name ? ` via ${hit.name}` : ''}` : '' }); }
-        if (x.e != null && inDay(x.e)) ev.push({ t: x.e, c: '#8a97ab', b: `${w.name} uit`, s: `${wxDur((x.e - x.s) / 60000)} aan` });
+          ev.push({ t: x.s, c: '#4fd07f', b: w.name, s: pr ? `opgestart${hit?.name ? ` via ${hit.name}` : ''}` : '', tag: 'aan' }); }
+        if (x.e != null && inDay(x.e)) ev.push({ t: x.e, c: '#8a97ab', b: w.name, s: `${wxDur((x.e - x.s) / 60000)} aan`, tag: 'uit' });
       });
     });
     // rolluiken: stand na elke beweging (historie met attributen); binnen 3 min dezelfde kant op = één regel; wie uit het logboek
@@ -10776,14 +10776,14 @@ class ThuisCard extends HTMLElement {
     const cg = []; mv.sort((a, b) => a.t - b.t).forEach((x) => { const g = cg.at(-1); if (g && g.up === x.up && x.t - g.t < 180000 && !g.m.some((y) => y.id === x.id)) g.m.push(x); else cg.push({ t: x.t, up: x.up, m: [x] }); });
     cg.forEach((g) => {
       const n = g.m.length, full = g.m.every((x) => x.pos === (g.up ? 100 : 0)), w = whoOf(g.m[0]), word = g.up ? (full ? 'open' : 'omhoog') : (full ? 'dicht' : 'omlaag');
-      if (n === 1) { const x = g.m[0], half = x.pos > 0 && x.pos < 100; ev.push({ t: g.t, c: '#5a9bff', b: `${dn(x.id)} ${half ? 'halfopen' : x.pos === 100 ? 'open' : 'dicht'}`, s: [half ? `${x.pos}% open` : '', w].filter(Boolean).join(' · ') }); }
-      else ev.push({ t: g.t, c: '#5a9bff', b: n === cvAll ? `Alle rolluiken ${word}` : `Rolluiken ${word}`, s: [n === cvAll ? '' : `${n} van ${cvAll}`, w].filter(Boolean).join(' · ') });
+      if (n === 1) { const x = g.m[0], half = x.pos > 0 && x.pos < 100; ev.push({ t: g.t, c: '#5a9bff', b: dn(x.id), s: [half ? `${x.pos}%` : '', w].filter(Boolean).join(' · '), tag: half ? 'halfopen' : x.pos === 100 ? 'open' : 'dicht' }); }
+      else ev.push({ t: g.t, c: '#5a9bff', b: n === cvAll ? 'Alle rolluiken' : 'Rolluiken', s: [n === cvAll ? '' : `${n} van ${cvAll}`, w].filter(Boolean).join(' · '), tag: word });
     });
     ev.sort((a, b) => b.t - a.t);
     const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (chr) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[chr]));
     const rows = ev.slice(0, 150).map((e) => e.p
       ? `<div class="pev aev ap" style="--c:${e.c}"><div class="aic"><div class="pav" style="--c:${e.c};${e.p.pic ? `background-image:url('${e.p.pic}')` : ''}">${e.p.pic ? '' : esc((e.p.name || '?')[0])}</div></div><div class="pt"><b>${esc(e.b)}</b><span>${fmtTime(e.t)}</span></div><span class="ptag">${esc(e.tag)}</span></div>`
-      : `<div class="pev aev"><div class="aic"><i class="adot" style="--c:${e.c}"></i></div><div class="pt"><b>${esc(e.b)}</b>${e.s ? `<span>${esc(e.s)}</span>` : ''}</div><time>${fmtTime(e.t)}</time></div>`).join('');
+      : `<div class="pev aev ap" style="--c:${e.c}"><div class="aic"><i class="adot" style="--c:${e.c}"></i></div><div class="pt"><b>${esc(e.b)}</b><span>${esc(e.full || [fmtTime(e.t), e.s].filter(Boolean).join(' · '))}</span></div><span class="ptag">${esc(e.tag)}</span></div>`).join(''); // v649 (keuze B): naam boven, tijd eronder, status als label rechts
     this.$('pplTl').innerHTML = rows ? `<div class="atl">${rows}</div>` : empty;
   }
 
