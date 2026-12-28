@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '646';
+const CARD_VERSION = '647';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -5690,6 +5690,7 @@ const WXN = (() => {
 })();
 // v366/v370: telefoonkaart voor wasmachine en vaatwasser (één indeling voor alle standen); sub = programma, big = resterende tijd, rechts statuslabel + regel, balk alleen bij pc != null
 // v371: resterende tijd op de telefoonkaart: '45 min', '1 u' of '1 u 05' (niet '1:00', dat leest als 1 minuut)
+const APPDOOR_RE = /wasmachine|washer|washing|vaatwasser|dishwasher|oven|droger|dryer|koelkast|fridge|vriezer|freezer|magnetron|microwave|miele|home_?connect/i;
 const CALSVG = '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 const wxDur = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)} u${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}` : `${m} min`; };
 // v374: Picnic-afbeelding (eigen plaatje uit agenda_icons of /local/picnic.png); lukt laden niet, dan een getekend busje
@@ -10697,6 +10698,9 @@ class ThuisCard extends HTMLElement {
     Object.keys(S).forEach((id) => {
       if (!id.startsWith('binary_sensor.')) return; const dc = S[id].attributes.device_class;
       if (/byd|auto|car|seal/i.test(id) && ['door', 'window'].includes(dc)) return;
+      // v647: deuren van apparaten (wasmachine, vaatwasser, oven, droger, koelkast …) horen niet in de tijdlijn
+      if (['door', 'window'].includes(dc)) { const dv = this._hass.devices?.[this._hass.entities?.[id]?.device_id], apIds = [c.washer, c.dishwasher && `sensor.${c.dishwasher}_status`, c.oven && `sensor.${c.oven}_status`].map((x) => this._hass.entities?.[x]?.device_id).filter(Boolean);
+        if ((dv && apIds.includes(dv.id)) || APPDOOR_RE.test(`${id} ${this._nm(id) || ''} ${dv?.name_by_user || ''} ${dv?.name || ''} ${dv?.model || ''}`)) return; }
       if (dc === 'door' || dc === 'garage_door') add(id, 'door');
       else if (dc === 'window') add(id, 'win');
       else if (dc === 'moisture' || dc === 'smoke' || SMOKE_RE.test(id)) add(id, 'alarm');

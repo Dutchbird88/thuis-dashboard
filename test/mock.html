@@ -83,7 +83,7 @@ dev('d_sp', 'Koffiezetter', 'keuken'); ent('switch.koffiezetter', 'on', {}, { de
 dev('d_ms', 'Bewegingssensor', 'slaap'); ent('binary_sensor.bewegingssensor_beweging', 'off', { device_class: 'motion' }, { dev: 'd_ms', hen: true, name: 'Beweging' });
 ent('sensor.bewegingssensor_verlichtingssterkte', q.get('lx') || '12', { device_class: 'illuminance', unit_of_measurement: 'lx' }, { dev: 'd_ms', hen: true, name: 'Verlichtingssterkte' });
 ent('sensor.bewegingssensor_temperatuur', '18.6', { device_class: 'temperature', unit_of_measurement: '°C' }, { dev: 'd_ms', hen: true, name: 'Temperatuur' });
-ent('binary_sensor.achterdeur', 'off', { device_class: 'door' }, { name: 'Achterdeur' });
+ent('binary_sensor.achterdeur', 'off', { device_class: 'door' }, { name: 'Achterdeur' }); ent('binary_sensor.wasmachine_deur', 'off', { device_class: 'door' }, { name: 'Wasmachine deur' });
 dev('d_ds', 'Raamsensor', 'slaap'); ent('binary_sensor.raamsensor_raam', 'off', { device_class: 'window' }, { dev: 'd_ds', hen: true, name: 'Raam' });
 dev('d_ws', 'Lekdetector', 'bad'); ent('binary_sensor.lekdetector_water', q.get('alarm') === 'water' ? 'on' : 'off', { device_class: 'moisture' }, { dev: 'd_ws', hen: true, name: 'Water' });
 ent('sensor.lekdetector_batterij', '3', { device_class: 'battery', unit_of_measurement: '%' }, { dev: 'd_ws', hen: true, name: 'Batterij' });
@@ -317,7 +317,7 @@ async function callApi(method, path) {
     const n = Date.now(), M = (m) => at(n - m * 6e4), E = (m, id, st) => ({ when: M(m), entity_id: id, state: st });
     return [E(2880, 'person.bewoner', 'not_home'), E(2400, 'person.bewoner', 'home'), E(1500, 'sensor.laadpaal_opladermodus', 'connected_charging'), E(1100, 'sensor.laadpaal_opladermodus', 'connected_finished'),
       E(400, 'binary_sensor.raamsensor_raam', 'on'), E(360, 'binary_sensor.raamsensor_raam', 'off'), E(160, 'binary_sensor.voordeur_deurbel', 'on'), E(159, 'binary_sensor.voordeur_deurbel', 'off'),
-      E(30, 'binary_sensor.achterdeur', 'on'), E(29, 'binary_sensor.achterdeur', 'off'), E(25, 'binary_sensor.achterdeur', 'on'), E(23, 'binary_sensor.achterdeur', 'off'), E(41, 'binary_sensor.achterdeur', 'on'), E(40, 'binary_sensor.achterdeur', 'off'),
+      E(70, 'binary_sensor.wasmachine_deur', 'on'), E(68, 'binary_sensor.wasmachine_deur', 'off'), E(30, 'binary_sensor.achterdeur', 'on'), E(29, 'binary_sensor.achterdeur', 'off'), E(25, 'binary_sensor.achterdeur', 'on'), E(23, 'binary_sensor.achterdeur', 'off'), E(41, 'binary_sensor.achterdeur', 'on'), E(40, 'binary_sensor.achterdeur', 'off'),
       E(95, 'sensor.wasmachine', 'in_use'), E(40, 'sensor.wasmachine', 'program_ended'), E(50, 'person.bewoner2', 'not_home'), E(39, 'person.bewoner', 'home')];
   }
   if (path.startsWith('calendars/')) return [...(window.VLUCHT ? [{ summary: 'KL1675 AMS - BCN', start: { dateTime: new Date(window.VLUCHT.dep).toISOString() }, end: { dateTime: new Date(window.VLUCHT.arr).toISOString() } }] : []), { summary: 'Verjaardag', start: { date: dstr(2) }, end: { date: dstr(3) } }, ...(q.get('bday') ? [{ summary: 'Sanne jarig (1986)', start: { date: dstr(0) }, end: { date: dstr(1) } }, ...(q.get('bday') === '2' ? [{ summary: 'Opa Piet jarig (1948)', start: { date: dstr(0) }, end: { date: dstr(1) } }] : [])] : [])];

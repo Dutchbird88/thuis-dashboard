@@ -517,6 +517,7 @@
 | v644 | Venster Activiteiten (tik op profielfoto's): kaart en personen, met daaronder een tijdlijn met stippen. |
 | v645 | Activiteiten: personen weer exact zoals de oude lijst (tijd onder de tekst, label thuis/weg/zone rechts). |
 | v646 | Activiteiten per dag (knop "Andere dag kiezen" met kalender), deuren bij elke opening en rolluiken in de tijdlijn. |
+| v647 | Activiteiten: deuren van apparaten (wasmachine, vaatwasser, oven, koelkast …) niet meer in de tijdlijn. |
 
 ## Volgende stappen
 
