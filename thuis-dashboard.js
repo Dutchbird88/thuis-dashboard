@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '647';
+const CARD_VERSION = '648';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -10695,6 +10695,8 @@ class ThuisCard extends HTMLElement {
     add(c.washer, 'wash'); if (c.dishwasher) add(`sensor.${c.dishwasher}_status`, 'dish'); add(c.car_charging, 'car');
     let covers = []; try { covers = this._rlList().map((x) => x.id); } catch (e) { /* geen rolluiken */ }
     covers.forEach((id) => add(id, 'cv'));
+    let wol = []; try { wol = this._wolList().filter((w) => w.ping); } catch (e) { /* geen Wake on LAN */ }
+    wol.forEach((w) => { add(w.ping, 'pc'); add(w.id, 'pcb'); });
     Object.keys(S).forEach((id) => {
       if (!id.startsWith('binary_sensor.')) return; const dc = S[id].attributes.device_class;
       if (/byd|auto|car|seal/i.test(id) && ['door', 'window'].includes(dc)) return;
@@ -10751,6 +10753,18 @@ class ThuisCard extends HTMLElement {
       else if (g.n === 1) { const d = (g.e - g.t) / 60000; ev.push({ t: g.t, c: '#f59a55', b: `${nm} open`, s: d < 1 ? 'korter dan 1 min' : wxDur(d) }); }
       else ev.push({ t: g.t, c: '#f59a55', b: `${nm} ${g.n}× open`, s: `${fmtTime(g.t)}–${g.e == null ? 'nu' : fmtTime(g.e)}` });
     }));
+    // v648: computer/server aan en uit (Ping-sensor); korter dan 3 min uit telt niet als uit; "via <naam>" als de Wake on LAN-knop kort ervoor is ingedrukt
+    wol.forEach((w) => {
+      const P = L.filter((l) => l.entity_id === w.ping), per = []; let on = null;
+      P.forEach((l) => { if (l.state === 'on' && on == null) { const g = per.at(-1); if (g && g.e != null && l.t - g.e < 180000) { on = g.s; per.pop(); } else on = l.t; } else if (l.state === 'off' && on != null) { per.push({ s: on, e: l.t }); on = null; } });
+      if (on != null) per.push({ s: on, e: null });
+      per.forEach((x) => {
+        if (inDay(x.s)) { const pr = L.filter((l) => l.entity_id === w.id && l.t <= x.s && x.s - l.t < 600000).at(-1);
+          const hit = pr?.context_user_id && (c.persons || []).find((pp) => this._state(pp.entity)?.attributes.user_id === pr.context_user_id);
+          ev.push({ t: x.s, c: '#4fd07f', b: `${w.name} aan`, s: pr ? `opgestart${hit?.name ? ` via ${hit.name}` : ''}` : '' }); }
+        if (x.e != null && inDay(x.e)) ev.push({ t: x.e, c: '#8a97ab', b: `${w.name} uit`, s: `${wxDur((x.e - x.s) / 60000)} aan` });
+      });
+    });
     // rolluiken: stand na elke beweging (historie met attributen); binnen 3 min dezelfde kant op = één regel; wie uit het logboek
     const cvAll = covers.length, mv = [];
     covers.forEach((id) => { const H = (ch && ch[id]) || []; let last = null;

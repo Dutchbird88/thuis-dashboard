@@ -518,6 +518,7 @@
 | v645 | Activiteiten: personen weer exact zoals de oude lijst (tijd onder de tekst, label thuis/weg/zone rechts). |
 | v646 | Activiteiten per dag (knop "Andere dag kiezen" met kalender), deuren bij elke opening en rolluiken in de tijdlijn. |
 | v647 | Activiteiten: deuren van apparaten (wasmachine, vaatwasser, oven, koelkast …) niet meer in de tijdlijn. |
+| v648 | Activiteiten: computer en server aan/uit (Ping-sensor), met wie hem opstartte. |
 
 ## Volgende stappen
 

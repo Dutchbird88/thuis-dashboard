@@ -311,12 +311,13 @@ async function callApi(method, path) {
       : [{ state: 'off', last_changed: H(40) }, { state: 'on', last_changed: H(26) }, { state: 'off', last_changed: H(22.9) }, { state: 'on', last_changed: H(4.3) }, { state: 'off', last_changed: H(1.8) }]];
   }
   // logboek van de Wake on LAN-knop: computer vanochtend door een bewoner aangezet
-  if (path.startsWith('logbook/') && path.includes('computer_wekken')) return [{ when: at(Date.now() - 4.3 * 36e5 - 50e3), entity_id: 'button.computer_wekken', context_user_id: 'u1' }];
+  if (path.startsWith('logbook/') && path.includes('computer_wekken') && !path.includes('person.')) return [{ when: at(Date.now() - 4.3 * 36e5 - 50e3), entity_id: 'button.computer_wekken', context_user_id: 'u1' }];
   // v644: tijdlijn Activiteiten (logboek van personen, deurbel, raam, wasmachine en laadpaal)
   if (path.startsWith('logbook/') && path.includes('person.')) {
     const n = Date.now(), M = (m) => at(n - m * 6e4), E = (m, id, st) => ({ when: M(m), entity_id: id, state: st });
     return [E(2880, 'person.bewoner', 'not_home'), E(2400, 'person.bewoner', 'home'), E(1500, 'sensor.laadpaal_opladermodus', 'connected_charging'), E(1100, 'sensor.laadpaal_opladermodus', 'connected_finished'),
       E(400, 'binary_sensor.raamsensor_raam', 'on'), E(360, 'binary_sensor.raamsensor_raam', 'off'), E(160, 'binary_sensor.voordeur_deurbel', 'on'), E(159, 'binary_sensor.voordeur_deurbel', 'off'),
+      { ...E(260, 'button.computer_wekken', '2026-11-05T14:20:00'), context_user_id: 'u1' }, E(259, 'binary_sensor.computer_ping', 'on'), E(150, 'binary_sensor.computer_ping', 'off'), E(149, 'binary_sensor.computer_ping', 'on'), E(66, 'binary_sensor.computer_ping', 'off'),
       E(70, 'binary_sensor.wasmachine_deur', 'on'), E(68, 'binary_sensor.wasmachine_deur', 'off'), E(30, 'binary_sensor.achterdeur', 'on'), E(29, 'binary_sensor.achterdeur', 'off'), E(25, 'binary_sensor.achterdeur', 'on'), E(23, 'binary_sensor.achterdeur', 'off'), E(41, 'binary_sensor.achterdeur', 'on'), E(40, 'binary_sensor.achterdeur', 'off'),
       E(95, 'sensor.wasmachine', 'in_use'), E(40, 'sensor.wasmachine', 'program_ended'), E(50, 'person.bewoner2', 'not_home'), E(39, 'person.bewoner', 'home')];
   }
