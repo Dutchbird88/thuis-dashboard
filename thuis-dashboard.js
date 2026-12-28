@@ -2066,7 +2066,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '643';
+const CARD_VERSION = '644';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -5904,6 +5904,11 @@ const KSTYLE = `
 .pev:not(:last-child)::after { content: ''; position: absolute; left: 20px; top: 44px; bottom: -8px; width: 2px; background: rgba(255,255,255,.08); }
 .pt { flex: 1; min-width: 0; } .pt b { font-size: 14.5px; font-weight: 600; } .pt span { display: block; font-size: 12.5px; color: rgba(255,255,255,.55); margin-top: 2px; }
 .ptag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); white-space: nowrap; }
+.atlh { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 4px 2px; } .atlh b { font-size: 18px; font-weight: 600; color: #E6ECF5; } .atlh span { font-size: 12.5px; color: rgba(255,255,255,.5); }
+.atl { position: relative; } .atl::before { content: ''; position: absolute; left: 21px; top: 30px; bottom: 14px; width: 2px; background: rgba(130,170,255,.12); }
+.pev.aev { align-items: center; } .pev.aev::after { display: none; } .aev .aic { width: 38px; display: grid; place-items: center; position: relative; z-index: 1; flex: none; } .aev .pav { width: 36px; height: 36px; }
+.adot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--bg, #0a111d), 0 0 8px color-mix(in srgb, var(--c) 45%, transparent); display: block; }
+.aev time { font-size: 12.5px; color: rgba(255,255,255,.5); white-space: nowrap; }
 .kpre .fi { width: 24px; height: 24px; fill: currentColor; display: block; }
 .kspills { display: flex; gap: 8px; overflow-x: auto; margin: 14px -16px 0; padding: 2px 16px 4px; scrollbar-width: none; } .kspills::-webkit-scrollbar { display: none; }
 .kspills .mp { flex: none; display: flex; align-items: center; gap: 9px; padding: 8px 16px 8px 9px; border-radius: 99px; background: rgba(255,255,255,.07); cursor: pointer; }
@@ -9525,8 +9530,8 @@ class ThuisCard extends HTMLElement {
       setTimeout(() => this._wasteSheet(), 0);
     } else if (kind === 'ppl') {
       this._cvHist = false; this._pplMapEl = null;
-      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Aanwezigheid</b><span id="pplS"></span></div>
-        <div class="pmap" id="pplMap"><div class="hnone">Kaart laden…</div></div><div class="pwho" id="pplWho"></div><div id="pplTl"><div class="hnone">Laden…</div></div>`;
+      body.innerHTML = `<button class="shx cvx" aria-label="Sluiten">${XSVG}</button><div class="cvh"><b>Activiteiten</b><span id="pplS"></span></div>
+        <div class="pmap" id="pplMap"><div class="hnone">Kaart laden…</div></div><div class="pwho" id="pplWho"></div><div class="atlh"><b>Tijdlijn</b><span>laatste 7 dagen</span></div><div id="pplTl"><div class="hnone">Laden…</div></div>`;
       const pm = this.$('pplMap'); pm.addEventListener('touchmove', (e) => { e.stopPropagation(); if (e.cancelable && e.touches.length === 1 && !e.target.closest?.('ha-map, .leaflet-container, canvas')) e.preventDefault(); }, { passive: false });
       setTimeout(() => { this._pplMap(); this._pplLog(); }, 0);
     } else if (kind === 'room') {
@@ -10661,24 +10666,55 @@ class ThuisCard extends HTMLElement {
     clearTimeout(this._pplPicT);
     if (this._sheet === 'ppl' && this._pplMapEl === el) this._pplPicT = setTimeout(() => this._pplMarkers(tries + 1), found ? 1500 : 250);
   }
+  // v644 (Activiteiten, mockup akkoord): tijdlijn van 7 dagen met komen en gaan (profielfoto) en stippen voor aanbellen/pakket, apparaat klaar,
+  // auto laden, deur/raam langer dan 3 min open en alarmen; zonder filterpillen, alleen wat telt
   async _pplLog() {
-    const ps = this._pplList(), box = this.$('pplTl'); if (!box || !ps.length) return;
+    const c = this._config, S = this._hass.states, ps = this._pplList(), box = this.$('pplTl'); if (!box) return;
     const now = Date.now(), from = new Date(now - 7 * DAY).toISOString();
-    const log = await this._hass.callApi('GET', `logbook/${from}?entity=${ps.map((p) => p.entity).join(',')}&end_time=${encodeURIComponent(new Date(now).toISOString())}`).catch(() => []);
-    if (this._sheet !== 'ppl' || !this.$('pplTl')) return;
     const byId = Object.fromEntries(ps.map((p) => [p.entity, p]));
-    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
-    const L = (Array.isArray(log) ? log : []).filter((l) => byId[l.entity_id] && l.state && !['unknown', 'unavailable'].includes(l.state)).map((l) => ({ ...l, t: Date.parse(l.when) })).sort((a, b) => b.t - a.t).slice(0, 60);
-    let last = '', rows = '';
+    const kind = {}, add = (id, k) => { if (id && S[id]) kind[id] = k; };
+    ps.forEach((p) => add(p.entity, 'p'));
+    try { this._cameraIds().forEach((cam) => this._cxSensors(cam).forEach((x) => { if (x.kind === 'bell' || x.kind === 'box') { add(x.k, x.kind); kind[x.k + '#cam'] = cam; } })); } catch (e) { /* geen camera's */ }
+    add(c.washer, 'wash'); if (c.dishwasher) add(`sensor.${c.dishwasher}_status`, 'dish'); add(c.car_charging, 'car');
+    Object.keys(S).forEach((id) => {
+      if (!id.startsWith('binary_sensor.')) return; const dc = S[id].attributes.device_class;
+      if (['door', 'window', 'garage_door'].includes(dc) && !/byd|auto|car|seal/i.test(id)) add(id, 'door');
+      else if (dc === 'moisture' || dc === 'smoke' || SMOKE_RE.test(id)) add(id, 'alarm');
+    });
+    const ids = Object.keys(kind).filter((k) => !k.includes('#')); if (!ids.length) { box.innerHTML = '<div class="hnone">Geen activiteiten in de afgelopen 7 dagen</div>'; return; }
+    const log = await this._hass.callApi('GET', `logbook/${from}?entity=${ids.join(',')}&end_time=${encodeURIComponent(new Date(now).toISOString())}`).catch(() => []);
+    if (this._sheet !== 'ppl' || !this.$('pplTl')) return;
+    const L = (Array.isArray(log) ? log : []).filter((l) => kind[l.entity_id] && l.state && !['unknown', 'unavailable'].includes(l.state)).map((l) => ({ ...l, t: Date.parse(l.when) })).sort((a, b) => a.t - b.t);
+    const ev = [], prev = {}, openAt = {};
+    const dn = (id) => { const w = String(this._nm(id) || id).split(/\s+/).filter((x) => x && !/(sensor|contact|status)$/i.test(x)); const u = w.filter((x, i) => w.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i); const n = u.join(' ') || String(this._nm(id) || id); return n.charAt(0).toUpperCase() + n.slice(1); };
     for (const l of L) {
-      const p = byId[l.entity_id], dn = dname(l.t), home = l.state === 'home', away = l.state === 'not_home';
-      if (dn !== last) { rows += `<div class="hday">${dn}</div>`; last = dn; }
-      const zn = home ? 'Thuis' : away ? 'Weg' : (this._nm(`zone.${l.state}`) || l.state);
-      const txt = home ? `${p.name} is thuisgekomen` : away ? `${p.name} is weggegaan` : `${p.name} is bij ${zn}`;
-      const c = home ? '#3ddc97' : away ? '#8fa6c8' : '#7cb6ff';
-      rows += `<div class="pev" style="--c:${c}"><div class="pav" style="${p.pic ? `background-image:url('${p.pic}')` : ''}">${p.pic ? '' : (p.name || '?')[0]}</div><div class="pt"><b>${txt}</b><span>${fmtTime(l.t)}</span></div><span class="ptag">${zn.toLowerCase()}</span></div>`;
+      const k = kind[l.entity_id], was = prev[l.entity_id]; prev[l.entity_id] = l.state;
+      if (k === 'p') {
+        const p = byId[l.entity_id], home = l.state === 'home', away = l.state === 'not_home', zn = home ? 'Thuis' : away ? 'Weg' : (this._nm(`zone.${l.state}`) || l.state);
+        ev.push({ t: l.t, p, c: home ? '#3ddc97' : away ? '#f5a04a' : '#7cb6ff', b: home ? `${p.name} is thuis` : away ? `${p.name} is vertrokken` : `${p.name} is bij ${zn}`, s: home ? 'aangekomen' : away ? 'weg van huis' : zn });
+      } else if ((k === 'bell' || k === 'box') && l.state === 'on') {
+        const cam = kind[l.entity_id + '#cam']; ev.push({ t: l.t, c: '#f5c84c', b: k === 'bell' ? 'Aangebeld' : 'Pakket bezorgd', s: cam ? (((d) => d && (d.name_by_user || d.name))(this._hass.devices?.[this._hass.entities?.[cam]?.device_id]) || this._nm(cam) || '') : '' });
+      } else if (k === 'wash' && l.state === 'program_ended' && was !== 'program_ended') ev.push({ t: l.t, c: '#4fd07f', b: 'Wasmachine klaar', s: '' });
+      else if (k === 'dish' && l.state === 'finished' && was !== 'finished') ev.push({ t: l.t, c: '#4fd07f', b: 'Vaatwasser klaar', s: '' });
+      else if (k === 'car' && l.state !== was) {
+        if (l.state === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto laden gestart', s: '' });
+        else if (l.state === 'connected_finished' && was === 'connected_charging') ev.push({ t: l.t, c: '#2FD4BD', b: 'Auto klaar met laden', s: '' });
+      } else if (k === 'door') {
+        if (l.state === 'on' && was !== 'on') openAt[l.entity_id] = l.t;
+        else if (l.state === 'off' && openAt[l.entity_id]) { const m = (l.t - openAt[l.entity_id]) / 60000; if (m >= 3) ev.push({ t: openAt[l.entity_id], c: '#f59a55', b: `${dn(l.entity_id)} open`, s: `${wxDur(m)} open` }); delete openAt[l.entity_id]; }
+      } else if (k === 'alarm' && l.state !== 'off' && l.state !== was && !/^(ok|clear|idle|normal)$/i.test(l.state)) ev.push({ t: l.t, c: '#ff6b6b', b: S[l.entity_id]?.attributes.device_class === 'moisture' ? 'Water gedetecteerd' : 'Rookmelder', s: dn(l.entity_id) });
     }
-    this.$('pplTl').innerHTML = rows || '<div class="hnone">Geen wijzigingen in de afgelopen 7 dagen</div>';
+    Object.entries(openAt).forEach(([id, t]) => { const m = (now - t) / 60000; if (m >= 3 && S[id]?.state === 'on') ev.push({ t, c: '#f59a55', b: `${dn(id)} staat open`, s: `al ${wxDur(m)}` }); });
+    ev.sort((a, b) => b.t - a.t);
+    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    let last = '', rows = '';
+    for (const e of ev.slice(0, 80)) {
+      const d = dname(e.t); if (d !== last) { rows += `<div class="hday">${d}</div>`; last = d; }
+      const ic = e.p ? `<div class="pav" style="--c:${e.c};${e.p.pic ? `background-image:url('${e.p.pic}')` : ''}">${e.p.pic ? '' : esc((e.p.name || '?')[0])}</div>` : `<i class="adot" style="--c:${e.c}"></i>`;
+      rows += `<div class="pev aev"><div class="aic">${ic}</div><div class="pt"><b>${esc(e.b)}</b>${e.s ? `<span>${esc(e.s)}</span>` : ''}</div><time>${fmtTime(e.t)}</time></div>`;
+    }
+    this.$('pplTl').innerHTML = rows ? `<div class="atl">${rows}</div>` : '<div class="hnone">Geen activiteiten in de afgelopen 7 dagen</div>';
   }
 
   _updPills() {

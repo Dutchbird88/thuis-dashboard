@@ -306,6 +306,13 @@ async function callApi(method, path) {
   }
   // logboek van de Wake on LAN-knop: computer vanochtend door een bewoner aangezet
   if (path.startsWith('logbook/') && path.includes('computer_wekken')) return [{ when: at(Date.now() - 4.3 * 36e5 - 50e3), entity_id: 'button.computer_wekken', context_user_id: 'u1' }];
+  // v644: tijdlijn Activiteiten (logboek van personen, deurbel, raam, wasmachine en laadpaal)
+  if (path.startsWith('logbook/') && path.includes('person.')) {
+    const n = Date.now(), M = (m) => at(n - m * 6e4), E = (m, id, st) => ({ when: M(m), entity_id: id, state: st });
+    return [E(2880, 'person.bewoner', 'not_home'), E(2400, 'person.bewoner', 'home'), E(1500, 'sensor.laadpaal_opladermodus', 'connected_charging'), E(1100, 'sensor.laadpaal_opladermodus', 'connected_finished'),
+      E(400, 'binary_sensor.raamsensor_raam', 'on'), E(360, 'binary_sensor.raamsensor_raam', 'off'), E(160, 'binary_sensor.voordeur_deurbel', 'on'), E(159, 'binary_sensor.voordeur_deurbel', 'off'),
+      E(95, 'sensor.wasmachine', 'in_use'), E(40, 'sensor.wasmachine', 'program_ended'), E(50, 'person.bewoner2', 'not_home'), E(39, 'person.bewoner', 'home')];
+  }
   if (path.startsWith('calendars/')) return [...(window.VLUCHT ? [{ summary: 'KL1675 AMS - BCN', start: { dateTime: new Date(window.VLUCHT.dep).toISOString() }, end: { dateTime: new Date(window.VLUCHT.arr).toISOString() } }] : []), { summary: 'Verjaardag', start: { date: dstr(2) }, end: { date: dstr(3) } }, ...(q.get('bday') ? [{ summary: 'Sanne jarig (1986)', start: { date: dstr(0) }, end: { date: dstr(1) } }, ...(q.get('bday') === '2' ? [{ summary: 'Opa Piet jarig (1948)', start: { date: dstr(0) }, end: { date: dstr(1) } }] : [])] : [])];
   return [];
 }
