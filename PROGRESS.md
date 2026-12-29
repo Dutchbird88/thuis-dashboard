@@ -523,6 +523,7 @@
 | v650 | Engelse weergave (Brits Engels) voor de hele app: twee keer tikken op de begroeting wisselt; ook `language: en` in de YAML. |
 | v651 | Engels: "Done at", "Shutter …", "nog 8 u 44 min" goed vertaald; personen als Person 1/2 en eigen namen te vervangen met `en_names`. |
 | v652 | Engels: afvaltegel zonder maand bij datums in deze maand, zodat de tekst niet onder de bak doorloopt. |
+| v653 | Personenkaartjes: "since yest. 23:36" en lange tekst blijft binnen het kaartje. |
 
 ## Volgende stappen
 

@@ -228,6 +228,7 @@ Verdere regels:
 - Namen uit HA (apparaten, scènes, zones) blijven zoals ze heten; veelgebruikte kamer-/verdiepingsnamen (Keuken, Slaapkamer, Begane grond …), Hue-standaardscènes en steden van de vluchtkaart worden wel vertaald. Tabblad Zon = "Sun", pagina "Solar panels". Afval: GFT = Organic, PMD = Plastics, Rest = General.
 - v651: een plek in een patroon vangt nooit " · " (`G` in `i18nOn`; anders werd "3,7 kW · nog 8 u 44 min" "8 left h 44 min"); "Klaar {0}" = "Done at {0}"; "Rolluik/Raam/Deur/Lamp {0}" = "Shutter/Window/Door/Light {0}". Namen (gebruiker): in het Engels worden de personen "Person 1", "Person 2" (volgorde van `persons`; naam uit de YAML, `_nm` en `friendly_name`, gezet in `_pplList` via `I18N.pn`), andere namen via `en_names: { Naam: Vervanging }` in de YAML (`I18N.yn`, bijv. de kinderen: "Kids room 1"). `trNames` vervangt alleen hele woorden, na de vertaling (niet in de cache). De echte namen staan alleen in de YAML van de gebruiker, nooit in de repo.
 - v652 (gebruiker: "General · Thu 31 Dec" liep onder de afvalbak door): in het Engels laten de volgende ophaaldagen in de afvaltegel (`fd` in `_updWaste`) de maand weg als die gelijk is aan de huidige ("Thu 31", "Fri 8 Jan"); Nederlands ongewijzigd.
+- v653 (gebruiker: "since yesterday 23:36" liep buiten het personenkaartje): Engels "sinds gisteren {0}" = "since yest. {0}"; `.pc > div { min-width: 0 }`, zodat te lange tekst in de personenkaartjes (`#pplWho`) wordt afgekapt met … in plaats van buiten de kaart te lopen.
 
 **Meldingen**
 
