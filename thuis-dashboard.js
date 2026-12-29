@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '655';
+const CARD_VERSION = '656';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -3271,8 +3271,8 @@ class VerbruikCard extends HTMLElement {
     const q = `${u}${Math.random().toString(36).slice(2, 6)}`;
     // v655: gloed als SVG-filter (Safari tekent CSS drop-shadow niet op onderdelen van een svg)
     const fr = `filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"`;
-    s += `<defs><filter id="gl${q}" ${fr}><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <filter id="gs${q}" ${fr}><feGaussianBlur stdDeviation="3" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .55 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+    s += `<defs><filter id="gl${q}" ${fr}><feGaussianBlur stdDeviation="1.8" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .6 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="gs${q}" ${fr}><feGaussianBlur stdDeviation="2.5" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .38 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
     let X;
     if (line) {
       X = (t) => clamp((t - spec.x0) / (spec.x1 - spec.x0), 0, 1) * PW;
