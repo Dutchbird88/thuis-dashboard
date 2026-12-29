@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '656';
+const CARD_VERSION = '657';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -3281,7 +3281,7 @@ class VerbruikCard extends HTMLElement {
       if (P.length > 1) {
         let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
         // v443: veel punten (5 minuten of fijner) = rechte stukjes, zodat pieken smal en scherp blijven; weinig punten = vloeiend
-        if (P.length > 40) { // v446: monotone kromme: vloeiend, maar zonder over een piek heen te schieten
+        if (P.length > 1) { // v446: monotone kromme: vloeiend, maar zonder over een piek heen te schieten; v657: ook bij weinig punten (Nu), anders zakte de lijn onder 0
           const n = P.length, dx = [], m = [], t = [];
           for (let k = 0; k < n - 1; k++) { dx[k] = P[k + 1][0] - P[k][0] || 1e-6; m[k] = (P[k + 1][1] - P[k][1]) / dx[k]; }
           t[0] = m[0]; t[n - 1] = m[n - 2];

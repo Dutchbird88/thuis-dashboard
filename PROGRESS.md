@@ -527,6 +527,7 @@
 | v654 | Energie (telefoon): kleuren en gloed van de computergrafiek Verloop, water als lijn per 5 minuten. |
 | v655 | Energie (telefoon): gloed ook zichtbaar op de iPhone (SVG-filter in plaats van CSS drop-shadow). |
 | v656 | Energie (telefoon): gloed om lijnen en staven iets zachter. |
+| v657 | Energie (telefoon): lijnen zakken bij Nu niet meer onder de nullijn. |
 
 ## Volgende stappen
 
