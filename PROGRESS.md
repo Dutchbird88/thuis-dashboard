@@ -525,6 +525,7 @@
 | v652 | Engels: afvaltegel zonder maand bij datums in deze maand, zodat de tekst niet onder de bak doorloopt. |
 | v653 | Personenkaartjes: "since yest. 23:36" en lange tekst blijft binnen het kaartje. |
 | v654 | Energie (telefoon): kleuren en gloed van de computergrafiek Verloop, water als lijn per 5 minuten. |
+| v655 | Energie (telefoon): gloed ook zichtbaar op de iPhone (SVG-filter in plaats van CSS drop-shadow). |
 
 ## Volgende stappen
 

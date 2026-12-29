@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '654';
+const CARD_VERSION = '655';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -3269,6 +3269,10 @@ class VerbruikCard extends HTMLElement {
     let s = '';
     for (let v = Math.ceil(bot / step - 1e-9) * step; v <= top + 1e-9; v += step) s += `<line x1="0" x2="${PW}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,${Math.abs(v) < step / 2 ? 0.14 : 0.06})"/><text x="${W - 2}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${fy(v)}${Math.abs(v) > step / 2 && (v + step > top + 1e-9 || v - step < bot - 1e-9) ? ` ${unit}` : ''}</text>`;
     const q = `${u}${Math.random().toString(36).slice(2, 6)}`;
+    // v655: gloed als SVG-filter (Safari tekent CSS drop-shadow niet op onderdelen van een svg)
+    const fr = `filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"`;
+    s += `<defs><filter id="gl${q}" ${fr}><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="gs${q}" ${fr}><feGaussianBlur stdDeviation="3" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .55 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
     let X;
     if (line) {
       X = (t) => clamp((t - spec.x0) / (spec.x1 - spec.x0), 0, 1) * PW;
@@ -3292,8 +3296,8 @@ class VerbruikCard extends HTMLElement {
         s += `<defs><linearGradient id="a${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colr}" stop-opacity=".75"/><stop offset="1" stop-color="${colr}" stop-opacity=".04"/></linearGradient>
           <linearGradient id="b${q}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${EG.e}" stop-opacity=".8"/><stop offset="1" stop-color="${EG.e}" stop-opacity=".08"/></linearGradient>
           <clipPath id="u${q}"><rect x="0" y="0" width="${W}" height="${y0.toFixed(1)}"/></clipPath><clipPath id="n${q}"><rect x="0" y="${y0.toFixed(1)}" width="${W}" height="${H}"/></clipPath></defs>
-          <g clip-path="url(#u${q})"><path d="${area}" fill="url(#a${q})"/><path d="${d}" stroke="${colr}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${colr})"/></g>`;
-        if (spec.signed) s += `<g clip-path="url(#n${q})"><path d="${area}" fill="url(#b${q})"/><path d="${d}" stroke="${EG.e}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${EG.e})"/></g>`;
+          <g clip-path="url(#u${q})"><path d="${area}" fill="url(#a${q})"/><path d="${d}" stroke="${colr}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl${q})"/></g>`;
+        if (spec.signed) s += `<g clip-path="url(#n${q})"><path d="${area}" fill="url(#b${q})"/><path d="${d}" stroke="${EG.e}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" filter="url(#gl${q})"/></g>`;
       }
     } else {
       const n = spec.items.length, bw = PW / n, g = Math.max(1.5, bw * (n > 20 ? 0.28 : 0.34)), w = bw - g, r = Math.min(5, w / 2);
@@ -3302,15 +3306,17 @@ class VerbruikCard extends HTMLElement {
       const dn = (x, y, h) => (h < 0.5 ? '' : `M${x},${y}V${y + h - r}Q${x},${y + h} ${x + r},${y + h}H${x + w - r}Q${x + w},${y + h} ${x + w},${y + h - r}V${y}Z`);
       const sc = ih / (top - bot);
       s += `<defs><linearGradient id="a${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colr}"/><stop offset="1" stop-color="${colr}" stop-opacity=".55"/></linearGradient><linearGradient id="b${q}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${EG.e}"/><stop offset="1" stop-color="${EG.e}" stop-opacity=".55"/></linearGradient></defs>`;
+      let bs = '';
       spec.items.forEach((it, k) => {
         const x = k * bw + g / 2, a = spec.mode === 'bars2' ? it.a : it.v;
         const fi = spec.first || 0, near = spec.every > 1 && spec.todayI >= 0 && k !== spec.todayI && Math.abs(k - spec.todayI) < Math.max(2, spec.every - 2); // v461: bij Week (elke dag een label) alle dagen tonen
         if ((k >= fi && (k - fi) % spec.every === 0 && !near) || k === spec.todayI) s += `<text x="${X(k).toFixed(1)}" y="${H - 5 - (sub ? 14 : 0)}" text-anchor="middle"${k === spec.todayI ? ' style="fill:#fff;font-weight:700"' : ''}>${it.lab}</text>`;
         if (sub && it.tmp != null) s += `<text x="${X(k).toFixed(1)}" y="${H - 5}" text-anchor="middle" style="fill:#8fb8e0">${fmt(Math.round(it.tmp))}°</text>`;
         if (a == null) { s += `<rect x="${x.toFixed(1)}" y="${(y0 - 1.5).toFixed(1)}" width="${w.toFixed(1)}" height="3" rx="1.5" fill="rgba(255,255,255,.08)"/>`; return; }
-        s += `<path class="br" data-i="${k}" d="${up(x, y0 - a * sc, a * sc)}" fill="url(#a${q})" style="filter:drop-shadow(0 0 5px ${colr}88)"/>`;
-        if (spec.mode === 'bars2') s += `<path class="br" data-i="${k}" d="${dn(x, y0 + 1, (it.b || 0) * sc)}" fill="url(#b${q})" style="filter:drop-shadow(0 0 5px ${EG.e}88)"/>`;
+        bs += `<path class="br" data-i="${k}" d="${up(x, y0 - a * sc, a * sc)}" fill="url(#a${q})"/>`;
+        if (spec.mode === 'bars2') bs += `<path class="br" data-i="${k}" d="${dn(x, y0 + 1, (it.b || 0) * sc)}" fill="url(#b${q})"/>`;
       });
+      s += `<g filter="url(#gs${q})">${bs}</g>`;
     }
     s += `<g class="cur" style="display:none"><line y1="${pt - 8}" y2="${H - pb}" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-dasharray="2 4"/><circle r="6" fill="${colr}" stroke="#fff" stroke-width="2.5"/></g>`;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
