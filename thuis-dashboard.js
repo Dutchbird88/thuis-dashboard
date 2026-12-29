@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '651';
+const CARD_VERSION = '652';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -8947,7 +8947,7 @@ class ThuisCard extends HTMLElement {
     }).join('');
     box.querySelectorAll('[data-e]').forEach((el) => el.addEventListener('click', () => this._moreInfo(el.dataset.e)));
     // telefoon: eerstvolgende bak groot met icoon, daaronder de volgende twee
-    const fd = (i) => (i.days === 0 ? 'Vandaag' : i.days === 1 ? 'Morgen' : new Date(i.t).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''));
+    const fd = (i) => (i.days === 0 ? 'Vandaag' : i.days === 1 ? 'Morgen' : new Date(i.t).toLocaleDateString(LOC, LANG === 'en' && new Date(i.t).getMonth() === new Date().getMonth() ? { weekday: 'short', day: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')); // v652: Engels is langer en liep onder de bak door; zonder maand als het deze maand is
     const rest = items.filter((i) => i !== next && i.days != null && i.days >= min).slice(0, 2);
     const mf = this.$('mAf');
     mf.style.setProperty('--bc', next ? next.meta[1] : 'var(--muted)');
