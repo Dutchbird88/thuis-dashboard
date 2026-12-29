@@ -242,6 +242,15 @@ Eigen kamericonen (telefoon, tabblad Kamers): zet per kamer twee plaatjes in `/c
 
 **Engels / English:** tik twee keer op de begroeting ("Goedemorgen") op Thuis om tussen Nederlands en Engels te wisselen. De keuze wordt per toestel onthouden. Met `language: en` in de YAML staat Engels vast aan, zolang er op dat toestel niet zelf gewisseld is. Namen uit Home Assistant (apparaten, scènes) blijven zoals ze daar heten; veelgebruikte kamernamen worden wel vertaald.
 
+In het Engels staan de personen als "Person 1", "Person 2" (volgorde van `persons`). Andere namen, bijvoorbeeld in kamer- of apparaatnamen, vervang je in het Engels met `en_names`:
+
+```yaml
+- type: custom:thuis-card
+  en_names:
+    Naam1: Kids room 1
+    Naam2: Kids room 2
+```
+
 Eigen 3D-iconen voor de hele app (telefoon, donker thema): zet een map met plaatjes in `/config/www/` en geef die met `icons:` op bij elke kaart. De kaart gebruikt dan bijvoorbeeld `lamp-aan.png`, `afval/papier.png`, `weer/regen.png` en `auto/band.png` uit die map. Zonder `room_images` komen de kamericonen uit de submap `kamers`. Ontbreekt een plaatje of laadt het niet, dan blijft het gewone icoon staan. De tabbalk, de bewegende apparaaticonen en je eigen foto's van huis en auto blijven altijd zoals ze zijn.
 
 ```yaml
