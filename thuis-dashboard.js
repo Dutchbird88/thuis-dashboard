@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '653';
+const CARD_VERSION = '654';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -2488,7 +2488,7 @@ h1.v svg:not(.hi) { stroke: var(--home); filter: drop-shadow(0 0 10px rgba(120,1
 
 
 // v440: Energie op de telefoon (ontwerp G): periodekiezer bovenin, per soort een kaart met grafiek, maandblok met historie
-const EG = { s: '#a31ff3', e: '#63d979', g: '#d22d68', w: '#5fb7f5' };
+const EG = { s: '#a855f7', e: '#22d37f', g: '#f0245a', w: '#38bdf8' }; // v654: kleuren van de computergrafiek Verloop (was #a31ff3/#63d979/#d22d68/#5fb7f5)
 const EGSTYLE = `
 .eg, .egsh, .egbg { display: none; }
 @media (max-width: 600px) {
@@ -3140,11 +3140,8 @@ class VerbruikCard extends HTMLElement {
       // v446: dag: stroom licht gladstrijken (gemiddelde over 15 min), zoals de oude app; zonder losse live-piek aan het eind
       if (per === 'dag' && slot < HOUR && sp.length > 3) sp = sp.map((p, k) => { const w = sp.slice(Math.max(0, k - 1), k + 2); return { ...p, v: w.reduce((a, q) => a + q.v, 0) / w.length }; });
       const gp = rows(G).filter((x) => x.t >= from - slot).map((x) => ({ t: x.t + slot / 2, t0: x.t, v: ok(x.ch, 6 * sc), tmp: thour.get(Math.floor(x.t / HOUR) * HOUR) }));
-      // water: per uur (dag) of per 5 minuten (nu), in liters
-      const wb = per === 'dag' ? 24 : 12, wslot = per === 'dag' ? HOUR : 5 * 60000, w0 = per === 'dag' ? R.x0 : Math.floor((now - HOUR) / wslot) * wslot + wslot;
-      const wv = Array.from({ length: wb }, (_, k) => (w0 + k * wslot > now ? null : 0));
-      for (const x of rows(Wt)) { const k = Math.floor((x.t - w0) / wslot); if (k >= 0 && k < wb && wv[k] != null) wv[k] += ok(x.ch, 2 * sc) * 1000; }
-      const items = wv.map((v, k) => { const t = w0 + k * wslot; return { lab: fmtTime(t), full: per === 'dag' ? `${fmtTime(t)} – ${fmtTime(t + wslot)}` : fmtTime(t), v }; });
+      // v654: water als lijn per 5 minuten (liters), zoals de computergrafiek Verloop
+      const wp = rows(Wt).filter((x) => x.t >= from - slot).map((x) => ({ t: x.t + slot / 2, t0: x.t, v: ok(x.ch, 2 * sc) * 1000 }));
       const live = per === 'dag' && off === 0;
       out.tot = live ? { i: this._sum(I, day0, now + 1, now), x: this._sum(X, day0, now + 1, now), g: this._sum(G, day0, now + 1, now), w: this._sum(Wt, day0, now + 1, now) }
         : { i: sum(I, kw * sc), x: sum(X, kw * sc), g: sum(G, 6 * sc), w: sum(Wt, 2 * sc) };
@@ -3154,7 +3151,7 @@ class VerbruikCard extends HTMLElement {
         : [4, 8, 12, 16, 20].map((h) => { const t = new Date(R.x0); t.setHours(h); return { t: t.getTime(), lab: `${String(h).padStart(2, '0')}:00` }; });
       out.s = { mode: 'line', pts: sp, x0, x1, ticks, signed: true, slot };
       out.g = { mode: 'line', pts: gp, x0, x1, ticks, slot };
-      out.w = { mode: 'bars', items, every: per === 'dag' ? 4 : 3, first: per === 'dag' ? 4 : 0, unit: 'L', dec: 0, lab: false };
+      out.w = { mode: 'line', pts: wp, x0, x1, ticks, slot };
       out.unitW = 'L';
       return out;
     }
@@ -3259,7 +3256,7 @@ class VerbruikCard extends HTMLElement {
     let mx = 0, mn = 0;
     if (line) for (const q of spec.pts) { mx = Math.max(mx, q.v); mn = Math.min(mn, q.v); }
     else for (const it of spec.items) { mx = Math.max(mx, it.v ?? it.a ?? 0); if (spec.mode === 'bars2') mn = Math.min(mn, -(it.b || 0)); }
-    if (mx - mn <= 0) mx = line ? (u === 's' ? 500 : 0.05) : 1;
+    if (mx - mn <= 0) mx = line ? (u === 's' ? 500 : u === 'w' ? 10 : 0.05) : 1;
     // v444: schaal past strak om de gegevens (ca. 4 vakken, stappen 1-2-5), zoals de oude app: 360 en −380 W → 400 … −400
     // v454: weer de strak meeschalende schaal van v445 (gebruiker): stap 1-2-5, hooguit 6 vakken, kleinste bereik dat past
     const e = 10 ** Math.floor(Math.log10((mx - mn) / 4));
@@ -3268,7 +3265,7 @@ class VerbruikCard extends HTMLElement {
     const top = Math.ceil(mx / step) * step || step, bot = Math.floor(mn / step) * step, Y = (v) => pt + ((top - v) / (top - bot)) * ih, y0 = Y(0);
     let dec = 0; while (dec < 4 && Math.abs(step * 10 ** dec - Math.round(step * 10 ** dec)) > 1e-6) dec++;
     const fy = (v) => (Math.abs(v) < step / 2 ? '0' : Math.abs(v) >= 1000 ? fmt(v) : fmt(v, dec));
-    const unit = line ? (u === 's' ? 'W' : 'm³') : spec.mode === 'bars2' ? 'kWh' : spec.unit;
+    const unit = line ? (u === 's' ? 'W' : u === 'w' ? 'L' : 'm³') : spec.mode === 'bars2' ? 'kWh' : spec.unit;
     let s = '';
     for (let v = Math.ceil(bot / step - 1e-9) * step; v <= top + 1e-9; v += step) s += `<line x1="0" x2="${PW}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,${Math.abs(v) < step / 2 ? 0.14 : 0.06})"/><text x="${W - 2}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${fy(v)}${Math.abs(v) > step / 2 && (v + step > top + 1e-9 || v - step < bot - 1e-9) ? ` ${unit}` : ''}</text>`;
     const q = `${u}${Math.random().toString(36).slice(2, 6)}`;
@@ -3292,11 +3289,11 @@ class VerbruikCard extends HTMLElement {
           d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
         }
         const L = P[P.length - 1], area = `${d} L${L[0].toFixed(1)} ${y0.toFixed(1)} L${P[0][0].toFixed(1)} ${y0.toFixed(1)} Z`;
-        s += `<defs><linearGradient id="a${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colr}" stop-opacity=".45"/><stop offset="1" stop-color="${colr}" stop-opacity=".04"/></linearGradient>
-          <linearGradient id="b${q}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${EG.e}" stop-opacity=".45"/><stop offset="1" stop-color="${EG.e}" stop-opacity=".04"/></linearGradient>
+        s += `<defs><linearGradient id="a${q}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colr}" stop-opacity=".75"/><stop offset="1" stop-color="${colr}" stop-opacity=".04"/></linearGradient>
+          <linearGradient id="b${q}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${EG.e}" stop-opacity=".8"/><stop offset="1" stop-color="${EG.e}" stop-opacity=".08"/></linearGradient>
           <clipPath id="u${q}"><rect x="0" y="0" width="${W}" height="${y0.toFixed(1)}"/></clipPath><clipPath id="n${q}"><rect x="0" y="${y0.toFixed(1)}" width="${W}" height="${H}"/></clipPath></defs>
-          <g clip-path="url(#u${q})"><path d="${area}" fill="url(#a${q})"/><path d="${d}" stroke="${colr}" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g>`;
-        if (spec.signed) s += `<g clip-path="url(#n${q})"><path d="${area}" fill="url(#b${q})"/><path d="${d}" stroke="${EG.e}" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+          <g clip-path="url(#u${q})"><path d="${area}" fill="url(#a${q})"/><path d="${d}" stroke="${colr}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${colr})"/></g>`;
+        if (spec.signed) s += `<g clip-path="url(#n${q})"><path d="${area}" fill="url(#b${q})"/><path d="${d}" stroke="${EG.e}" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${EG.e})"/></g>`;
       }
     } else {
       const n = spec.items.length, bw = PW / n, g = Math.max(1.5, bw * (n > 20 ? 0.28 : 0.34)), w = bw - g, r = Math.min(5, w / 2);
@@ -3311,8 +3308,8 @@ class VerbruikCard extends HTMLElement {
         if ((k >= fi && (k - fi) % spec.every === 0 && !near) || k === spec.todayI) s += `<text x="${X(k).toFixed(1)}" y="${H - 5 - (sub ? 14 : 0)}" text-anchor="middle"${k === spec.todayI ? ' style="fill:#fff;font-weight:700"' : ''}>${it.lab}</text>`;
         if (sub && it.tmp != null) s += `<text x="${X(k).toFixed(1)}" y="${H - 5}" text-anchor="middle" style="fill:#8fb8e0">${fmt(Math.round(it.tmp))}°</text>`;
         if (a == null) { s += `<rect x="${x.toFixed(1)}" y="${(y0 - 1.5).toFixed(1)}" width="${w.toFixed(1)}" height="3" rx="1.5" fill="rgba(255,255,255,.08)"/>`; return; }
-        s += `<path class="br" data-i="${k}" d="${up(x, y0 - a * sc, a * sc)}" fill="url(#a${q})"/>`;
-        if (spec.mode === 'bars2') s += `<path class="br" data-i="${k}" d="${dn(x, y0 + 1, (it.b || 0) * sc)}" fill="url(#b${q})"/>`;
+        s += `<path class="br" data-i="${k}" d="${up(x, y0 - a * sc, a * sc)}" fill="url(#a${q})" style="filter:drop-shadow(0 0 5px ${colr}88)"/>`;
+        if (spec.mode === 'bars2') s += `<path class="br" data-i="${k}" d="${dn(x, y0 + 1, (it.b || 0) * sc)}" fill="url(#b${q})" style="filter:drop-shadow(0 0 5px ${EG.e}88)"/>`;
       });
     }
     s += `<g class="cur" style="display:none"><line y1="${pt - 8}" y2="${H - pb}" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-dasharray="2 4"/><circle r="6" fill="${colr}" stroke="#fff" stroke-width="2.5"/></g>`;
@@ -3336,7 +3333,7 @@ class VerbruikCard extends HTMLElement {
       x = g.X(p.t); y = g.Y(p.v);
       const tm = p.live ? 'nu' : fmtTime(p.t0 ?? p.t);
       if (u === 's') head = blk(p.v < 0 ? EG.e : EG.s, fmt(Math.abs(p.v)), 'W', `${p.v < 0 ? '↑ teruggeleverd' : '↓ van het net'} · ${tm}`);
-      else { head = `<span style="color:${colr}">${fmt(p.v, 2)}</span><small>m³</small>`; lab = `${tm} · per ${spec.slot >= HOUR ? 'uur' : '5 minuten'}`; }
+      else { head = u === 'w' ? `<span style="color:${colr}">${fmt(p.v, 0)}</span><small>L</small>` : `<span style="color:${colr}">${fmt(p.v, 2)}</span><small>m³</small>`; lab = `${tm} · per ${spec.slot >= HOUR ? 'uur' : '5 minuten'}`; }
       cur.querySelector('circle').setAttribute('fill', u === 's' && p.v < 0 ? EG.e : colr);
     } else {
       const n = spec.items.length, k = clamp(Math.floor(xs / ((g.W - 46) / n)), 0, n - 1), it = spec.items[k];
