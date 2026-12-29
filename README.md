@@ -57,6 +57,7 @@ Op de telefoon kun je kiezen voor een lichte weergave met `theme`:
 ```yaml
 - type: custom:thuis-card
   theme: licht   # donker (standaard), licht, automatisch of glas (licht glas, alleen telefoon)
+  language: en   # Engelse weergave (Brits Engels); standaard Nederlands
 ```
 
 - `donker` (standaard): de donkere weergave.
@@ -238,6 +239,8 @@ Eigen kamericonen (telefoon, tabblad Kamers): zet per kamer twee plaatjes in `/c
   #   Woonkamer: /local/kamers/bank      # gebruikt bank-aan.png en bank-uit.png
   #   Keuken: { aan: /local/pan-aan.png, uit: /local/pan-uit.png }
 ```
+
+**Engels / English:** tik twee keer op de begroeting ("Goedemorgen") op Thuis om tussen Nederlands en Engels te wisselen. De keuze wordt per toestel onthouden. Met `language: en` in de YAML staat Engels vast aan, zolang er op dat toestel niet zelf gewisseld is. Namen uit Home Assistant (apparaten, scènes) blijven zoals ze daar heten; veelgebruikte kamernamen worden wel vertaald.
 
 Eigen 3D-iconen voor de hele app (telefoon, donker thema): zet een map met plaatjes in `/config/www/` en geef die met `icons:` op bij elke kaart. De kaart gebruikt dan bijvoorbeeld `lamp-aan.png`, `afval/papier.png`, `weer/regen.png` en `auto/band.png` uit die map. Zonder `room_images` komen de kamericonen uit de submap `kamers`. Ontbreekt een plaatje of laadt het niet, dan blijft het gewone icoon staan. De tabbalk, de bewegende apparaaticonen en je eigen foto's van huis en auto blijven altijd zoals ze zijn.
 

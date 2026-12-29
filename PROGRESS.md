@@ -520,6 +520,7 @@
 | v647 | Activiteiten: deuren van apparaten (wasmachine, vaatwasser, oven, koelkast …) niet meer in de tijdlijn. |
 | v648 | Activiteiten: computer en server aan/uit (Ping-sensor), met wie hem opstartte. |
 | v649 | Activiteiten: overal naam boven, tijd eronder en de status als label rechts. |
+| v650 | Engelse weergave (Brits Engels) voor de hele app: twee keer tikken op de begroeting wisselt; ook `language: en` in de YAML. |
 
 ## Volgende stappen
 

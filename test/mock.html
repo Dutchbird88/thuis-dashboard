@@ -338,6 +338,7 @@ const CONFIG = {
   'verbruik-card': { power: 'sensor.p1_vermogen', import: 'sensor.stroom_afname', export: 'sensor.stroom_teruglevering', gas: 'sensor.gas_stand', water: 'sensor.water_stand' },
   'auto-card': { image: AUTO },
 }[CARD] || {};
+try { localStorage.setItem('thuis-taal', q.get('taal') || 'nl'); } catch (e) {}
 const sc = document.createElement('script'); sc.src = SRC;
 sc.onload = () => {
   const c = document.createElement(CARD); document.body.appendChild(c);

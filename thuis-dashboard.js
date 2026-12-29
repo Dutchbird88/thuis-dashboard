@@ -59,11 +59,109 @@ const DAY = 864e5;
 // v513: rode warmwaterkraan met blauwe druppel (statusicoon op de thermostaattegel)
 const WWTAP = '<svg class="tap" viewBox="0 0 24 24"><defs><linearGradient id="wwt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#d9362e"/></linearGradient></defs><rect x="8" y="2.6" width="7" height="2.6" rx="1.3" fill="url(#wwt)"/><rect x="10.7" y="4.6" width="1.6" height="3.4" fill="url(#wwt)"/><path d="M3.6 8h10.4a4.8 4.8 0 0 1 4.8 4.8v1.6h-3.6v-1.4a1.6 1.6 0 0 0-1.6-1.6H3.6z" fill="url(#wwt)"/><rect x="2" y="6.8" width="2.6" height="5.6" rx="1.1" fill="url(#wwt)"/><path d="M4.2 8.6h9.4" stroke="#fff" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/><path d="M17 16.6c1 1.3 1.7 2.3 1.7 3.2a1.7 1.7 0 0 1-3.4 0c0-.9.7-1.9 1.7-3.2z" fill="#4fb3ff"/></svg>';
 const isHeating = (a) => (a?.burner_info != null && a.burner_info !== '' ? String(a.burner_info) === '1' : a?.hvac_action === 'heating');
+// v650: Engelse weergave (gebruiker: Brits Engels, alles in één keer). Dubbel tikken op de begroeting wisselt NL/EN
+// (localStorage 'thuis-taal', daarna herladen); `language: en` in de YAML zet het vast zolang er geen eigen keuze is.
+// Werking: teksten worden bij het tonen vertaald (innerHTML/textContent van onze eigen shadow roots + een MutationObserver);
+// datums en getallen via LOC (en-GB). De code zelf blijft Nederlands; nieuwe teksten horen in EN_SRC.
+let LANG = 'nl', LOC = 'nl-NL';
+const I18N = { ex: new Map(), re: [], cache: new Map(), roots: new WeakSet(), on: false, user: false };
+try { const v = localStorage.getItem('thuis-taal'); if (v === 'en' || v === 'nl') { LANG = v; I18N.user = true; } } catch (e) { /* geen opslag */ }
+if (LANG === 'en') LOC = 'en-GB';
+const EN_SRC = [["Thuis energie", "Home energy"], ["Achterzijde", "Rear"], ["Voorzijde", "Front"], ["Waterlekkage-sensor", "Water leak sensor"], ["Water gedetecteerd", "Water detected"], ["Geen water gedetecteerd", "No water detected"], ["Rookmelder", "Smoke alarm"], ["Geen rook", "No smoke"], ["Beweging", "Motion"], ["Beweging nu", "Motion now"], ["Geen beweging", "No motion"], ["Deur", "Door"], ["Open", "Open"], ["Dicht", "Closed"], ["Raam", "Window"], ["{0} min geleden", "{0} min ago"], ["gisteren {0}", "yesterday {0}"], ["Zonnepanelen", "Solar panels"], ["Energie", "Energy"], ["Thuis", "Home"], ["{0}Thuis", "{0}Home"], ["{0}Kamers", "{0}Rooms"], ["{0}Zon", "{0}Sun"], ["{0}Energie", "{0}Energy"], ["{0}Auto", "{0}Car"], ["Auto", "Car"], ["Opwekking nu", "Generating now"], ["Opgewekt vandaag", "Generated today"], ["Zon", "Sun"], ["Verbruik", "Usage"], ["Afname", "Import"], ["Teruglevering", "Export"], ["Mijn huis", "My home"], ["Huisverbruik", "Home usage"], ["Net", "Grid"], ["Energiestroom", "Energy flow"], ["Huis", "Home"], ["Zelfvoorziening nu", "Self-sufficiency now"], ["Vermogen vandaag", "Power today"], ["Vandaag", "Today"], ["Laatste {0} dagen", "Last {0} days"], ["Opbrengst", "Yield"], ["Week", "Week"], ["Maand", "Month"], ["Jaar", "Year"], ["Panelen", "Panels"], ["Omvormers", "Inverters"], ["Zon onder", "Sunset"], ["Zon op", "Sunrise"], ["Geen data", "No data"], ["{0}% van je piek ({1} W)", "{0}% of your peak ({1} W)"], ["{0}% van {1} W", "{0}% of {1} W"], ["van {0} verwacht", "of {0} expected"], ["Nog te gaan", "Still to come"], ["piek rond {0}", "peak around {0}"], ["Morgen", "Tomorrow"], ["Totaal", "Total"], ["· gem. {0} · beste {1}", "· avg. {0} · best {1}"], ["Gem. {0} dagen", "Avg. {0} days"], ["Beste dag", "Best day"], ["Afname net", "Grid import"], ["Geen verbruik gemeten", "No usage measured"], ["Je hele verbruik komt nu van de zon", "All your usage now comes from the sun"], ["Je verbruik komt nu volledig van het net", "Your usage now comes entirely from the grid"], ["{0}% van je verbruik komt nu van de zon, de rest van het net", "{0}% of your usage now comes from the sun, the rest from the grid"], ["W over", "W spare"], ["te weinig zon", "too little sun"], ["Panelen in rust", "Panels idle"], ["Alle panelen online", "All panels online"], ["Alle panelen offline", "All panels offline"], ["online ·", "online ·"], ["Paneel {0} levert {1}% minder", "Panel {0} produces {1}% less"], ["dan de andere panelen op de {0}. Mogelijk schaduw, vuil of een storing.", "than the other panels on the {0}. Possibly shade, dirt or a fault."], ["paneel {0} (−{1}%)", "panel {0} (−{1}%)"], ["{0} panelen leveren duidelijk minder", "{0} panels produce clearly less"], ["dan de rest van hun dakvlak: {0}. Mogelijk schaduw, vuil of een storing.", "than the rest of their roof side: {0}. Possibly shade, dirt or a fault."], ["{0} panelen · {1} omvormers{2}", "{0} panels · {1} inverters{2}"], ["Van het net", "From the grid"], ["Morgen verwacht", "Expected tomorrow"], ["In rust", "Idle"], ["{0} van {1} online", "{0} of {1} online"], ["Plan grote verbruikers morgen", "Plan big appliances tomorrow"], [", het meeste rond", ", most around"], ["Goed moment voor de wasmachine", "Good time for the washing machine"], ["blijft er genoeg over", "there is plenty left"], ["Je levert", "You are exporting"], ["Wacht nog even", "Wait a little"], ["Rond", "Around"], ["is er meer zonnestroom over (±", "there will be more solar power spare (±"], ["Paneel {0} · {1}", "Panel {0} · {1}"], ["Afname van het net", "Import from the grid"], ["Eigen verbruik", "Own usage"], ["Geen stroom", "No power"], ["nauwelijks zon", "hardly any sun"], ["weinig zon", "little sun"], ["Nu goed om te wassen of laden, tot", "Good time to wash or charge now, until"], ["Beste tijd voor wassen of laden:", "Best time to wash or charge:"], ["Vandaag{0}", "Today{0}"], ["Vandaag opgewekt", "Generated today"], ["{0}% van {1} kWh verwacht", "{0}% of {1} kWh expected"], ["t.o.v. gisteren ({0} kWh)", "vs. yesterday ({0} kWh)"], ["gisteren {0} kWh", "yesterday {0} kWh"], ["Zelfvoorzienend", "Self-sufficient"], ["eigen zon", "own solar"], ["van het net", "from the grid"], ["Piek", "Peak"], ["Nog geen opwekking vandaag", "No generation yet today"], ["Nu", "Now"], ["deze week", "this week"], ["deze maand", "this month"], ["dit jaar", "this year"], ["gem. per {0}", "avg. per {0}"], ["vast contract", "fixed contract"], ["{0}Stroom", "{0}Electricity"], ["{0}Gas", "{0}Gas"], ["{0}Water", "{0}Water"], ["Totaal vandaag, incl. vaste kosten", "Total today, incl. fixed costs"], ["Kosten vandaag", "Costs today"], ["Net nu", "Grid now"], ["← terug", "← export"], ["af →", "import →"], ["Aansluiting", "Connection"], ["Verloop", "Trend"], ["Dag", "Day"], ["Bewaking", "Monitoring"], ["Sluipverbruik", "Standby usage"], ["Waterlek", "Water leak"], ["Deze maand", "This month"], ["t/m vandaag", "up to today"], ["Stroom", "Electricity"], ["Gas", "Gas"], ["Water", "Water"], ["Zonnestroom zelf gebruikt", "Solar power used yourself"], ["netto {0} kWh {1}", "net {0} kWh {1}"], ["gisteren {0} m³", "yesterday {0} m³"], ["gemiddeld {0} L per dag", "average {0} L per day"], ["kWh af", "kWh import"], ["↑ {0} kWh terug", "↑ {0} kWh export"], ["· netto {0}", "· net {0}"], ["gem. {0} L per dag", "avg. {0} L per day"], ["vaste kosten", "fixed costs"], ["Teruglevering aan het net", "Export to the grid"], ["In balans met het net", "Balanced with the grid"], ["van {0} A", "of {0} A"], ["nog geen nachtmeting", "no night reading yet"], ["≈ {0} kWh{1} per jaar", "≈ {0} kWh{1} per year"], ["Let op", "Attention"], ["Geen", "None"], ["geen watermeter", "no water meter"], ["controle na 03:00", "check after 03:00"], ["vannacht liep er elk uur water", "water ran every hour last night"], ["vannacht {0} uur zonder water", "{0} hours without water last night"], ["piek vandaag {0} A rond {1}", "peak today {0} A around {1}"], ["nog geen piek gemeten", "no peak measured yet"], ["alles in orde", "all fine"], ["Vorige", "Previous"], ["Volgende", "Next"], ["Naar nu", "Go to now"], ["Kosten", "Costs"], ["tik voor historie", "tap for history"], ["Afgelopen uur", "Last hour"], ["afgelopen uur", "last hour"], ["vorige week", "last week"], ["↓ van het net", "↓ from the grid"], ["↑ teruggeleverd", "↑ exported"], ["Gas {0}", "Gas {0}"], ["Water {0}", "Water {0}"], ["5 minuten", "5 minutes"], ["{0} · per {1}", "{0} · per {1}"], ["{0} · nog geen gegevens", "{0} · no data yet"], ["· {0}° buiten", "· {0}° outside"], ["Kosten {0}", "Costs {0}"], ["· verwacht", "· expected"], ["tot nu{0}", "so far{0}"], ["hele dag", "whole day"], ["hele week", "whole week"], ["hele maand", "whole month"], ["heel jaar", "whole year"], ["· incl. vaste kosten", "· incl. fixed costs"], ["t.o.v. vorig jaar", "vs. last year"], ["dezelfde periode", "same period"], ["Sluiten", "Close"], ["Kosten en verbruik", "Costs and usage"], ["Maanden", "Months"], ["Jaren", "Years"], ["Vergelijken", "Compare"], ["vorig jaar, vorige maand, gemiddelde", "last year, last month, average"], ["· {0} terug", "· {0} export"], ["{0} kWh af{1}", "{0} kWh import{1}"], ["Geen gegevens voor deze periode.", "No data for this period."], ["tot nu", "so far"], ["{0} (zelfde dagen)", "{0} (same days)"], ["Gelijk aan", "Same as"], ["{0}% {1} dan", "{0}% {1} than"], ["Zelfde periode vorig jaar", "Same period last year"], ["1 januari t/m {0} {1}", "1 January to {0} {1}"], ["{0} vorig jaar", "{0} last year"], ["volledige maand", "full month"], ["Vorige maand", "Last month"], ["Gemiddeld per maand", "Average per month"], ["afgelopen {0} maanden", "last {0} months"], ["Berekend met je huidige prijzen, inclusief vaste kosten.", "Calculated with your current prices, including fixed costs."], ["vermogen · W", "power · W"], ["per 5 minuten · m³", "per 5 minutes · m³"], ["per 5 minuten · liter", "per 5 minutes · litres"], ["Zonneladen", "Solar charging"], ["Vergrendeld", "Locked"], ["Klimaat", "Climate"], ["Claxon", "Horn"], ["Lichten", "Lights"], ["Stoppen", "Stop"], ["Laden", "Charging"], ["Bediening", "Controls"], ["Locatie", "Location"], ["Banden", "Tyres"], ["Bereik", "Range"], ["Ramen dicht", "Windows closed"], ["Max warm", "Max heat"], ["Max koel", "Max cool"], ["Fijnstof in cabine", "Cabin particulates"], ["Bandenspanning", "Tyre pressure"], ["Links en rechts horen gelijk te zijn. Wijkt een band {0} bar of meer af van zijn tegenhanger, dan wordt hij oranje.", "Left and right should be equal. If a tyre differs {0} bar or more from its counterpart, it turns orange."], ["Laadsnelheid", "Charging speed"], ["Verstuurd", "Sent"], ["Niet beschikbaar", "Unavailable"], ["Niet bereikbaar", "Unreachable"], ["Mislukt", "Failed"], ["Naar de auto gestuurd…", "Sent to the car…"], ["Verwarmen", "Heating"], ["Koelen", "Cooling"], ["Aan", "On"], ["Uit", "Off"], ["· buiten {0}°", "· outside {0}°"], ["Doel {0}°", "Target {0}°"], ["Uitzetten", "Turn off"], ["Voorverwarmen", "Preheat"], ["· vol om {0}", "· full at {0}"], ["Laden{0}", "Charging{0}"], ["Gepauzeerd", "Paused"], ["Vol", "Full"], ["Aangesloten", "Plugged in"], ["Niet aangesloten", "Not plugged in"], ["+{0} km", "+{0} km"], ["deze sessie", "this session"], ["tot vol", "until full"], ["laatste sessie{0}", "last session{0}"], ["{0} · {1} kWh", "{0} · {1} kWh"], ["Opdracht verstuurd…", "Command sent…"], ["Pauze", "Pause"], ["Stop", "Stop"], ["Hervatten", "Resume"], ["Nu laden", "Charge now"], ["Sluit de auto aan om te laden", "Plug in the car to charge"], ["een band", "one tyre"], ["de banden", "the tyres"], ["Controleer {0}", "Check {0}"], ["Spanning in orde", "Pressure OK"], ["Gemeten {0}", "Measured {0}"], ["Ramen sluiten", "Close windows"], ["Toeteren", "Sound horn"], ["Knipperen", "Flash lights"], ["Nogmaals tikken", "Tap again"], ["Openen", "Open"], ["Kofferbak", "Boot"], ["Vergrendelen…", "Locking…"], ["Ontgrendelen…", "Unlocking…"], ["Nogmaals tikken om te ontgrendelen", "Tap again to unlock"], ["Vergrendelen", "Lock"], ["Ontgrendelen", "Unlock"], ["Onbekend", "Unknown"], ["Niet op slot", "Unlocked"], ["Op slot", "Locked"], ["Deuren", "Doors"], ["Ramen", "Windows"], ["Deuren en ramen", "Doors and windows"], ["Op afstand", "Remote"], ["Onderweg", "On the way"], ["Niet thuis", "Not at home"], ["· {0} km/h", "· {0} km/h"], ["· geparkeerd", "· parked"], ["Rijdt · {0} km/h", "Driving · {0} km/h"], ["· nog {0}", "· {0} left"], ["limiet {0}%", "limit {0}%"], ["Bezig…", "Busy…"], ["Klimaat aan", "Climate on"], ["Vol om {0}", "Full at {0}"], ["Bezig", "Busy"], ["Laatste sessie{0}", "Last session{0}"], ["Binnen {0}°", "Inside {0}°"], ["buiten {0}°", "outside {0}°"], ["Aan · {0}°", "On · {0}°"], ["{0} – {1} bar", "{0} – {1} bar"], ["Controleer", "Check"], ["In orde", "OK"], ["Alles dicht", "All closed"], ["Geparkeerd sinds {0}", "Parked since {0}"], ["Klaar", "Done"], ["vol om {0}", "full at {0}"], ["Vermogen", "Power"], ["Geladen", "Charged"], ["Pauzeren", "Pause"], ["openbare paal", "public charger"], ["Vol om", "Full at"], ["Sinds", "Since"], ["{0} u {1} min", "{0} h {1} min"], ["· vol", "· full"], ["· wacht", "· waiting"], ["niet aangesloten", "not plugged in"], ["Niet", "Not"], ["nog {0} kWh tot vol", "{0} kWh until full"], ["klaar met laden", "finished charging"], ["Laadt", "Charging"], ["tot vol · klaar om", "until full · done at"], ["tot vol na start om", "until full after start at"], ["tot vol bij {0} kW", "until full at {0} kW"], ["· +{0} km", "· +{0} km"], ["· {0} km", "· {0} km"], ["Laatste sessie", "Last session"], ["Laadkosten {0}", "Charging costs {0}"], ["€ {0} · {1} kWh", "€ {0} · {1} kWh"], ["Laden pauzeren", "Pause charging"], ["Laden hervatten", "Resume charging"], ["max {0} kW{1}", "max {0} kW{1}"], ["· wordt ingesteld…", "· being set…"], ["· gepland", "· scheduled"], ["Laadsnelheid{0}", "Charging speed{0}"], ["update beschikbaar", "update available"], ["Opdracht mislukt", "Command failed"], ["op temperatuur", "at temperature"], ["niet bereikbaar", "unreachable"], ["· {0} min", "· {0} min"], ["loslaten om in te stellen", "release to set"], ["temperatuur kiezen", "choose temperature"], ["naar de auto gestuurd…", "sent to the car…"], ["ingestelde temperatuur", "set temperature"], ["Mislukt: {0}", "Failed: {0}"], ["Opdracht verstuurd · wacht op de auto…", "Command sent · waiting for the car…"], ["Klimaat uitzetten", "Turn climate off"], ["Klimaat aan op", "Climate on at"], ["Voorverwarmen naar", "Preheat to"], ["Koelen naar", "Cool to"], ["aan het laden{0}", "charging{0}"], ["rijdt · {0} km/h", "driving · {0} km/h"], ["niet vergrendeld", "not locked"], ["in orde", "OK"], ["· richting", "· heading"], ["rijdt · {0} km/h{1}", "driving · {0} km/h{1}"], ["Gegevens ophalen…", "Fetching data…"], ["· ververst bij openen", "· refreshed on opening"], ["· telemetrie elke {0} min", "· telemetry every {0} min"], ["Laatst bijgewerkt {0}{1}", "Last updated {0}{1}"], ["Woonkamer", "Living room"], ["Voorwas", "Pre-wash"], ["Weken", "Soak"], ["Wassen", "Washing"], ["Spoelen", "Rinse"], ["Spoelstop", "Rinse hold"], ["Centrifugeren", "Spin"], ["Pompen", "Drain"], ["Kreukbescherming", "Anti-crease"], ["Drogen", "Drying"], ["Afkoelen", "Cooling down"], ["Stomen", "Steaming"], ["Hygiëne", "Hygiene"], ["Desinfecteren", "Disinfect"], ["Opfrissen", "Refresh"], ["Stijfselstop", "Starch hold"], ["Geannuleerd", "Cancelled"], ["Bijvullen", "Refill"], ["Wacht op start", "Waiting to start"], ["Reinigen", "Cleaning"], ["Luchten", "Airing"], ["Katoen", "Cottons"], ["Katoen eco", "Cottons eco"], ["Katoen hygiëne", "Cottons hygiene"], ["Strijkvrij", "Minimum iron"], ["Kreukherstellend", "Crease-resistant"], ["Fijne was", "Delicates"], ["Wol", "Wool"], ["Zijde", "Silk"], ["Overhemden", "Shirts"], ["Donkere was", "Darks"], ["Donkere jeans", "Dark jeans"], ["Sportkleding", "Sportswear"], ["Buitenkleding", "Outerwear"], ["Handdoeken", "Towels"], ["Beddengoed", "Bed linen"], ["Tafellinnen", "Table linen"], ["Dekbedden", "Duvets"], ["Dons", "Down"], ["Kussens", "Pillows"], ["Gordijnen", "Curtains"], ["Pompen/centrifugeren", "Drain/spin"], ["Spoelen/stijven", "Rinse/starch"], ["Stijven", "Starch"], ["Machine reinigen", "Machine care"], ["Sportschoenen", "Trainers"], ["Sportschoenen opfrissen", "Refresh trainers"], ["Eerste wasbeurt", "First wash"], ["Voorstrijken", "Pre-ironing"], ["Impregneren", "Proofing"], ["Knuffels", "Cuddly toys"], ["Speelgoed", "Toys"], ["Pluis uitspoelen", "Rinse out lint"], ["Katoen herstel", "Cottons recovery"], ["Normaal", "Normal"], ["Intensief 70°", "Intensive 70°"], ["Snel 45°", "Quick 45°"], ["Voorspoelen", "Pre-rinse"], ["Stil", "Silent"], ["Kort 60°", "Short 60°"], ["Machineonderhoud", "Machine care"], ["Hetelucht", "Hot air"], ["Boven- en onderwarmte", "Top and bottom heat"], ["Boven/onder eco", "Top/bottom eco"], ["Hetelucht grill", "Hot air grill"], ["Pizzastand", "Pizza setting"], ["Diepvries", "Frozen food"], ["Intensieve hitte", "Intensive heat"], ["Langzaam garen", "Slow cook"], ["Onderwarmte", "Bottom heat"], ["Warmhouden", "Keep warm"], ["Servies voorverwarmen", "Preheat dishes"], ["Snel voorverwarmen", "Quick preheat"], ["Magnetron 90 W", "Microwave 90 W"], ["Magnetron 180 W", "Microwave 180 W"], ["Magnetron 360 W", "Microwave 360 W"], ["Magnetron 600 W", "Microwave 600 W"], ["Magnetron max", "Microwave max"], ["Programma geblokkeerd", "Programme blocked"], ["zout bijvullen", "refill salt"], ["Zout op", "Out of salt"], ["Zout bijna op", "Salt almost empty"], ["Glansspoelmiddel op", "Out of rinse aid"], ["Glansspoelmiddel bijna op", "Rinse aid almost empty"], ["Programma afgebroken", "Programme aborted"], ["controleer de machine", "check the machine"], ["Filter schoonmaken", "Clean the filter"], ["filter uitspoelen", "rinse the filter"], ["Onderhoud en filter", "Maintenance and filter"], ["reinigingsprogramma en filter", "cleaning programme and filter"], ["reinigingsprogramma draaien", "run a cleaning programme"], ["Helder", "Clear"], ["Bewolkt", "Cloudy"], ["Uitzonderlijk", "Exceptional"], ["Mist", "Fog"], ["Hagel", "Hail"], ["Onweer", "Thunderstorm"], ["Onweer en regen", "Thunder and rain"], ["Half bewolkt", "Partly cloudy"], ["Zware regen", "Heavy rain"], ["Regen", "Rain"], ["Sneeuw", "Snow"], ["Natte sneeuw", "Sleet"], ["Zonnig", "Sunny"], ["Winderig", "Windy"], ["Comfort", "Comfort"], ["Slapen", "Sleep"], ["Weg", "Away"], ["Vakantie", "Holiday"], ["groene bak", "green bin"], ["oranje bak", "orange bin"], ["blauwe bak", "blue bin"], ["grijze bak", "grey bin"], ["NO", "NE"], ["ZO", "SE"], ["ZW", "SW"], ["NW", "NW"], ["arctische dageraad", "Arctic aurora"], ["savanne zonsondergang", "Savanna sunset"], ["tropische schemering", "Tropical twilight"], ["Aangebeld", "Doorbell rang"], ["Pakket", "Parcel"], ["Persoon", "Person"], ["Dier", "Animal"], ["Geluid", "Sound"], ["Geschiedenis", "History"], ["Volledig scherm", "Full screen"], ["Lager", "Lower"], ["Hoger", "Higher"], ["Thermostaat", "Thermostat"], ["Rolluiken", "Shutters"], ["Weer", "Weather"], ["Live", "Live"], ["Terug naar live", "Back to live"], ["Meldingen", "Notifications"], ["Energie nu", "Energy now"], ["Afval", "Waste"], ["Goedenacht", "Good night"], ["Goedemorgen", "Good morning"], ["Goedemiddag", "Good afternoon"], ["Goedenavond", "Good evening"], ["geen thermostaat gevonden", "no thermostat found"], ["naar de thermostaat…", "to the thermostat…"], ["Warm water", "Hot water"], ["Verwarmt", "Heating"], ["Op temperatuur", "At temperature"], ["al {0} min", "for {0} min"], ["Doel", "Target"], ["Droog de komende 2 uur", "Dry for the next 2 hours"], ["nog zeker 2 uur", "at least 2 more hours"], ["nog ±{0} min", "about {0} min more"], ["Het regent nu", "It is raining now"], ["Regen over {0} min", "Rain in {0} min"], ["Geen actueel weer", "No current weather"], ["Storm", "Storm"], ["Harde wind", "Strong wind"], ["Droog de komende 12 uur", "Dry for the next 12 hours"], ["windstoten tot {0}", "gusts up to {0}"], ["⚠ {0} km/u", "⚠ {0} km/h"], ["· windstoten {0}", "· gusts {0}"], ["Wind {0} km/u {1}{2}", "Wind {0} km/h {1}{2}"], ["Terug", "Back"], ["gaat open", "opening"], ["gaat dicht", "closing"], ["{0}% dicht", "{0}% closed"], ["Geen rolluiken gevonden. Zet ze in de kaartinstellingen bij", "No shutters found. Add them in the card settings under"], ["Geen camera gevonden", "No camera found"], ["Camera's", "Cameras"], ["geen gebeurtenissen", "no events"], ["geen verbinding met HA", "no connection to HA"], ["geen apparaatnaam", "no device name"], ["Laden…", "Loading…"], ["Deze camera geeft geen detecties door aan Home Assistant.", "This camera does not pass detections to Home Assistant."], ["Gisteren", "Yesterday"], ["Afgelopen 7 dagen", "Last 7 days"], ["Deze camera's geven geen detecties door aan Home Assistant.", "These cameras do not pass detections to Home Assistant."], ["Gebeurtenissen laden…", "Loading events…"], ["Geen gebeurtenissen in de afgelopen 7 dagen.", "No events in the last 7 days."], ["Alle camera's", "All cameras"], ["Laatste 5", "Last 5"], ["Bekijk de volledige historie in de Protect-app", "See the full history in the Protect app"], ["Recent", "Recent"], ["Opname laden…", "Loading recording…"], ["geen adres ontvangen", "no address received"], ["onbekende fout", "unknown error"], ["Deze opname kan niet worden afgespeeld", "This recording cannot be played"], ["(code {0})", "(code {0})"], ["De opname laadt niet{0}", "The recording does not load{0}"], ["Probeer het nog eens of open de UniFi-app", "Try again or open the UniFi app"], ["Geluid aan", "Sound on"], ["Opstarten…", "Starting…"], ["Aanzetten", "Turn on"], ["{0} · dicht", "{0} · closed"], ["{0} u geleden", "{0} h ago"], ["totaal open", "total open"], ["open vandaag", "open today"], ["open sinds {0}", "open since {0}"], ["laatst open {0} · {1}", "last open {0} · {1}"], ["vandaag niet open geweest", "not opened today"], ["{0} keer open", "opened {0} times"], ["niet open geweest", "not opened"], ["Schuif over de balk voor het tijdstip", "Slide over the bar for the time"], ["donker ↓", "dark ↓"], ["helder ↑", "bright ↑"], ["zonnig ↑", "sunny ↑"], ["Licht{0}", "Light{0}"], ["{0} lux · {1}", "{0} lux · {1}"], ["licht sinds", "light since"], ["donker sinds", "dark since"], ["hoogste · {0}", "highest · {0}"], ["hoogste {0} lux", "highest {0} lux"], ["Schuif over de lijn voor het tijdstip", "Slide over the line for the time"], ["nu · {0}", "now · {0}"], ["{0} · nu", "{0} · now"], ["{0} · {1} lux", "{0} · {1} lux"], ["1 dag geleden", "1 day ago"], ["{0} dagen geleden", "{0} days ago"], ["1 maand geleden", "1 month ago"], ["{0} maanden geleden", "{0} months ago"], ["{0} jaar geleden", "{0} years ago"], ["Rook", "Smoke"], ["Koolmonoxide", "Carbon monoxide"], ["Hitte", "Heat"], ["Waarschuwing {0}", "Warning {0}"], ["Test bezig", "Test running"], ["Batterij bijna leeg", "Battery almost empty"], ["Geen verbinding", "No connection"], ["Controle nodig", "Check needed"], ["Alles is in orde", "Everything is fine"], ["de melder test zichzelf", "the alarm is testing itself"], ["Vervang de batterijen binnenkort", "Replace the batteries soon"], ["De melder is offline", "The alarm is offline"], ["Een zelftest is niet gelukt", "A self-test failed"], ["Laatste zelftest {0}", "Last self-test {0}"], ["Laag", "Low"], ["Goed", "Good"], ["Offline", "Offline"], ["Online", "Online"], ["CO", "CO"], ["Waarschuwing", "Warning"], ["Test niet gelukt", "Test failed"], ["Geen CO", "No CO"], ["Sensoren", "Sensors"], ["Stem", "Voice"], ["Alarm en stem", "Alarm and voice"], ["Batterij", "Battery"], ["Bijna leeg{0}", "Almost empty{0}"], ["Wifi", "Wi-Fi"], ["Verbonden", "Connected"], ["Laatste controle", "Last check"], ["{0} · afgelopen 7 dagen", "{0} · last 7 days"], ["Zelftest alarm en stem", "Self-test alarm and voice"], ["Test", "Test"], ["Weer verbonden", "Reconnected"], ["Zelftest niet gelukt", "Self-test failed"], ["Geen meldingen in de afgelopen 7 dagen. Alles was in orde.", "No alerts in the last 7 days. Everything was fine."], ["Beweging{0}", "Motion{0}"], ["Beweging · nu", "Motion · now"], ["· laatst {0}", "· last {0}"], ["Geen beweging{0}", "No motion{0}"], ["laatst {0} · {1}", "last {0} · {1}"], ["{0} keer beweging", "motion {0} times"], ["geen beweging", "no motion"], ["{0} · geen beweging", "{0} · no motion"], ["Temperatuur", "Temperature"], ["Vorige dag", "Previous day"], ["Volgende dag", "Next day"], ["laagste · {0}", "lowest · {0}"], ["gemiddeld {0}°", "average {0}°"], ["{0}% vocht · nu", "{0}% humidity · now"], ["geen gegevens", "no data"], ["Licht", "Light"], ["hoogste {0} lux · {1}", "highest {0} lux · {1}"], ["· sinds {0}", "· since {0}"], ["Aan{0}", "On{0}"], ["· laatst aan {0} tot {1}", "· last on {0} to {1}"], ["Uit{0}", "Off{0}"], ["Voeg een Ping-sensor toe in dezelfde ruimte om te zien wanneer hij aan was.", "Add a Ping sensor in the same room to see when it was on."], ["niet aan geweest", "not switched on"], ["Nu aan, sinds {0}", "On now, since {0}"], ["Dit duurt meestal 30 tot 60 seconden", "This usually takes 30 to 60 seconds"], ["Uitzetten kan alleen op de {0} zelf", "Turning off is only possible on the {0} itself"], ["Na het aanzetten kan de app niet zien of hij aan is", "After turning on, the app cannot see whether it is on"], ["Wordt opgestart…", "Starting up…"], ["niet gevonden", "not found"], ["Verjaardag", "Birthday"], ["Jarig vandaag", "Birthday today"], ["VANDAAG", "TODAY"], ["MORGEN", "TOMORROW"], ["Agenda", "Calendar"], ["Geen afspraken de komende week", "No appointments in the coming week"], ["Intensieve zone", "Intensive zone"], ["Briljant droog", "Brilliant dry"], ["Vaatwasser", "Dishwasher"], ["Afwassen", "Washing"], ["{0}Klaar {1}", "{0}Done {1}"], ["Gepland", "Scheduled"], ["Uitgesteld", "Delayed"], ["Programma gekozen", "Programme selected"], ["Vaat is klaar", "Dishes are done"], ["deur nog dicht —", "door still closed —"], ["laat de stoom eruit", "let the steam out"], ["{0}Deur nog dicht", "{0}Door still closed"], ["{0}Sinds {1}", "{0}Since {1}"], ["Storing", "Fault"], ["Actie nodig", "Action needed"], ["Controleer de vaatwasser", "Check the dishwasher"], ["Bekijk details →", "View details →"], ["klaar om te starten", "ready to start"], ["geen programma gekozen", "no programme selected"], ["Geen programma gekozen", "No programme selected"], ["Oven", "Oven"], ["Boven-/onderwarmte", "Top/bottom heat"], ["· klaar {0}", "· done {0}"], ["Max", "Max"], ["{0}Gereed", "{0}Ready"], ["Magnetron", "Microwave"], ["Magnetron is klaar", "Microwave is done"], ["Bakken", "Baking"], ["Oven is klaar", "Oven is done"], ["baktijd voorbij", "baking time over"], ["{0}Baktijd voorbij", "{0}Baking time over"], ["controleer de oven", "check the oven"], ["Controleer de oven", "Check the oven"], ["Oven koelt af", "Oven cooling down"], ["Heet", "Hot"], ["uit · nog warm", "off · still warm"], ["pas op bij openen", "careful when opening"], ["koel rond {0}", "cool around {0}"], ["nog warm", "still warm"], ["Uit · {0}", "Off · {0}"], ["Vaatwasser · {0}", "Dishwasher · {0}"], ["Gedaan", "Done"], ["{0} bijna leeg", "{0} almost empty"], ["{0} niet bereikbaar", "{0} unreachable"], ["{0} {1} · alles in orde", "{0} {1} · all fine"], ["Onderhoud", "Maintenance"], ["Batterijen", "Batteries"], ["Aandacht", "Attention"], ["Geen apparaten op batterij gevonden", "No battery devices found"], ["Batterij bijna leeg · nog {0}%{1}", "Battery almost empty · {0}% left{1}"], ["Wasmachine", "Washing machine"], ["Laadpaal", "Charger"], ["Rolluik", "Shutter"], ["Afval {0}", "Waste {0}"], ["{0} niet gevonden", "{0} not found"], ["Laadpaal reageert niet: {0}", "Charger not responding: {0}"], ["Rookmelder test bezig", "Smoke alarm test running"], ["{0} · de melder test zichzelf", "{0} · the alarm is testing itself"], ["Batterij bijna leeg · nog {0}% · {1}", "Battery almost empty · {0}% left · {1}"], ["Laden start", "Charging starting"], ["Wacht op laden", "Waiting to charge"], ["start om {0}", "starts at {0}"], ["wacht op vermogen…", "waiting for power…"], ["{0}Start {1}", "{0}Start {1}"], ["Aan de laadpaal", "At the charger"], ["Start {0}", "Start {0}"], ["programma gekozen", "programme selected"], ["deur nog dicht — de was zit er nog in", "door still closed — the laundry is still inside"], ["Was is klaar", "Laundry is done"], ["Deur nog dicht", "Door still closed"], ["Gereed", "Ready"], ["programma onderbroken", "programme interrupted"], ["{0}Storing", "{0}Fault"], ["Programma onderbroken", "Programme interrupted"], ["Controleer de machine", "Check the machine"], ["niet verbonden", "not connected"], ["klaar voor gebruik", "ready for use"], ["GFT", "Organic"], ["PMD", "Plastics"], ["Papier", "Paper"], ["Rest", "General"], ["Restafval", "General waste"], ["over {0} d", "in {0} d"], ["Morgen · {0}", "Tomorrow · {0}"], ["Geen ophaaldagen in de komende twee weken", "No collections in the next two weeks"], ["Later", "Later"], ["Zonder datum", "No date"], ["Vandaag opgehaald", "Collected today"], ["nog geen datum bekend", "no date known yet"], ["volgende datum volgt morgen", "next date follows tomorrow"], ["Geen afvalsensoren", "No waste sensors"], ["vandaag en morgen", "today and tomorrow"], ["tot en met {0}", "until {0}"], ["Geen afval", "No collection"], ["Geen ophaaldata", "No collection dates"], ["Speelt{0}", "Playing{0}"], ["Speelt niets af", "Nothing playing"], ["Afspelen", "Play"], ["Muziek", "Music"], ["Speelt", "Playing"], ["Niets aan het afspelen", "Nothing playing"], ["Picnic is bezorgd", "Picnic has been delivered"], ["Bezorgd", "Delivered"], ["{0}Bezorgd", "{0}Delivered"], ["Boodschappen", "Groceries"], ["Picnic komt bezorgen", "Picnic is delivering"], ["Verwacht", "Expected"], ["elk moment", "any moment"], ["Elk moment", "Any moment"], ["Nog {0}", "{0} left"], ["Over {0}", "In {0}"], ["Geland", "Landed"], ["Warschau", "Warsaw"], ["Londen", "London"], ["Parijs", "Paris"], ["Lissabon", "Lisbon"], ["Kopenhagen", "Copenhagen"], ["Praag", "Prague"], ["Wenen", "Vienna"], ["Berlijn", "Berlin"], ["Brussel", "Brussels"], ["Athene", "Athens"], ["München", "Munich"], ["Keulen", "Cologne"], ["Genève", "Geneva"], ["Venetië", "Venice"], ["Milaan", "Milan"], ["Napels", "Naples"], ["Moskou", "Moscow"], ["Boekarest", "Bucharest"], ["Krakau", "Krakow"], ["Belgrado", "Belgrade"], ["Zürich", "Zurich"], ["Antwerpen", "Antwerp"], ["Caïro", "Cairo"], ["Málaga", "Malaga"], ["Rodos", "Rhodes"], ["Turijn", "Turin"], ["Kreta", "Crete"], ["Istanboel", "Istanbul"], ["Boedapest", "Budapest"], ["Kaapstad", "Cape Town"], ["Mexico-Stad", "Mexico City"], ["Peking", "Beijing"], ["Den Haag", "The Hague"], ["Luxemburg", "Luxembourg"], ["Bazel", "Basel"], ["Straatsburg", "Strasbourg"], ["Göteborg", "Gothenburg"], ["Kiev", "Kyiv"], ["· Landt {0}", "· Lands {0}"], ["Op tijd", "On time"], ["{0} min later", "{0} min late"], ["{0} min eerder", "{0} min early"], ["Geland · {0}", "Landed · {0}"], ["Landt {0}", "Lands {0}"], ["Vertrek · {0}", "Departs · {0}"], ["Verberg", "Hide"], ["Overig", "Other"], ["Lampen", "Lights"], ["Uit in {0} {1}", "Off in {0} {1}"], ["Geen lampen gevonden", "No lights found"], ["Alles uit", "All off"], ["{0} aan · {1} uit", "{0} on · {1} off"], ["Geen rolluiken gevonden", "No shutters found"], ["Schuiven…", "Moving…"], ["Gaat open…", "Opening…"], ["Gaat dicht…", "Closing…"], ["Alles open", "All open"], ["{0} open · {1} dicht", "{0} open · {1} closed"], ["Kleur", "Colour"], ["Tik = open of dicht · veeg omhoog of omlaag = stand", "Tap = open or close · swipe up or down = position"], ["Aan/uit", "On/off"], ["Afspelen of pauzeren", "Play or pause"], ["Volume", "Volume"], ["Komende twee weken", "Next two weeks"], ["Activiteiten", "Activity"], ["Kaart laden…", "Loading map…"], ["Lamp", "Light"], ["hoe ver dicht", "how far closed"], ["Afgelopen 24 uur", "Last 24 hours"], ["Aan · {0}%", "On · {0}%"], ["Gedimd naar {0}%", "Dimmed to {0}%"], ["Geen wijzigingen in de afgelopen 7 dagen", "No changes in the last 7 days"], ["aan of uit", "on or off"], ["Opstarten gevraagd", "Start requested"], ["Opgestart in {0}", "Started in {0}"], ["Geen gebeurtenissen in de afgelopen 7 dagen", "No events in the last 7 days"], ["{0}Thermostaat", "{0}Thermostat"], ["Nog geen geschiedenis beschikbaar", "No history available yet"], ["Automatisering · {0}", "Automation · {0}"], ["buiten gem.", "outside avg."], ["Programma {0}", "Programme {0}"], ["Doel {0}", "Target {0}"], ["Handmatig", "Manual"], ["Ketel aan", "Boiler on"], ["Geen gegevens voor deze dag", "No data for this day"], ["Geen wijzigingen", "No changes"], ["Wijzigingen {0}", "Changes {0}"], ["· doel {0}", "· target {0}"], ["ketel aan", "boiler on"], ["6 uur", "6 hours"], ["24 uur", "24 hours"], ["7 dagen", "7 days"], ["Geen wijzigingen in de afgelopen 3 dagen", "No changes in the last 3 days"], ["Wijzigingen", "Changes"], ["Gemiddeld", "Average"], ["Verwarmd", "Heated"], ["Per dag", "Per day"], ["buiten even warm", "outside equally warm"], ["buiten {0}° {1}", "outside {0}° {1}"], ["Vs. gisteren", "Vs. yesterday"], ["Temperatuur · {0}", "Temperature · {0}"], ["Verwarmt tot", "Heating to"], ["Ingesteld", "Set"], ["Laagste – hoogste", "Lowest – highest"], ["Gaat open", "Opening"], ["Gaat dicht", "Closing"], ["Loslaten om in te stellen", "Release to set"], ["Ingesteld op", "Set to"], ["doel {0}°", "target {0}°"], ["Lichte regen", "Light rain"], ["{0} de komende 2 uur", "{0} the next 2 hours"], ["{0} tot ongeveer", "{0} until about"], ["Regen komende 2 uur", "Rain next 2 hours"], ["Geen regen verwacht", "No rain expected"], ["Regen verwacht · {0} mm", "Rain expected · {0} mm"], ["Regen binnenkort", "Rain soon"], ["Per uur{0}", "Hourly{0}"], ["Komende dagen", "Coming days"], [", {0}% kans op regen", ", {0}% chance of rain"], ["Morgen {0}{1} tot {2}°{3}.", "Tomorrow {0}{1} up to {2}°{3}."], ["{0} zachter, tot {1}°.", "{0} milder, up to {1}°."], ["{0} kouder, hooguit {1}°.", "{0} colder, at most {1}°."], ["Noord", "North"], ["Noordoost", "North-east"], ["Oost", "East"], ["Zuidoost", "South-east"], ["Zuid", "South"], ["Zuidwest", "South-west"], ["West", "West"], ["Noordwest", "North-west"], ["vrij krachtig", "fairly strong"], ["zware storm", "severe gale"], ["zeer zware storm", "violent storm"], ["Wind", "Wind"], ["windstoten {0} km/u", "gusts {0} km/h"], ["{0}Bft {1}", "{0}Bft {1}"], ["Zonsondergang", "Sunset"], ["Zonsopkomst morgen", "Sunrise tomorrow"], ["Zonsopkomst", "Sunrise"], ["{0} u {1} min daglicht", "{0} h {1} min daylight"], ["Vochtigheid", "Humidity"], ["Dauwpunt {0}°", "Dew point {0}°"], ["Zeer vochtig", "Very humid"], ["Vochtig", "Humid"], ["Aangenaam", "Pleasant"], ["Droog", "Dry"], ["Hoog", "High"], ["Luchtdruk", "Pressure"], ["Zicht", "Visibility"], ["Nevelig", "Hazy"], ["Matig", "Moderate"], ["Goed zicht", "Good visibility"], ["Neerslag", "Precipitation"], ["afgelopen 24 uur", "last 24 hours"], ["verwacht vandaag", "expected today"], ["morgen {0} mm verwacht", "tomorrow {0} mm expected"], ["UV-index", "UV index"], ["Zeer hoog", "Very high"], ["voelt als {0}° ·", "feels like {0}° ·"], ["Buienradar bekijken", "Open Buienradar"], ["{0} gedetecteerd · sinds {1}", "{0} detected · since {1}"], ["Geen rook of koolmonoxide", "No smoke or carbon monoxide"], ["Laatst {0}", "Last {0}"], ["Stand-by", "Standby"], ["Niet aangebeld", "No doorbell"], ["Geen detectie", "No detection"], ["Camera", "Camera"], ["{0}Uit", "{0}Off"], ["en deur", "and door"], ["{0}Open", "{0}Open"], ["Wast", "Washing"], ["· laadt", "· charging"], ["Helderheid {0}", "Brightness {0}"], ["Alle lampen {0}", "All lights {0}"], ["alles uit", "all off"], ["alles open", "all open"], ["lampen uit", "lights off"], ["{0} rolluiken dicht", "{0} shutters closed"], ["rolluik open", "shutter open"], ["rolluiken open", "shutters open"], ["auto laadt", "car charging"], ["auto aangesloten", "car plugged in"], ["💧 {0}% vocht", "💧 {0}% humidity"], ["Watersensor", "Water sensor"], ["Geen water", "No water"], ["Water!", "Water!"], ["Alarm!", "Alarm!"], ["CO-alarm!", "CO alarm!"], ["Donker", "Dark"], ["Schemerig", "Dim"], ["Apparaten", "Appliances"], ["Minder", "Less"], ["Alle scènes ›", "All scenes ›"], ["Hue-scènes ›", "Hue scenes ›"], ["Scènes", "Scenes"], ["{0}Automatisering · {1}", "{0}Automation · {1}"], ["{0}Scène · {1}", "{0}Scene · {1}"], ["Door jou", "By you"], ["Door een gebruiker", "By a user"], ["{0}Via Apple Woning", "{0}Via Apple Home"], ["Via Home Assistant", "Via Home Assistant"], ["{0}Handmatig", "{0}Manual"], ["Afgelopen 3 dagen", "Last 3 days"], ["Afgebroken", "Aborted"], ["Klaar · {0}", "Done · {0}"], ["{0} is de afgelopen 7 dagen niet gebruikt", "{0} has not been used in the last 7 days"], ["Iedereen thuis", "Everyone home"], ["Niemand thuis", "Nobody home"], ["op werk", "at work"], ["Dag kiezen", "Choose day"], ["{0}Andere dag kiezen", "{0}Choose another day"], ["Geen activiteiten op deze dag", "No activity on this day"], ["{0} is thuisgekomen", "{0} came home"], ["{0} is weggegaan", "{0} left"], ["{0} is bij {1}", "{0} is at {1}"], ["Deurbel", "Doorbell"], ["laden gestart", "charging started"], ["korter dan 1 min", "less than 1 min"], ["via automatisering", "via automation"], ["via scène", "via scene"], ["Alle rolluiken", "All shutters"], ["Het regent", "It is raining"], ["over {0} min", "in {0} min"], ["geen opwek", "no generation"], ["Kamers", "Rooms"], ["Ontspannen", "Relax"], ["Concentreren", "Concentrate"], ["Lezen", "Read"], ["Gedimd", "Dimmed"], ["Nachtlampje", "Nightlight"], ["Lentebloesem", "Spring blossom"], ["al", "already"], ["zojuist", "just now"], ["thuis", "home"], ["weg", "away"], ["zonnig", "sunny"], ["wisselend", "changeable"], ["morgen", "tomorrow"], ["verwacht", "expected"], ["gem. {0}", "avg. {0}"], ["dag", "day"], ["beste {0}", "best {0}"], ["stroom", "electricity"], ["water", "water"], ["gas", "gas"], ["teruggeleverd", "exported"], ["afgenomen", "imported"], ["totaal", "total"], ["sluipverbruik", "standby usage"], ["aansluiting", "connection"], ["gisteren", "yesterday"], ["week {0}", "week {0}"], ["uur", "hour"], ["tot", "until"], ["minder", "less"], ["meer", "more"], ["verwacht {0}", "expected {0}"], ["stekker", "plug"], ["batterijniveau", "battery level"], ["bereik", "range"], ["vergrendeld", "locked"], ["flitslichten", "flash lights"], ["locatie", "location"], ["klimaat", "climate"], ["linksvoor", "front left"], ["linksachter", "rear left"], ["rechtsvoor", "front right"], ["rechtsachter", "rear right"], ["kofferbak", "boot"], ["sluiten", "close"], ["toeteren", "sound horn"], ["knipperen", "flash"], ["binnen", "inside"], ["buiten", "outside"], ["verstuurd", "sent"], ["binnen{0}", "inside{0}"], ["vermogen", "power"], ["{0} min", "{0} min"], ["nog {0}", "{0} left"], ["{0} km", "{0} km"], ["geleden", "ago"], ["sinds {0}", "since {0}"], ["snelheid", "speed"], ["laadlimiet", "charge limit"], ["deuren", "doors"], ["ramen", "windows"], ["opladen", "charging"], ["laadt", "charging"], ["aangesloten", "plugged in"], ["gepauzeerd", "paused"], ["intern", "internal"], ["actueel", "current"], ["goed", "good"], ["matig", "moderate"], ["slecht", "poor"], ["luchtkwaliteit {0}", "air quality {0}"], ["verwarmt", "heating"], ["koelt", "cooling"], ["uit", "off"], ["geparkeerd", "parked"], ["onbekend", "unknown"], ["dicht", "closed"], ["band", "tyre"], ["banden", "tyres"], ["controleer {0}", "check {0}"], ["noord", "north"], ["noordoost", "north-east"], ["oost", "east"], ["zuidoost", "south-east"], ["zuid", "south"], ["zuidwest", "south-west"], ["west", "west"], ["noordwest", "north-west"], ["jarig", "birthday"], ["verjaardag", "birthday"], ["vaatwasser", "dishwasher"], ["wit", "white"], ["bijvullen", "refill"], ["papier", "paper"], ["rest", "general"], ["aan", "on"], ["opstarten", "starting"], ["beweging", "motion"], ["helder", "bright"], ["gedimd", "dimmed"], ["niets", "nothing"], ["camera", "camera"], ["gebeurtenis", "event"], ["gebeurtenissen", "events"], ["gist. {0}", "yest. {0}"], ["gist.", "yest."], ["vand.", "today"], ["langst {0}", "longest {0}"], ["keer", "times"], ["schemerig", "dim"], ["{0} lux", "{0} lux"], ["gemiddeld", "average"], ["gedetecteerd", "detected"], ["batterij", "battery"], ["vervangen", "replaced"], ["na {0}", "after {0}"], ["getest", "tested"], ["temperatuur", "temperature"], ["vocht", "humidity"], ["geen {0}", "no {0}"], ["{0} aan", "{0} on"], ["taart", "cake"], ["{0} jaar", "{0} years"], ["wordt {0}", "turns {0}"], ["agenda", "calendar"], ["wassen", "washing"], ["klaar", "done"], ["{0} klaar", "{0} done"], ["drogen", "drying"], ["resterend", "remaining"], ["{0} resterend", "{0} remaining"], ["stil", "idle"], ["nog {0}{1}", "{0}{1} left"], ["melding", "notification"], ["meldingen", "notifications"], ["apparaat", "device"], ["apparaten", "devices"], ["{0} aandacht", "{0} attention"], ["laden", "charging"], ["programmafase", "programme phase"], ["programma", "programme"], ["eindtijd", "end time"], ["centrifugeren", "spinning"], ["starttijd", "start time"], ["later", "later"], ["over {0}", "in {0}"], ["zo", "soon"], ["leeg", "empty"], ["{0} uur", "{0} hours"], ["eerder", "earlier"], ["{0} min {1}", "{0} min {1}"], ["{0} geleden", "{0} ago"], ["ruimte", "room"], ["ruimtes", "rooms"], ["helderheid", "brightness"], ["verwarmd", "heated"], ["kouder", "colder"], ["warmer", "warmer"], ["gelijk", "same"], ["vanaf {0}", "from {0}"], ["van {0}", "of {0}"], ["{0} mm", "{0} mm"], ["windstil", "calm"], ["zwak", "light"], ["krachtig", "strong"], ["hard", "strong"], ["stormachtig", "stormy"], ["orkaan", "hurricane"], ["stijgend", "rising"], ["dalend", "falling"], ["stabiel", "steady"], ["laag", "low"], ["hoog", "high"], ["rook", "smoke"], ["koolmonoxide", "carbon monoxide"], ["{0} nu", "{0} now"], ["{0} ramen", "{0} windows"], ["{0} deuren", "{0} doors"], ["{0}{1} open", "{0}{1} open"], ["{0} dicht", "{0} closed"], ["{0} bezig", "{0} busy"], ["lampen", "lights"], ["{0} {1} aan", "{0} {1} on"], ["rolluik", "shutter"], ["{0} wasmachine", "{0} washing machine"], ["wasmachine", "washing machine"], ["sinds {0}{1}", "since {0}{1}"], ["{0} thuis", "{0} home"], ["{0} weg", "{0} away"], ["bij {0}", "at {0}"], ["aangebeld", "rang"], ["pakket", "parcel"], ["vol", "full"], ["al {0}", "for {0}"], ["via {0}", "via {0}"], ["opgestart{0}", "started{0}"], ["omhoog", "up"], ["omlaag", "down"], ["halfopen", "half open"], ["{0} van {1}", "{0} of {1}"], ["{0} km{1}", "{0} km{1}"], ["panelen", "panels"], ["{0} panelen", "{0} panels"], ["huisverbruik", "home usage"], ["liggend", "landscape"], ["staand", "portrait"], ["voorspeld", "forecast"], ["jaar", "year"], ["maand", "month"], ["om {0}", "at {0}"], ["morgen {0}", "tomorrow {0}"], ["verwacht{0}", "expected{0}"], ["min", "min"], ["{0} u {1}", "{0} h {1}"], ["{0} u", "{0} h"], ["{0} d", "{0} d"], ["{0} rolluiken", "{0} shutters"], ["{0} lampen", "{0} lights"], ["rolluiken", "shutters"], ["lamp", "light"], ["weg van huis", "away from home"], ["aangekomen", "arrived"], ["{0} apparaten", "{0} devices"], ["{0} ruimtes", "{0} rooms"], ["{0} ruimte", "{0} room"], ["Klaar {0}", "Done {0}"], ["klaar {0}", "done {0}"], ["Per uur", "Hourly"], ["Vandaag {0}", "Today {0}"], ["Gisteren {0}", "Yesterday {0}"], ["laatst {0}", "last {0}"], ["laatst aan {0} tot {1}", "last on {0} until {1}"], ["{0} aandachtspunt", "{0} issue"], ["{0} aandachtspunten", "{0} issues"], ["{0} gebeurtenis", "{0} event"], ["{0} gebeurtenissen", "{0} events"], ["{0} melding", "{0} notification"], ["{0} meldingen", "{0} notifications"], ["{0} keer", "{0} times"], ["{0}× beweging", "motion {0}×"], ["{0}× open", "opened {0}×"], ["{0}× aangebeld", "rang {0}×"], ["{0} geleden getest", "tested {0} ago"], ["{0} maanden", "{0} months"], ["{0} dagen", "{0} days"], ["{0} weken", "{0} weeks"], ["rolluik {0}", "shutter {0}"], ["Lampen uit", "Lights off"], ["Ramen open", "Windows open"], ["Deuren open", "Doors open"], ["Stroom € {0}", "Electricity € {0}"], ["Gas € {0}", "Gas € {0}"], ["Water € {0}", "Water € {0}"], ["incl. vaste kosten", "incl. fixed costs"], ["voorzijde", "front"], ["achterzijde", "rear"], ["Links en rechts horen gelijk te zijn; een band die {0} bar of meer lager is dan zijn tegenhanger wordt oranje.", "Left and right should be equal; a tyre that is {0} bar or more lower than its counterpart turns orange."], ["Voorverwarmen naar {0}", "Preheat to {0}"], ["Koelen naar {0}", "Cool to {0}"], ["Klimaat aan op {0}", "Climate on at {0}"], ["huis", "home"], ["nu", "now"], ["u", "h"], ["km/u", "km/h"], ["t/m {0}", "to {0}"], ["langst", "longest"], ["wifi", "Wi-Fi"], ["Panelen & omvormers", "Panels & inverters"], ["Omvormer {0}", "Inverter {0}"], ["Regen van {0} tot {1}", "Rain from {0} to {1}"], ["Regen vanaf {0}", "Rain from {0}"], ["Morgen {0}, {1} tot {2}°, {3}% kans op regen.", "Tomorrow {0}, {1} to {2}°, {3}% chance of rain."], ["Morgen {0}, {1} tot {2}°.", "Tomorrow {0}, {1} to {2}°."], ["Morgen {0} tot {1}°, {2}% kans op regen.", "Tomorrow {0} to {1}°, {2}% chance of rain."], ["Morgen {0} tot {1}°.", "Tomorrow {0} to {1}°."], ["regen", "rain"], ["lichte regen", "light rain"], ["zware regen", "heavy rain"], ["bewolkt", "cloudy"], ["half bewolkt", "partly cloudy"], ["mist", "fog"], ["sneeuw", "snow"], ["natte sneeuw", "sleet"], ["hagel", "hail"], ["onweer", "thunderstorms"], ["onweer en regen", "thunder and rain"], ["winderig", "windy"], ["droog", "dry"], ["licht", "light"], ["zwaar", "heavy"], ["Begane grond", "Ground floor"], ["Eerste verdieping", "First floor"], ["Tweede verdieping", "Second floor"], ["Zolder", "Attic"], ["Buiten", "Outside"], ["Keuken", "Kitchen"], ["Slaapkamer", "Bedroom"], ["Badkamer", "Bathroom"], ["Werkkamer", "Study"], ["Tuin", "Garden"], ["Oprit", "Driveway"], ["Hal", "Hall"], ["Overloop", "Landing"], ["Washok", "Utility room"], ["Berging", "Storage"], ["Kantoor", "Office"], ["Eetkamer", "Dining room"], ["Speelkamer", "Playroom"], ["Strijkkamer", "Ironing room"], ["Kinderkamer", "Nursery"], ["woonkamer", "living room"], ["slaapkamer", "bedroom"], ["keuken", "kitchen"], ["badkamer", "bathroom"], ["Voordeur", "Front door"], ["Achterdeur", "Back door"], ["Garagedeur", "Garage door"], ["Schuurdeur", "Shed door"], ["Gepauzeerd · {0}", "Paused · {0}"], ["open · {0}", "open · {0}"], ["{0} min · {1}", "{0} min · {1}"], ["vandaag", "today"], ["Regen van", "Rain from"]];
+const trCore = (c, d) => {
+  const C = I18N.cache; if (C.has(c)) return C.get(c);
+  const sub = (x) => { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(x); return m[2] ? m[1] + trCore(m[2], d + 1) + m[3] : x; };
+  let r = I18N.ex.get(c);
+  if (r == null && d < 5) for (const [re, t] of I18N.re) { const m = re.exec(c); if (m) { r = t.replace(/\{(\d+)\}/g, (_, i) => sub(m[+i + 1])); break; } }
+  if (r == null && d < 5 && c.includes(' · ')) r = c.split(' · ').map(sub).join(' · ');
+  if (r == null && d < 5 && /[.!?] \S/.test(c)) { const z = c.split(/(?<=[.!?]) (?=\S)/); if (z.length > 1) r = z.map(sub).join(' '); }
+  if (r == null && d < 5 && c.includes(', ')) { const z = c.split(', ').map(sub); if (z.join(', ') !== c) r = z.join(', '); }
+  if (r == null && d < 5 && /^· ./.test(c)) r = '· ' + sub(c.slice(2));
+  if (r == null && d < 5 && /. ·$/.test(c)) r = sub(c.slice(0, -2)) + ' ·';
+  if (r == null) r = c;
+  if (C.size > 5000) C.clear();
+  C.set(c, r); return r;
+};
+const tr = (s) => {
+  if (LANG !== 'en' || typeof s !== 'string' || !/[A-Za-zÀ-ÿ]/.test(s)) return s;
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+  return m[2] ? m[1] + trCore(m[2], 0) + m[3] : s;
+};
+const trHTML = (h) => {
+  if (LANG !== 'en' || typeof h !== 'string' || !/[A-Za-z]/.test(h)) return h;
+  if (!h.includes('<')) return tr(h);
+  const re = /<[^<>]*>/g; let out = '', i = 0, skip = false, m;
+  while ((m = re.exec(h))) {
+    out += skip ? h.slice(i, m.index) : tr(h.slice(i, m.index));
+    let tag = m[0];
+    if (/^<(style|script)\b/i.test(tag)) skip = true; else if (/^<\/(style|script)/i.test(tag)) skip = false;
+    if (!skip && /\b(title|aria-label|placeholder|alt)="/.test(tag)) tag = tag.replace(/\b(title|aria-label|placeholder|alt)="([^"]*)"/g, (_, a, v) => `${a}="${tr(v)}"`);
+    out += tag; i = re.lastIndex;
+  }
+  return out + (skip ? h.slice(i) : tr(h.slice(i)));
+};
+const I18N_ATTR = ['title', 'aria-label', 'placeholder', 'alt'];
+const trText = (t) => { const p = t.parentNode; if (!p || p.nodeName === 'STYLE' || p.nodeName === 'SCRIPT') return; const v = t.data, n = tr(v); if (n !== v) t.data = n; };
+const trAttr = (el, a) => { const v = el.getAttribute?.(a); if (v) { const n = tr(v); if (n !== v) el.setAttribute(a, n); } };
+const trTree = (n) => {
+  if (n.nodeType === 3) return trText(n);
+  if (n.nodeType !== 1 && n.nodeType !== 11) return;
+  if (n.nodeName === 'STYLE' || n.nodeName === 'SCRIPT') return;
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) trText(t);
+  const els = n.querySelectorAll ? [...(n.nodeType === 1 ? [n] : []), ...n.querySelectorAll('[title],[aria-label],[placeholder],[alt]')] : [];
+  els.forEach((el) => I18N_ATTR.forEach((a) => trAttr(el, a)));
+};
+const i18nOn = () => {
+  if (I18N.on) return; I18N.on = true;
+  const esc = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+  const re = [];
+  EN_SRC.forEach(([nl, en]) => {
+    if (!/\{\d+\}/.test(nl)) { I18N.ex.set(nl, en); return; }
+    // een plek naast een letter (zoals "Aan{0}") vangt alleen iets dat met een niet-letter begint/eindigt: "Aangebeld" is geen "Aan" + "gebeld"
+    const parts = nl.split(/\{\d+\}/), stat = parts.join('').length, L = /[A-Za-zÀ-ÿ]/, N = '[^A-Za-zÀ-ÿ]';
+    let src = '^' + esc(parts[0]);
+    for (let i = 1; i < parts.length; i++) {
+      const a = L.test(parts[i - 1].slice(-1)), b = L.test(parts[i].charAt(0));
+      src += (a && b ? `(${N}(?:.*?${N})?)` : a ? `(${N}.*?)` : b ? `(.*?${N})` : '(.+?)') + esc(parts[i]);
+    }
+    re.push([new RegExp(src + '$'), en, stat, parts[0] ? 1 : 0]);
+  });
+  // eerst patronen die met vaste tekst beginnen ("nog {0}" vóór "{0} u {1} min"), daarna de langste vaste tekst
+  I18N.re = re.sort((a, b) => b[3] - a[3] || b[2] - a[2]).map(([r, e]) => [r, e]);
+  const ours = (n) => { const r = n.getRootNode?.(); return !!r && I18N.roots.has(r); };
+  const hook = (proto, prop, fn) => {
+    const d = Object.getOwnPropertyDescriptor(proto, prop); if (!d?.set) return;
+    Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable,
+      get() { const v = d.get.call(this); return this.__i18s !== undefined && v === this.__i18o ? this.__i18s : v; },
+      set(v) {
+        const mine = typeof v === 'string' && this.nodeName !== 'STYLE' && this.nodeName !== 'SCRIPT' && this.nodeName !== 'TEMPLATE' && (this instanceof ShadowRoot ? I18N.roots.has(this) : ours(this));
+        const t = mine ? fn(v) : v;
+        d.set.call(this, t);
+        if (mine && t !== v) { this.__i18s = v; this.__i18o = d.get.call(this); } else if (this.__i18s !== undefined) this.__i18s = undefined;
+      } });
+  };
+  hook(Element.prototype, 'innerHTML', trHTML); hook(ShadowRoot.prototype, 'innerHTML', trHTML); hook(Node.prototype, 'textContent', tr);
+};
+const i18nRoot = (root) => {
+  if (!root || I18N.roots.has(root)) return;
+  I18N.roots.add(root);
+  if (LANG !== 'en') return;
+  i18nOn();
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') trText(m.target); else if (m.type === 'attributes') trAttr(m.target, m.attributeName); else m.addedNodes.forEach(trTree); } })
+    .observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: I18N_ATTR });
+  trTree(root);
+};
+const setLang = (l, save) => {
+  l = String(l || '').toLowerCase().startsWith('en') ? 'en' : 'nl';
+  if (save) { try { localStorage.setItem('thuis-taal', l); } catch (e) { /* geen opslag */ } location.reload(); return; }
+  if (l === LANG || I18N.user) return;
+  LANG = l; LOC = l === 'en' ? 'en-GB' : 'nl-NL';
+};
 const fmt = (v, d = 0) =>
-  v == null || isNaN(v) ? '—' : v.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+  v == null || isNaN(v) ? '—' : v.toLocaleString(LOC, { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtPower = (w) =>
   w == null ? { v: '—', u: 'W' } : Math.abs(w) >= 1000 ? { v: fmt(w / 1000, 2), u: 'kW' } : { v: fmt(w), u: 'W' };
-const fmtTime = (t) => new Date(t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+const fmtTime = (t) => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 // sensoren in het kamerpaneel
 const SENS_KIND = { moisture: 'leak', smoke: 'smoke', gas: 'smoke', carbon_monoxide: 'smoke', motion: 'motion', occupancy: 'motion', presence: 'motion', door: 'door', window: 'window', opening: 'door', garage_door: 'door', vibration: 'motion' };
 const SENS_ORDER = ['leak', 'smoke', 'door', 'window', 'motion'];
@@ -97,7 +195,7 @@ const SENS_ICON = (x) => x.kind === 'smoke' && x.np ? NESTP(x.off ? 'off' : x.on
 const reEsc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const relTime = (t) => { const m = (Date.now() - t) / 6e4; if (m < 1) return 'zojuist'; if (m < 60) return `${Math.round(m)} min geleden`;
   const d = new Date(t), now = new Date(), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = (day(now) - day(d)) / 864e5;
-  return dd === 0 ? fmtTime(t) : dd === 1 ? `gisteren ${fmtTime(t)}` : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+  return dd === 0 ? fmtTime(t) : dd === 1 ? `gisteren ${fmtTime(t)}` : d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' }); };
 const EGC = new Map(); // v543: laatste periode-gegevens van Energie
 const NUC = new Map(); // v542: laatste gegevens van de Nu-kaart per bron (blijft bewaard als HA de kaart opnieuw maakt)
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -764,6 +862,7 @@ let ICO3 = null;
 const I3 = (k, fb = '', cls = '') => (ICO3 ? `<img class="i3${cls ? ' ' + cls : ''}" src="${ICO3}/${/\.\w+$/.test(k) ? k : k + '.png'}" alt="" onerror="this.classList.add('bad')"><span class="i3s">${fb}</span>` : fb);
 const applyTheme = (el, cfg) => {
   if (cfg?.icons) ICO3 = String(cfg.icons).replace(/\/+$/, '');
+  if (cfg?.language) setLang(cfg.language);
   // v309: 'glas' (licht glas, ontwerp van de gebruiker) = licht thema + data-gl; voorlopig de standaard op Kamers
   if (cfg) { el._theme = String(cfg.theme || 'donker').toLowerCase().trim(); try { localStorage.removeItem('thuis-thema'); } catch (e) { /* geen opslag */ } }
   THEME_CARDS.add(el);
@@ -980,7 +1079,7 @@ class ZonnepanelenCard extends HTMLElement {
   /* ---------- markup ---------- */
 
   _build() {
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); i18nRoot(this.shadowRoot);
     const c = this._config;
 
     const sides = {};
@@ -1192,7 +1291,7 @@ class ZonnepanelenCard extends HTMLElement {
     const set = (id, html) => { const el = this.$(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
 
     // telefoon: onder de titel de status van de panelen (in _updMob) in plaats van de datum (v407)
-    if (!window.matchMedia('(max-width: 600px)').matches) set('date', new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    if (!window.matchMedia('(max-width: 600px)').matches) set('date', new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 
     const n = c.inverters.length;
     // zon op / onder, onder de meter
@@ -1511,7 +1610,7 @@ class ZonnepanelenCard extends HTMLElement {
     const c = this._config, set = (id, html) => { const el = this.$(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
     const pw = (w) => { if (w == null) return '—'; const f = fmtPower(Math.abs(w)); return `${f.v}<small>${f.u}</small>`; };
     set('mSt', this.$('frontSum').innerHTML); this._fetchGridDay(); this._updSunAdv();
-    if (window.matchMedia('(max-width: 600px)').matches) { const fsum = this.$('frontSum').innerHTML; set('date', fsum || new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })); }
+    if (window.matchMedia('(max-width: 600px)').matches) { const fsum = this.$('frontSum').innerHTML; set('date', fsum || new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })); }
     this._mPhoto();
     // v612: losse huisfoto met een avondversie (photo.house_night) zodra de zon onder is
     const hImg = this.$('mHImg'); if (hImg && c.photo.house_night) { const src = this._hass?.states?.[c.sun || 'sun.sun']?.state === 'below_horizon' ? c.photo.house_night : (c.photo.house || c.photo.image); if (hImg.getAttribute('src') !== src) hImg.setAttribute('src', src); }
@@ -2020,9 +2119,9 @@ class ZonnepanelenCard extends HTMLElement {
       else bars += `<rect class="bar" data-i="${i}" x="${x.toFixed(1)}" y="${(Y(0) - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${phone ? Math.min(7, bw / 2, h / 2) : Math.min(4, bw / 2)}" fill="${fill}"/>`;
       if (rng === 'week' && d.v > 0) bars += `<text class="ax bv" x="${(x + bw / 2).toFixed(1)}" y="${(Y(0) - h - 6).toFixed(1)}" text-anchor="middle">${fmt(d.v, 1)}</text>`;
       if (rng === 'week' || (rng === 'jaar' && ((N - 1 - i) % 3 === 0)) || (rng === 'maand' && (phone ? i % 7 === 0 : (N - 1 - i) % 7 === 0 && (i === N - 1 || i < N - 5)))) {
-        const lbl = rng === 'jaar' ? (isToday ? 'Nu' : new Date(d.t).toLocaleDateString('nl-NL', { month: 'short' }).replace('.', ''))
-          : rng === 'week' ? new Date(d.t).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '')
-          : isToday && !phone ? 'Vandaag' : new Date(d.t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }).replace('.', '');
+        const lbl = rng === 'jaar' ? (isToday ? 'Nu' : new Date(d.t).toLocaleDateString(LOC, { month: 'short' }).replace('.', ''))
+          : rng === 'week' ? new Date(d.t).toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '')
+          : isToday && !phone ? 'Vandaag' : new Date(d.t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }).replace('.', '');
         bars += `<text class="ax" x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="${isToday && rng !== 'week' && !phone ? 'end' : 'middle'}"${isToday && phone && rng === 'week' ? ' style="fill:#eef2f8;font-weight:700"' : ''}>${lbl}</text>`;
       }
     });
@@ -2050,7 +2149,7 @@ class ZonnepanelenCard extends HTMLElement {
       const d = days[i];
       rects.forEach((r, j) => { r.style.opacity = j === i ? 1 : 0.45; });
       tip.classList.add('on');
-      tip.innerHTML = `<b>${fmt(d.v, 1)} kWh</b>${new Date(d.t).toLocaleDateString('nl-NL', rng === 'jaar' ? { month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' })}`;
+      tip.innerHTML = `<b>${fmt(d.v, 1)} kWh</b>${new Date(d.t).toLocaleDateString(LOC, rng === 'jaar' ? { month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' })}`;
       tip.style.left = `${clamp(pad.l + i * band + band / 2, 70, W - 70)}px`;
       tip.style.top = `${Y(d.v)}px`;
     };
@@ -2066,7 +2165,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '649';
+const CARD_VERSION = '650';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -2518,7 +2617,7 @@ class VerbruikCard extends HTMLElement {
   /* ---------- markup ---------- */
 
   _build() {
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); i18nRoot(this.shadowRoot);
     const c = this._config;
     const flow = (k, icon, label) => `
               <div class="flow">
@@ -2782,7 +2881,7 @@ class VerbruikCard extends HTMLElement {
     const pi = this._price('import'), pe = this._price('export'), pg = this._price('gas'), pw = this._price('water');
     const fx = this._fx();
 
-    set('date', new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    set('date', new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 
     // vandaag
     const dImp = this._sum(c.import, day0, now + 1, now), dExp = this._sum(c.export, day0, now + 1, now);
@@ -2861,7 +2960,7 @@ class VerbruikCard extends HTMLElement {
     // deze maand
     const m0 = new Date(day0); m0.setDate(1);
     const ms = m0.getTime(), dm = (now - ms) / DAY;
-    set('monthName', m0.toLocaleDateString('nl-NL', { month: 'long' }));
+    set('monthName', m0.toLocaleDateString(LOC, { month: 'long' }));
     const mImp = this._sum(c.import, ms, now + 1, now), mExp = this._sum(c.export, ms, now + 1, now);
     const mGas = this._sum(c.gas, ms, now + 1, now), mWat = this._sum(c.water, ms, now + 1, now);
     const cE = (pi != null ? mImp * pi : 0) - (pe != null ? mExp * pe : 0) + dm * (fx.electricity_day || 0) + (dm * (fx.export_year || 0)) / 365;
@@ -2935,7 +3034,7 @@ class VerbruikCard extends HTMLElement {
 
   _egRange(per, off) {
     const now = Date.now(), day0 = startOfDay(now), d = new Date(day0), cap = (s) => s[0].toUpperCase() + s.slice(1);
-    const mon = (t, o) => new Date(t).toLocaleDateString('nl-NL', o);
+    const mon = (t, o) => new Date(t).toLocaleDateString(LOC, o);
     if (per === 'nu') return { x0: now - HOUR, x1: now, label: 'Afgelopen uur', name: 'afgelopen uur' };
     if (per === 'dag') {
       const x0 = dayAdd(day0, off), nm = off === 0 ? 'vandaag' : off === -1 ? 'gisteren' : mon(x0, { weekday: 'short', day: 'numeric', month: 'long' }).replace('.', '');
@@ -3061,8 +3160,8 @@ class VerbruikCard extends HTMLElement {
     out.tot = { i: s0(im), x: s0(ex), g: s0(gs), w: s0(wt) };
     // v455: per dag of maand, zodat elk deel met zijn eigen tarief wordt berekend
     out.parts = slots.map((t, k) => { if (t > now) return null; const e = Math.min(end(t), now); return { t: (t + e) / 2, days: (e - t) / DAY, i: im[k] || 0, x: ex[k] || 0, g: gs[k], w: wt[k] }; }).filter(Boolean);
-    const lab = (t) => (yr ? new Date(t).toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '') : per === 'week' ? new Date(t).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '') : String(new Date(t).getDate()));
-    const full = (t) => (yr ? new Date(t).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' }) : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }));
+    const lab = (t) => (yr ? new Date(t).toLocaleDateString(LOC, { month: 'short' }).replace('.', '') : per === 'week' ? new Date(t).toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '') : String(new Date(t).getDate()));
+    const full = (t) => (yr ? new Date(t).toLocaleDateString(LOC, { month: 'long', year: 'numeric' }) : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
     const todayI = slots.findIndex((t) => t <= now && end(t) > now);
     const mk = (vals, mul = 1) => slots.map((t, k) => ({ lab: lab(t), full: full(t), v: vals[k] == null ? null : vals[k] * mul }));
     const every = per === 'maand' ? 5 : 1;
@@ -3400,7 +3499,7 @@ class VerbruikCard extends HTMLElement {
     const ly = this._egLy, lyM = ly ? { ...this._egCost(ly.i, ly.x, ly.g, ly.w, ly.days, ly.t) } : null;
     const lyYparts = Array.from({ length: M }, (_, m) => this._egMonthCost(new Date(Y - 1, m, 1).getTime())).filter(Boolean);
     const lyY = lyM && years.some((q) => q.y === Y - 1) ? sumL([...lyYparts, lyM]) : null;
-    const dayTxt = today.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }).replace('.', '');
+    const dayTxt = today.toLocaleDateString(LOC, { day: 'numeric', month: 'short' }).replace('.', '');
     const U = { s: { k: 'ui', n: 'Stroom', u: 'kWh' }, g: { k: 'ug', n: 'Gas', u: 'm³' }, w: { k: 'uw', n: 'Water', u: 'm³' } };
     const fu = (v, u) => (v == null ? '—' : `${fmt(v, u === 's' ? (v >= 100 ? 0 : 1) : v >= 100 ? 0 : 1)} ${U[u].u}`);
     const pc = (a, b) => { if (a == null || !b) return '<span></span>'; const dd = Math.round(((a - b) / b) * 100); return `<span style="color:${dd === 0 ? 'var(--muted)' : dd < 0 ? EG.e : '#ffb547'}">${dd > 0 ? '+' : dd < 0 ? '−' : ''}${Math.abs(dd)}%</span>`; };
@@ -3429,13 +3528,13 @@ class VerbruikCard extends HTMLElement {
         }
         // v447: waarden bij de gekozen staaf
         if (k === sel && !x.none) { const tv = val(x), nv = neg(x), dg2 = (v) => fmt(v, v >= 100 ? 0 : 1); if (kost || tv > 0) o += `<text x="${bx + w / 2}" y="${Math.max(10, Yp(kost ? x.tot : tv) - 5)}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:11px">${kost ? `€ ${fmt(x.tot)}` : dg2(tv)}</text>`; if (nv > 0) o += `<text x="${bx + w / 2}" y="${Yp(-nv) + 13}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:11px">${dg2(nv)}</text>`; }
-        const lab = mode === 'm' ? new Date(x.t).toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '') : String(x.y);
+        const lab = mode === 'm' ? new Date(x.t).toLocaleDateString(LOC, { month: 'short' }).replace('.', '') : String(x.y);
         o += `<text x="${bx + w / 2}" y="176" text-anchor="middle" style="${k === sel ? 'fill:#fff;font-weight:700' : ''}">${lab}</text><rect class="kh" data-i="${k}" x="${k * bw}" y="0" width="${bw}" height="182" fill="transparent"/>`;
       });
       const svg = this.$('kSv'); svg.innerHTML = o;
       svg.querySelectorAll('.kh').forEach((r) => r.addEventListener('click', () => { sel = +r.dataset.i; draw(); }));
       // v450 (keuze A): één groot getal met één vergelijking; daaronder de soorten; vergelijken ingeklapt
-      const x = L[sel], dt = new Date(x.t), nm = mode === 'm' ? dt.toLocaleDateString('nl-NL', dt.getFullYear() === Y ? { month: 'long' } : { month: 'long', year: 'numeric' }) : String(x.y);
+      const x = L[sel], dt = new Date(x.t), nm = mode === 'm' ? dt.toLocaleDateString(LOC, dt.getFullYear() === Y ? { month: 'long' } : { month: 'long', year: 'numeric' }) : String(x.y);
       const use = (k) => (k === 'e' ? (x.ui != null ? `${fmt(x.ui, x.ui >= 100 ? 0 : 1)} kWh af${x.ux ? ` · ${fmt(x.ux, x.ux >= 100 ? 0 : 1)} terug` : ''}` : '') : k === 'g' ? (x.ug != null ? fu(x.ug, 'g') : '') : x.uw != null ? fu(x.uw, 'w') : '');
       const parts = [['g', EG.g, 'Gas'], ['e', EG.s, 'Stroom'], ['w', EG.w, 'Water']].filter(([k]) => x[k] > 0 || use(k)).sort((p1, p2) => x[p2[0]] - x[p1[0]]);
       this.$('kDet').innerHTML = x.none ? '<div class="khint" style="margin:0">Geen gegevens voor deze periode.</div>' : parts.map(([k, c, nmm]) => `<div class="krow"><i style="background:${c}"></i><span>${nmm}<small class="ku">${use(k)}</small></span><b class="num">€ ${fmt(x[k], 2)}</b></div>`).join('');
@@ -3443,20 +3542,20 @@ class VerbruikCard extends HTMLElement {
       this.$('kBig').textContent = x.none ? '—' : fv(gv(x));
       this.$('kSub').innerHTML = `${nm}${x.now ? ' tot nu' : ''}${x.now && kost0 && mode === 'm' && cur.exp != null ? ` · verwacht <b>${eur(cur.exp)}</b>` : ''}${!kost0 ? ` · ${U[u].n.toLowerCase()}` : ''}`;
       let ref = null, rn = '';
-      if (x.now) { ref = mode === 'm' ? lyM : lyY; rn = `${mode === 'm' ? new Date(Y - 1, M, 1).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }).replace('.', '') : Y - 1} (zelfde dagen)`; }
-      else if (mode === 'm') { ref = this._egMonthCost(new Date(dt.getFullYear() - 1, dt.getMonth(), 1).getTime()); rn = new Date(dt.getFullYear() - 1, dt.getMonth(), 1).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }).replace('.', ''); }
+      if (x.now) { ref = mode === 'm' ? lyM : lyY; rn = `${mode === 'm' ? new Date(Y - 1, M, 1).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }).replace('.', '') : Y - 1} (zelfde dagen)`; }
+      else if (mode === 'm') { ref = this._egMonthCost(new Date(dt.getFullYear() - 1, dt.getMonth(), 1).getTime()); rn = new Date(dt.getFullYear() - 1, dt.getMonth(), 1).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }).replace('.', ''); }
       else { ref = years.find((q) => q.y === x.y - 1); rn = String(x.y - 1); }
       const a1 = gv(x), b1 = gv(ref);
       if (!x.none && a1 != null && b1) { const dd = Math.round(((a1 - b1) / b1) * 100), c = dd === 0 ? 'var(--muted)' : dd < 0 ? EG.e : '#ffb547'; this.$('kPill').innerHTML = `<span class="kpill" style="color:${c};background:color-mix(in srgb, ${dd === 0 ? '#8a97ab' : c} 14%, transparent)">${dd === 0 ? 'Gelijk aan' : `${Math.abs(dd)}% ${dd < 0 ? 'minder' : 'meer'} dan`} ${rn}</span>`; } else this.$('kPill').innerHTML = '';
-      const lyP = mode === 'm' ? lyM : lyY, curP = mode === 'm' ? curE : years.find((q) => q.now), pname = mode === 'm' ? `${new Date(Y - 1, M, 1).toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }).replace('.', '')} t/m ${dayTxt}` : `${Y - 1} t/m ${dayTxt}`;
+      const lyP = mode === 'm' ? lyM : lyY, curP = mode === 'm' ? curE : years.find((q) => q.now), pname = mode === 'm' ? `${new Date(Y - 1, M, 1).toLocaleDateString(LOC, { month: 'short', year: 'numeric' }).replace('.', '')} t/m ${dayTxt}` : `${Y - 1} t/m ${dayTxt}`;
       const get = (q) => (q == null ? null : kost ? q.tot : q[key]), f = (v) => (kost ? eur(v) : fu(v, u));
       const rows = [];
-      if (lyP && get(lyP) != null) rows.push(['Zelfde periode vorig jaar', get(lyP), pc(get(curP), get(lyP)), mode === 'm' ? `1 t/m ${today.getDate()} ${new Date(Y - 1, M, 1).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}` : `1 januari t/m ${dayTxt} ${Y - 1}`]);
+      if (lyP && get(lyP) != null) rows.push(['Zelfde periode vorig jaar', get(lyP), pc(get(curP), get(lyP)), mode === 'm' ? `1 t/m ${today.getDate()} ${new Date(Y - 1, M, 1).toLocaleDateString(LOC, { month: 'long', year: 'numeric' })}` : `1 januari t/m ${dayTxt} ${Y - 1}`]);
       if (mode === 'm') {
         const lyFull = this._egMonthCost(new Date(Y - 1, M, 1).getTime()), prev = months[10], past = months.slice(0, 11).filter((q) => !q.none && get(q) != null);
-        const mn0 = new Date(Y - 1, M, 1).toLocaleDateString('nl-NL', { month: 'long' });
+        const mn0 = new Date(Y - 1, M, 1).toLocaleDateString(LOC, { month: 'long' });
         if (lyFull && get(lyFull) != null) rows.push([`${mn0[0].toUpperCase() + mn0.slice(1)} vorig jaar`, get(lyFull), kost && cur.exp != null ? `<span style="color:var(--muted)">verwacht ${eur(cur.exp)}</span>` : '', 'volledige maand']);
-        if (!prev.none && get(prev) != null) rows.push(['Vorige maand', get(prev), '', new Date(prev.t).toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })]);
+        if (!prev.none && get(prev) != null) rows.push(['Vorige maand', get(prev), '', new Date(prev.t).toLocaleDateString(LOC, { month: 'long', year: 'numeric' })]);
         if (past.length) rows.push(['Gemiddeld per maand', past.reduce((s, q) => s + get(q), 0) / past.length, '', `afgelopen ${past.length} maanden`]);
       } else years.filter((q) => !q.now).reverse().forEach((q) => rows.push([String(q.y), get(q), '', 'heel jaar']));
       this.$('kCmp').innerHTML = `${rows.map(([nn, v, pp, sub]) => `<div class="kc2"><span>${nn}</span><b class="num">${f(v)}</b><small>${sub || ''}</small><em>${pp || ''}</em></div>`).join('')}<div class="khint">${kost ? 'Berekend met je huidige prijzen, inclusief vaste kosten.' : ''}</div>`;
@@ -3515,7 +3614,7 @@ class VerbruikCard extends HTMLElement {
     if (p === 'jaar') {
       const y = new Date(day0).getFullYear(), m0 = new Date(day0); m0.setDate(1);
       const cur = new Date(day0).getMonth();
-      labels = Array.from({ length: 12 }, (_, i) => new Date(y, i, 1).toLocaleDateString('nl-NL', { month: 'short' }).replace('.', ''));
+      labels = Array.from({ length: 12 }, (_, i) => new Date(y, i, 1).toLocaleDateString(LOC, { month: 'short' }).replace('.', ''));
       const mon = (id) => Array.from({ length: 12 }, (_, i) => {
         if (i > cur) return null;
         if (i === cur) return this._sum(id, m0.getTime(), now + 1, now);
@@ -3531,11 +3630,11 @@ class VerbruikCard extends HTMLElement {
       imp = per(c.import); exp = per(c.export); gas = per(c.gas); wat = per(c.water);
       todayIdx = days.indexOf(day0);
       labels = p === 'week'
-        ? days.map((t) => new Date(t).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', ''))
+        ? days.map((t) => new Date(t).toLocaleDateString(LOC, { weekday: 'short' }).replace('.', ''))
         : days.map((t) => String(new Date(t).getDate()));
     }
     const sum = (a) => a.reduce((s, v) => s + (v || 0), 0);
-    const note = { week: 'deze week', maand: new Date(day0).toLocaleDateString('nl-NL', { month: 'long' }), jaar: String(new Date(day0).getFullYear()) }[p];
+    const note = { week: 'deze week', maand: new Date(day0).toLocaleDateString(LOC, { month: 'long' }), jaar: String(new Date(day0).getFullYear()) }[p];
     head('S', v2(sum(imp), sum(exp)), note);
     head('G', v1('var(--gas)', sum(gas), 1, 'm³'), note);
     head('W', v1('var(--water)', sum(wat) * wMul, wUnit === 'L' ? 0 : 1, wUnit), note);
@@ -4005,7 +4104,7 @@ class AutoCard extends HTMLElement {
   _moreInfo(entityId) { if (entityId && entityId !== 'null' && entityId !== 'undefined') this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true })); }
 
   _build() {
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); i18nRoot(this.shadowRoot);
     const c = this._config, e = (d, k) => this._e(d, k);
     const tyre = (k, label) => `<div class="tyre" id="t_${k}" data-e="${e('sensor', 'bandenspanning_' + k)}"><b>—</b><div>${label}</div></div>`;
     this.shadowRoot.innerHTML = `
@@ -4283,7 +4382,7 @@ class AutoCard extends HTMLElement {
   _axSheet() {
     const k = this._axK, pn = this.$('axPn'), body = this.$('axBody'); if (!k || !pn || !body || !this._hass) return;
     const c = this._config, e = (d, x) => this._e(d, x), set = (id, h) => { const el = this.$(id); if (el && el.innerHTML !== h) el.innerHTML = h; };
-    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return isNaN(m) ? '' : m < 1 ? 'zojuist' : m < 60 ? `${m} min geleden` : startOfDay(t) === startOfDay(Date.now()) ? `om ${fmtTime(t)}` : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return isNaN(m) ? '' : m < 1 ? 'zojuist' : m < 60 ? `${m} min geleden` : startOfDay(t) === startOfDay(Date.now()) ? `om ${fmtTime(t)}` : new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }); };
     const B = (a, ic, t, on, dis) => `<button data-a="${a}"${on ? ' class="on"' : ''}${dis ? ' disabled' : ''}>${ic}${t}</button>`;
     let cls = k, title = '', sub = '', h = '';
     if (k === 'kl') {
@@ -4309,13 +4408,13 @@ class AutoCard extends HTMLElement {
       const st = this._chargeState(), soc = this._num(e('sensor', 'batterijniveau')), range = this._num(e('sensor', 'bereik'));
       let cpW = this._num(c.charger_power); if (cpW != null && /kw/i.test(this._state(c.charger_power)?.attributes.unit_of_measurement || '')) cpW *= 1000;
       const remKwh = soc == null ? null : Math.max(0, (100 - soc) / 100 * c.battery_kwh), pkw = st.charging && cpW > 300 ? cpW / 1000 : null, hrs = pkw && remKwh != null ? remKwh / (pkw * c.efficiency) : null;
-      const price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import, month = new Date().toLocaleDateString('nl-NL', { month: 'long' });
+      const price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import, month = new Date().toLocaleDateString(LOC, { month: 'long' });
       const last = this._num(c.charger_last), ls = this._state(c.charger_last);
       const kmAdd = st.charging && range != null && soc > 0 && this._cStartSoc != null ? Math.round((soc - this._cStartSoc) * range / soc) : null;
       title = 'Laden';
       sub = st.charging ? `Laden${hrs != null ? ` · vol om ${fmtTime(Date.now() + hrs * 3600000)}` : ''}` : st.paused ? 'Gepauzeerd' : st.plugged ? (st.finished ? 'Vol' : 'Aangesloten') : 'Niet aangesloten';
       const chips = st.charging ? [[pkw ? `${fmt(pkw, 1)} kW` : '—', 'vermogen'], [kmAdd > 0 ? `+${kmAdd} km` : hrs != null ? `nog ${Math.round(hrs * 60) >= 60 ? `${Math.floor(hrs)} u ${String(Math.round(hrs * 60) % 60).padStart(2, '0')}` : `${Math.round(hrs * 60)} min`}` : '—', kmAdd > 0 ? 'deze sessie' : 'tot vol']]
-        : [[last != null ? `${fmt(last, 1)} kWh` : '—', `laatste sessie${ls ? ` · ${new Date(ls.last_changed).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}` : ''}`]];
+        : [[last != null ? `${fmt(last, 1)} kWh` : '—', `laatste sessie${ls ? ` · ${new Date(ls.last_changed).toLocaleDateString(LOC, { day: 'numeric', month: 'short' })}` : ''}`]];
       if (this._cMonth != null) chips.push([`€ ${fmt(this._cMonth * price)}`, `${month} · ${fmt(this._cMonth)} kWh`]);
       let btns = '';
       if (this._cBusy) btns = '<div class="axnote">Opdracht verstuurd…</div>';
@@ -4414,7 +4513,7 @@ class AutoCard extends HTMLElement {
     ['axAHorn', 'axALight'].forEach((id) => { this.$(id).hidden = !this._state(e('button', this.$(id).dataset.press)); });
     this.$('axActs').style.setProperty('--n', [...this.$('axActs').children].filter((x) => !x.hidden).length);
     // lijst: laden
-    const last = this._num(c.charger_last), ls = this._state(c.charger_last), d = (iso) => new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+    const last = this._num(c.charger_last), ls = this._state(c.charger_last), d = (iso) => new Date(iso).toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
     set('axRc1', st.charging ? (hrs != null ? `Vol om ${fmtTime(Date.now() + hrs * 3600000)}` : 'Bezig') : st.paused ? 'Gepauzeerd' : st.plugged ? (st.finished ? 'Vol' : 'Aangesloten') : last != null ? `Laatste sessie${ls ? ` · ${d(ls.last_changed)}` : ''}` : 'Niet aangesloten');
     set('axRc2', st.charging ? (pkw ? `${fmt(pkw, 1)} kW` : '') : !st.plugged && last != null ? `${fmt(last, 1)} kWh` : '');
     this.$('axRc2').className = `v${st.charging ? ' t' : ''}`;
@@ -4708,7 +4807,7 @@ class AutoCard extends HTMLElement {
     if (st.charging && this._cStartSoc == null) this._cStartSoc = soc;
     if (!st.charging) this._cStartSoc = null;
     const price = c.price ?? this._cPrice ?? VDEFAULTS.prices.import;
-    const month = new Date().toLocaleDateString('nl-NL', { month: 'long' });
+    const month = new Date().toLocaleDateString(LOC, { month: 'long' });
     const lines = [];
     if (st.plugged) {
       const kmPerPct = range != null && soc > 0 ? range / soc : null;
@@ -4716,7 +4815,7 @@ class AutoCard extends HTMLElement {
       lines.push([this._e('sensor', 'batterijniveau'), 'Auto', soc == null ? '—' : `${fmt(soc)}%${kmAdd > 0 ? ` · +${kmAdd} km` : range != null ? ` · ${fmt(range)} km` : ''}`]);
     } else {
       const last = this._num(c.charger_last), ls = this._state(c.charger_last);
-      if (last != null) lines.push([c.charger_last, 'Laatste sessie', `${fmt(last, 1)} kWh${ls ? ' · ' + new Date(ls.last_changed).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) : ''}`]);
+      if (last != null) lines.push([c.charger_last, 'Laatste sessie', `${fmt(last, 1)} kWh${ls ? ' · ' + new Date(ls.last_changed).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) : ''}`]);
     }
     if (this._cMonth != null) lines.push([c.charger_energy, `Laadkosten ${month}`, `€ ${fmt(this._cMonth * price)} · ${fmt(this._cMonth)} kWh`]);
     const lh = lines.map(([id, k, v]) => `<div class="cline" data-e="${id}"><span>${k}</span><b>${v}</b></div>`).join('');
@@ -4956,9 +5055,9 @@ class AutoCard extends HTMLElement {
     const ago = (iso) => {
       const t = Date.parse(iso); if (isNaN(t)) return '—';
       const m = Math.round((Date.now() - t) / 60000);
-      return m < 1 ? 'zojuist' : m < 60 ? `${m} min geleden` : startOfDay(t) === startOfDay(Date.now()) ? fmtTime(t) : new Date(t).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) + ' ' + fmtTime(t);
+      return m < 1 ? 'zojuist' : m < 60 ? `${m} min geleden` : startOfDay(t) === startOfDay(Date.now()) ? fmtTime(t) : new Date(t).toLocaleDateString(LOC, { day: 'numeric', month: 'short' }) + ' ' + fmtTime(t);
     };
-    set('date', new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    set('date', new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 
 
     // accu
@@ -6577,7 +6676,7 @@ class ThuisCard extends HTMLElement {
   }
 
   _build() {
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); i18nRoot(this.shadowRoot);
     const c = this._config;
     this.shadowRoot.innerHTML = `
       <style>${STYLE}${TSTYLE}${KSTYLE}${CALM}${LIGHT}${HPSTYLE}${CXSTYLE}${TIDY}</style>
@@ -6674,6 +6773,9 @@ class ThuisCard extends HTMLElement {
         <div class="shv" id="shV" hidden></div>
         <div class="sheet" id="sheet" hidden><div class="grab"></div><div id="shBody"></div></div>
       </div></div>`;
+    // v650: twee keer tikken op de begroeting = Nederlands/Engels wisselen
+    ['greet', 'mGreet'].forEach((id) => { const g = this.$(id); if (!g) return; let last = 0;
+      g.addEventListener('click', (e) => { const n = Date.now(); if (n - last < 400) { e.stopPropagation(); setLang(LANG === 'en' ? 'nl' : 'en', true); } last = n; }); });
     bindNav(this.shadowRoot);
     // telefoon: eigen indeling (kop, statuspillen, camera, apparaten, thermostaat + afval, bediening, agenda);
     // de bestaande vakken worden verplaatst en op de computer weer teruggezet
@@ -6815,12 +6917,12 @@ class ThuisCard extends HTMLElement {
   _clock() {
     if (!this.shadowRoot) return;
     const d = new Date(), h = d.getHours();
-    this.$('time').textContent = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    this.$('time').textContent = d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
     this.$('greet').textContent = h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
-    this.$('tdate').textContent = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    this.$('tdate').textContent = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
     this.$('mGreet').textContent = this.$('greet').textContent;
-    this.$('mDt').textContent = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
-    const kd = d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); this.$('kDate').textContent = kd.charAt(0).toUpperCase() + kd.slice(1);
+    this.$('mDt').textContent = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
+    const kd = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); this.$('kDate').textContent = kd.charAt(0).toUpperCase() + kd.slice(1);
   }
 
   _update() {
@@ -7061,7 +7163,7 @@ class ThuisCard extends HTMLElement {
     const days = (this._fc_daily || []).filter((f) => startOfDay(Date.parse(f.datetime)) > startOfDay(Date.now())).slice(0, 4);
     set('wDays', days.map((f) => {
       const [, di] = WCOND[f.condition] || ['', 'wCloud'];
-      return `<span>${new Date(f.datetime).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '')}${gWx(di === 'wNight' ? 'wSunny' : di)}${fmt(f.temperature)}°</span>`;
+      return `<span>${new Date(f.datetime).toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '')}${gWx(di === 'wNight' ? 'wSunny' : di)}${fmt(f.temperature)}°</span>`;
     }).join(''));
   }
 
@@ -7383,7 +7485,7 @@ class ThuisCard extends HTMLElement {
     const abs = list.filter((x) => x.at != null), nw = abs.length ? Math.max(...abs.map((x) => x.at)) : null;
     const near = evs.slice(0, 3).map((e) => { const d = new Date(e.t), sec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); let b = Infinity; for (const x of list) { const v = x.at != null ? (x.at - e.t) / 1000 : x.sec != null && (!x.days.length || x.days.includes(d.getDate())) ? x.sec - sec : Infinity; if (Math.abs(v) < Math.abs(b)) b = v; } return `${fmtTime(e.t)}: ${Number.isFinite(b) ? `${b > 0 ? '+' : ''}${Math.round(b)} s` : 'niets'}`; }).join(', ');
     const td = new Date().getDate(), tday = list.filter((x) => x.sec != null && x.days.includes(td)).map((x) => x.sec), last = tday.length ? Math.max(...tday) : null;
-    const base = String(DG[id] || '').replace(/ · .*$/, '') + (nw ? ` · nieuwste ${new Date(nw).toLocaleString('nl-NL', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : last != null ? ` · nieuwste vandaag ${String(Math.floor(last / 3600)).padStart(2, '0')}:${String(Math.floor(last / 60) % 60).padStart(2, '0')}` : '') + ` · ${near}`;
+    const base = String(DG[id] || '').replace(/ · .*$/, '') + (nw ? ` · nieuwste ${new Date(nw).toLocaleString(LOC, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}` : last != null ? ` · nieuwste vandaag ${String(Math.floor(last / 3600)).padStart(2, '0')}:${String(Math.floor(last / 60) % 60).padStart(2, '0')}` : '') + ` · ${near}`;
     let ok = 0, bad = 0;
     dg(`${base} · ${todo.length} van ${Math.min(evs.length, 80)} gekoppeld`);
     for (let i = 0; i < todo.length;) {
@@ -7410,7 +7512,7 @@ class ThuisCard extends HTMLElement {
       else if (c.none) h = '<div class="cxnone">Deze camera geeft geen detecties door aan Home Assistant.</div>';
       else for (let k = 0; k < 7; k++) {
         const d0 = dayAdd(startOfDay(now), -k), d1 = dayAdd(d0, 1), len = d1 - d0, ds = ev.filter((e) => e.t >= d0 && e.t < d1);
-        const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : cap(new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }));
+        const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : cap(new Date(d0).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
         h += `<div class="modh">${dn}<span>${ds.length ? `${ds.length} ${ds.length === 1 ? 'gebeurtenis' : 'gebeurtenissen'}` : 'geen gebeurtenissen'}</span></div><div class="pcard" style="margin-top:0"><div class="pstrip mostrip mostatic">${ds.map((e) => `<i class="k-${e.kind}" style="left:${((e.t - d0) / len * 100).toFixed(2)}%"></i>`).join('')}</div>${ticks}`
           + (ds.length ? `<div class="molog">${ds.slice(0, 40).map((e) => `<div data-i="${this._cxRows.push(e) - 1}"><i class="k-${e.kind}"></i>${e.lb}<span>${fmtTime(e.t)} <em>· ${dur(e)}</em>${e.cid ? PL : ''}</span></div>`).join('')}</div>` : '') + '</div>';
       }
@@ -7419,7 +7521,7 @@ class ThuisCard extends HTMLElement {
     }
     const bell = (id) => this._cxSensors(id).some((x) => x.kind === 'bell'); // v478: van een deurbel alleen het aanbellen in Recent (de geschiedenis toont alles)
     const all = ids.flatMap((id) => { const l = C[id]?.ev || []; return bell(id) ? l.filter((e) => e.kind === 'bell') : l; }).sort((a, b) => b.t - a.t), ev = all.slice(0, 5), loading = ids.some((id) => !C[id]);
-    const when = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? fmtTime(t) : k === 1 ? `gist. ${fmtTime(t)}` : `${new Date(t).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', '')} ${fmtTime(t)}`; };
+    const when = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? fmtTime(t) : k === 1 ? `gist. ${fmtTime(t)}` : `${new Date(t).toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '')} ${fmtTime(t)}`; };
     const img = (e) => (e.src ? `<img alt="" src="${cxEsc(e.src)}">` : e.img ? `<img alt="" loading="lazy" src="${cxEsc(this._hass.hassUrl ? this._hass.hassUrl(e.img) : e.img)}" onerror="this.remove()">` : CXR(e.kind));
     const cls = (k) => (k === 'bell' ? 'b' : k === 'person' || k === 'box' ? 'p' : '');
     const rows = ev.map((e, i) => `<div class="cxev${e.cid ? ' pl' : ''}${this._cxPlaying === e.cid && e.cid ? ' on' : ''}" data-i="${this._cxRows.push(e) - 1}"><div class="cxth">${img(e)}${e.cid ? `<b class="cxpi">${PL}</b>` : ''}</div><span class="cxic ${cls(e.kind)}">${CXR(e.kind)}</span><div style="min-width:0"><b>${e.lb}</b><small>${cxEsc([ids.length > 1 ? cn(e.cam) : this._hass?.areas?.[(this._hass?.devices?.[this._hass?.entities?.[e.cam]?.device_id] || {}).area_id]?.name, dur(e)].filter(Boolean).join(' · '))}</small></div><em>${when(e.t)}</em></div>`).join('');
@@ -7783,7 +7885,7 @@ class ThuisCard extends HTMLElement {
     const rd = I.repl ? new Date(Date.parse(S[I.repl].state)) : null;
     const chips = [bat != null ? `<div><b>${Math.round(bat)}%</b>batterij</div>` : I.batH ? `<div><b>${batLow ? 'Laag' : 'Goed'}</b>batterij</div>` : '',
       I.online ? `<div><b>${offline ? 'Offline' : 'Online'}</b>wifi</div>` : '',
-      rd && !isNaN(rd) ? `<div><b>${rd.toLocaleDateString('nl-NL', { month: 'short', year: 'numeric' }).replace('.', '')}</b>vervangen</div>` : ''].join('');
+      rd && !isNaN(rd) ? `<div><b>${rd.toLocaleDateString(LOC, { month: 'short', year: 'numeric' }).replace('.', '')}</b>vervangen</div>` : ''].join('');
     const OK = '<svg viewBox="0 0 24 24" fill="none" stroke="#83C8A3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
     const WR = '<svg viewBox="0 0 24 24" fill="none" stroke="#F0A35C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.1"/></svg>';
     const AL = '<svg viewBox="0 0 24 24" fill="none" stroke="#E5534B" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.1"/></svg>';
@@ -7833,7 +7935,7 @@ class ThuisCard extends HTMLElement {
     for (let k = 0; k < 7; k++) {
       const d0 = dayAdd(startOfDay(now), -k), d1 = dayAdd(d0, 1), de = ev.filter((e) => e.t >= d0 && e.t < d1);
       if (!de.length) continue;
-      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
       html += `<div class="modh">${dn}</div><div class="pcard molog smlog">${de.map((e) => `<div class="${e.c}"><i></i>${e.txt}<span>${fmtTime(e.t)}</span></div>`).join('')}</div>`;
     }
     this.$('hBody').innerHTML = html || '<div class="hnone">Geen meldingen in de afgelopen 7 dagen. Alles was in orde.</div>';
@@ -7909,7 +8011,7 @@ class ThuisCard extends HTMLElement {
       const hi = Pd.reduce((m, p) => (p[1] > m[1] ? p : m), Pd[0]), lo = Pd.reduce((m, p) => (p[1] < m[1] ? p : m), Pd[0]);
       let sum = 0; for (let i = 0; i < Pd.length; i++) { const a = Pd[i][0], b = i + 1 < Pd.length ? Pd[i + 1][0] : tEnd; sum += Pd[i][1] * Math.max(0, b - a); }
       const avg = sum / Math.max(1, tEnd - Pd[0][0]);
-      const dn = back === 0 ? 'Vandaag' : back === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+      const dn = back === 0 ? 'Vandaag' : back === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
       const nav = `<span class="tmnav"><button data-tm="1"${back >= 6 ? ' disabled' : ''} aria-label="Vorige dag">‹</button>${dn}<button data-tm="-1"${back <= 0 ? ' disabled' : ''} aria-label="Volgende dag">›</button></span>`;
       chips = `<div><b>${fmt(hi[1], 1)}°</b>hoogste · ${fmtTime(hi[0])}</div><div><b>${fmt(lo[1], 1)}°</b>laagste · ${fmtTime(lo[0])}</div>${hum != null ? `<div><b>${fmt(hum)}%</b>vocht</div>` : `<div><b>${fmt(avg, 1)}°</b>gemiddeld</div>`}`;
       const ticks = '<div class="pticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>';
@@ -7947,7 +8049,7 @@ class ThuisCard extends HTMLElement {
     let html = '';
     for (let k = 0; k < 7; k++) {
       const d0 = dayAdd(startOfDay(now), -k), d1 = dayAdd(d0, 1), prev = pts.filter(([t]) => t < d0).slice(-1), dp = [...prev.map(([, w]) => [d0, w]), ...pts.filter(([t]) => t >= d0 && t < d1)];
-      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
       const hi = dp.length ? Math.max(...dp.map((p) => p[1])) : null, lo = dp.length ? Math.min(...dp.map((p) => p[1])) : null;
       html += `<div class="modh">${dn}<span>${hi != null ? `${fmt(lo, 1)}° – ${fmt(hi, 1)}°` : 'geen gegevens'}</span></div><div class="pcard" style="margin-top:0">${dp.length ? this._tempSvg(dp, d0, now, false) : ''}${ticks}</div>`;
     }
@@ -7967,7 +8069,7 @@ class ThuisCard extends HTMLElement {
     let html = '';
     for (let k = 0; k < 7; k++) {
       const d0 = dayAdd(startOfDay(now), -k), d1 = dayAdd(d0, 1), prev = pts.filter(([t]) => t < d0).slice(-1), dp = [...prev.map(([, v]) => [d0, v]), ...pts.filter(([t]) => t >= d0 && t < d1)];
-      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
       const hi = dp.reduce((m, p) => (!m || p[1] > m[1] ? p : m), null);
       html += `<div class="modh">${dn}<span>${hi ? `hoogste ${fmt(hi[1])} lux · ${fmtTime(hi[0])}` : 'geen gegevens'}</span></div><div class="pcard" style="margin-top:0">${dp.length ? this._luxSvg(dp, d0, now, false) : ''}${ticks}</div>`;
     }
@@ -7991,7 +8093,7 @@ class ThuisCard extends HTMLElement {
     let html = '';
     for (let k = 0; k < 7; k++) {
       const d0 = dayAdd(startOfDay(now), -k), d1 = dayAdd(d0, 1), len = d1 - d0, ds = segs.filter(([a, b]) => b > d0 && a < d1);
-      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+      const dn = k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(d0).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
       const per = []; for (const [a, b, live] of ds) { const p = per[per.length - 1]; if (p && a - p.b < 3 * 60000) { p.b = b; p.n++; p.live = live; } else per.push({ a, b, n: 1, live }); }
       html += `<div class="modh">${dn}<span>${ds.length ? `${ds.length}× ${W1}` : `geen ${W1}`}</span></div><div class="pcard" style="margin-top:0"><div class="pstrip mostrip mostatic${isD ? ' dstrip' : ''}">${ds.map(([a, b]) => `<i style="left:${((Math.max(a, d0) - d0) / len * 100).toFixed(2)}%;width:${Math.max(0.5, (Math.min(b, d1) - Math.max(a, d0)) / len * 100).toFixed(2)}%"></i>`).join('')}</div>${ticks}`
         + (per.length ? `<div class="molog${isD ? ' dlog' : ''}">${per.slice().reverse().map((p) => `<div><i></i>${p.n > 1 ? `${p.n}× ${W1}` : W1[0].toUpperCase() + W1.slice(1)}<span>${fmtTime(p.a)}${p.n > 1 || p.b - p.a > 90000 ? `–${p.live ? 'nu' : fmtTime(p.b)}` : ''} <em>· ${p.live ? 'nu' : du(p.b - p.a)}</em></span></div>`).join('')}</div>` : '') + '</div>';
@@ -8002,7 +8104,7 @@ class ThuisCard extends HTMLElement {
     const w = this._wolList().find((x) => x.id === this._cvId), box = this.$('pcB'); if (!w || !box) return;
     const now = Date.now(), M = 60000, segs = w.ping ? this._pcHistory(w.ping) : null;
     const du = (ms) => { const m = Math.round(ms / M); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} u${m % 60 ? ` ${m % 60} min` : ''}`; };
-    const dname = (t) => { const d = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return d === 0 ? 'Vandaag' : d === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()); };
+    const dname = (t) => { const d = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return d === 0 ? 'Vandaag' : d === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()); };
     const day = (d0) => { const d1 = dayAdd(d0, 1), len = d1 - d0; const parts = (segs || []).map(([a, b, live]) => [Math.max(a, d0), Math.min(b, d1), live]).filter(([a, b]) => b > a);
       return { parts, tot: parts.reduce((n, [a, b]) => n + b - a, 0), bar: `<div class="pstrip">${parts.map(([a, b, live]) => `<i class="${live ? 'now' : ''}" style="left:${((a - d0) / len * 100).toFixed(2)}%;width:${Math.max(0.6, (b - a) / len * 100).toFixed(2)}%"></i>`).join('')}</div>` }; };
     const ticks = '<div class="pticks"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>';
@@ -8164,11 +8266,11 @@ class ThuisCard extends HTMLElement {
         .sort((x, y) => (y.all - x.all) || (x.s - y.s));
       if (evs.length) days.push({ i, a, evs });
     }
-    const name = (i, a) => (i === 0 ? 'VANDAAG' : i === 1 ? 'MORGEN' : new Date(a).toLocaleDateString('nl-NL', { weekday: 'long' }).toUpperCase());
+    const name = (i, a) => (i === 0 ? 'VANDAAG' : i === 1 ? 'MORGEN' : new Date(a).toLocaleDateString(LOC, { weekday: 'long' }).toUpperCase());
     const icons = this._config.agenda_icons || [], evIcon = (t) => { const tl = String(t || '').toLowerCase(), m = icons.find((x) => [].concat(x.match).some((w) => tl.includes(String(w).toLowerCase()))); return m ? `<img class="eimg" src="${m.image}" alt="">` : ''; };
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const html = '<div class="th"><span class="label">Agenda</span></div><div class="agl">' + (days.length ? days.map(({ i, a, evs }) => `<div class="sec">${name(i, a)}</div>` + evs.map(({ e, s, t, all }) =>
-      `<div class="ev" data-e="${e.cal.entity}" style="--c:${e.cal.color}"><i></i><div><b>${esc(e.summary)}</b>${all ? (Math.round((startOfDay(t) - startOfDay(s)) / DAY) > 1 ? `<span>t/m ${new Date(t - 1).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')}</span>` : '') : `<span>${fmtTime(s)} – ${fmtTime(t)}${e.location ? ` · ${esc(e.location.split(',')[0])}` : ''}</span>`}</div>${evIcon(e.summary)}</div>`).join('')).join('')
+      `<div class="ev" data-e="${e.cal.entity}" style="--c:${e.cal.color}"><i></i><div><b>${esc(e.summary)}</b>${all ? (Math.round((startOfDay(t) - startOfDay(s)) / DAY) > 1 ? `<span>t/m ${new Date(t - 1).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')}</span>` : '') : `<span>${fmtTime(s)} – ${fmtTime(t)}${e.location ? ` · ${esc(e.location.split(',')[0])}` : ''}</span>`}</div>${evIcon(e.summary)}</div>`).join('')).join('')
       : '<div class="none">Geen afspraken de komende week</div>') + '</div>';
     if (html === this._agKey) return;
     this._agKey = html;
@@ -8787,7 +8889,7 @@ class ThuisCard extends HTMLElement {
     // elke bak altijd tonen: zonder (nieuwe) datum onderaan, gedempt
     (this._binItems || []).forEach((i) => { if (![...soon, ...later, ...done].some((y) => y.type === i.type)) done.push({ type: i.type, entity: i.entity, unknown: true }); });
     const lbl = (d) => d === 0 ? 'vandaag' : d === 1 ? 'morgen' : `over ${d} d`;
-    const dd = (x, long) => long ? new Date(x.t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }) : x.days === 0 ? 'Vandaag' : x.days === 1 ? `Morgen · ${new Date(x.t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')}` : new Date(x.t).toLocaleDateString('nl-NL', long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+    const dd = (x, long) => long ? new Date(x.t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }) : x.days === 0 ? 'Vandaag' : x.days === 1 ? `Morgen · ${new Date(x.t).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')}` : new Date(x.t).toLocaleDateString(LOC, long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
     const row = (x, i) => { const m = BINS[x.type] || BINS.rest; return `<div class="wsr${i === 0 ? ' first' : ''}" style="--c:${m[1]}" data-e="${x.entity || ent[x.type] || ''}">${gBin(m[0])}<div><b>${names[x.type]}</b><span>${dd(x, i === 0)}</span></div><em>${lbl(x.days)}</em></div>`; };
     box.innerHTML = (soon.length ? soon.map(row).join('') : '<div class="hnone">Geen ophaaldagen in de komende twee weken</div>')
       + (later.length ? `<div class="hday">Later</div>${later.map((x) => row(x, 1)).join('')}` : '')
@@ -8827,19 +8929,19 @@ class ThuisCard extends HTMLElement {
     box.innerHTML = items.map((i) => {
       const isNext = i === next && i.days <= 1; // alleen oplichten bij vandaag of morgen
       const tag = i.days === 0 ? 'VANDAAG' : i.days === 1 ? 'MORGEN' : '';
-      const d = i.days == null ? '—' : new Date(i.t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+      const d = i.days == null ? '—' : new Date(i.t).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
       return `<div class="bin${isNext ? ' next' : ''}" data-e="${i.entity}" style="--bc:${i.meta[1]}">${isNext && tag ? `<span class="tag">${tag}</span>` : ''}
         ${gBin(i.meta[0])}<div class="n">${i.name}</div><div class="d">${d}</div></div>`;
     }).join('');
     box.querySelectorAll('[data-e]').forEach((el) => el.addEventListener('click', () => this._moreInfo(el.dataset.e)));
     // telefoon: eerstvolgende bak groot met icoon, daaronder de volgende twee
-    const fd = (i) => (i.days === 0 ? 'Vandaag' : i.days === 1 ? 'Morgen' : new Date(i.t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''));
+    const fd = (i) => (i.days === 0 ? 'Vandaag' : i.days === 1 ? 'Morgen' : new Date(i.t).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''));
     const rest = items.filter((i) => i !== next && i.days != null && i.days >= min).slice(0, 2);
     const mf = this.$('mAf');
     mf.style.setProperty('--bc', next ? next.meta[1] : 'var(--muted)');
     // geen bak vandaag of morgen: rustige stand, de bak verschijnt pas de dag ervoor (MORGEN)
     const quiet = next && next.days >= 2;
-    const until = quiet ? (next.days === 2 ? 'vandaag en morgen' : `tot en met ${new Date(next.t - DAY).toLocaleDateString('nl-NL', { weekday: 'long' })}`) : '';
+    const until = quiet ? (next.days === 2 ? 'vandaag en morgen' : `tot en met ${new Date(next.t - DAY).toLocaleDateString(LOC, { weekday: 'long' })}`) : '';
     if (quiet) { mf.classList.add('quiet'); mf.style.setProperty('--bc', 'var(--muted)');
       mf.innerHTML = `${gBin('binRst', 'mbin')}<b>Geen afval</b><span class="mq">${until}</span><em class="mchip">${next.name} · ${fd(next)}</em>`;
       mf.onclick = () => this._openSheet('waste'); return; }
@@ -9591,7 +9693,7 @@ class ThuisCard extends HTMLElement {
     // tijdlijn per dag, nieuwste eerst
     const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
     const DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
-    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
     const list = ev.slice(1).map((e, i) => ({ ...e, prev: ev[i].pos })).reverse().slice(0, 40);
     let lastDay = '', rows = '';
     for (const e of list) {
@@ -9634,7 +9736,7 @@ class ThuisCard extends HTMLElement {
     const chart = w.ping ? `<div class="shcard"><div class="shlab">Afgelopen 24 uur <span>aan of uit</span></div><svg class="hg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="hgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd07f" stop-opacity=".5"/><stop offset="1" stop-color="#4fd07f" stop-opacity=".05"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#hgf)"/><path d="${d}" fill="none" stroke="#8fe3ad" stroke-width="2"/></svg><div class="hax">${ax.map((a) => `<span>${a}</span>`).join('')}</div></div>` : '';
     // tijdlijn: opstartopdrachten (met wie) en aan/uit van de Ping-sensor, nieuwste eerst
     const POW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>';
-    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const day0 = startOfDay(now), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
     const all = [...ev.slice(ev.length && ev[0].t <= now - 7 * DAY + 60000 ? 1 : 0), ...press].sort((a, b) => b.t - a.t).slice(0, 40);
     const du = (ms) => { const sec = Math.round(ms / 1000); return sec < 90 ? `${sec} s` : `${Math.round(sec / 60)} min`; };
     let lastDay = '', rows = '';
@@ -9680,7 +9782,7 @@ class ThuisCard extends HTMLElement {
     const deg = (v) => `${fmt(v, v % 1 ? 1 : 0)}°`;
     const AL = (Array.isArray(alog) ? alog : []).map((l) => ({ t: Date.parse(l.when), n: l.name || (l.entity_id || '').split('.')[1]?.replace(/_/g, ' ') })).filter((l) => !isNaN(l.t));
     const who = (t) => { const l = AL.filter((x) => x.t <= t + 2000 && x.t >= t - 120000).pop(); return l ? `Automatisering · ${l.n}` : ''; };
-    const dn = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const dn = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
     const PC = (p) => (p && p !== 'none' ? PRESETS[p] || [p, 'house', '#aeb6c4'] : null);
     let off = clamp(this._thDay || 0, 0, 7), geo = null;
 
@@ -9789,7 +9891,7 @@ class ThuisCard extends HTMLElement {
     const heatMin = (a, b) => Math.round(clip(S, a, b).filter((s) => s.act === 'heating').reduce((n, s) => n + s.e - s.t, 0) / 60000);
     const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)} u ${String(m % 60).padStart(2, '0')}` : `${m} min`);
     const t1 = (v) => fmt(v, 1), sup = '<sup>°</sup>';
-    const dayLab = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'vandaag' : k === 1 ? 'gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const dayLab = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'vandaag' : k === 1 ? 'gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }); };
     const flame = FLAME3();
 
     // wie: een automatisering of script dat vlak ervoor liep
@@ -9803,7 +9905,7 @@ class ThuisCard extends HTMLElement {
       else if (b.tgt != null && a.tgt != null && b.tgt !== a.tgt) ev.push({ t: b.t, k: 'tmp', from: a.tgt, tgt: b.tgt });
     }
     const ic = (k, c) => `<i class="hico" style="background:color-mix(in srgb,${c} 24%,transparent);color:${c}"><svg class="fi" viewBox="0 0 24 24">${FI[k]}</svg></i>`;
-    const dn = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const dn = (t) => { const k = Math.round((startOfDay(now) - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
     let rows = '', lastDay = '';
     for (const e of ev.reverse().slice(0, 40)) {
       const d = dn(e.t); if (d !== lastDay) { rows += `<div class="hday">${d}</div>`; lastDay = d; }
@@ -9893,7 +9995,7 @@ class ThuisCard extends HTMLElement {
       for (let v = lo; v <= hi; v++) s += `<line x1="0" x2="${W - PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)"/><text x="${W - PR + 6}" y="${Y(v) + 4}">${v}°</text>`;
       days.forEach((d, i) => {
         const cx = i * bw + bw / 2, w = Math.min(16, bw * .34);
-        s += `<text x="${cx}" y="${Hh - 6}" text-anchor="middle"${i === 6 ? ' style="fill:#fff;font-weight:600"' : ''}>${i === 6 ? 'vand.' : new Date(d.t).toLocaleDateString('nl-NL', { weekday: 'short' })}</text>`;
+        s += `<text x="${cx}" y="${Hh - 6}" text-anchor="middle"${i === 6 ? ' style="fill:#fff;font-weight:600"' : ''}>${i === 6 ? 'vand.' : new Date(d.t).toLocaleDateString(LOC, { weekday: 'short' })}</text>`;
         if (d.lo == null) return;
         s += `<rect class="tqb" data-i="${i}" x="${cx - w / 2}" y="${Y(d.hi)}" width="${w}" height="${Math.max(w, Y(d.lo) - Y(d.hi))}" rx="${w / 2}" fill="#f0782e"/><circle cx="${cx}" cy="${Y(d.avg)}" r="4" fill="#fff"/>`;
       });
@@ -10031,7 +10133,7 @@ class ThuisCard extends HTMLElement {
     const now = Date.now(), num = (v) => (v == null || v === '' || isNaN(+v) ? null : +v), hm = (t) => fmtTime(t), esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     const wn = (e) => /buienradar/.test(e || '') ? 'Buienradar' : /^weather\.forecast_/.test(e || '') ? 'Met.no' : (this._nm(e) || e || '').replace(/^Forecast\s*/i, '');
     const srcTxt = wn(w.entity_id), cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
-    const day0 = startOfDay(now), wday = (t) => new Date(t).toLocaleDateString('nl-NL', { weekday: 'long' });
+    const day0 = startOfDay(now), wday = (t) => new Date(t).toLocaleDateString(LOC, { weekday: 'long' });
     // regen komende 2 uur: eigen sensor (rain_now), anders rechtstreeks van Buienradar; lukt dat niet, dan alleen een zin uit de Buienradar-sensor
     const rs = this._rainSeries(), wet = (x) => x.v >= 0.1;
     let rain = '', rainTxt = '';
@@ -10060,7 +10162,7 @@ class ThuisCard extends HTMLElement {
       const L = Math.min(...days.map((f) => f.templow ?? f.temperature)), H = Math.max(...days.map((f) => f.temperature)), R = Math.max(1, H - L);
       daily = `<div class="shcard"><div class="shlab">Komende dagen</div>${days.map((f) => {
         const lo = f.templow ?? f.temperature, hi = f.temperature, di = (WCOND[f.condition] || ['', 'wCloud'])[1], td = startOfDay(Date.parse(f.datetime)) === day0, p = num(f.precipitation_probability);
-        const d = td ? 'Vandaag' : cap1(new Date(f.datetime).toLocaleDateString('nl-NL', { weekday: 'short' }).replace('.', ''));
+        const d = td ? 'Vandaag' : cap1(new Date(f.datetime).toLocaleDateString(LOC, { weekday: 'short' }).replace('.', ''));
         const dot = td && tNow != null ? `<b style="left:${(Math.max(0, Math.min(1, (tNow - L) / R)) * 100).toFixed(0)}%"></b>` : '';
         return `<div class="wqday"><span>${d}</span><span class="ic">${I(di === 'wNight' ? 'wSunny' : di)}${p != null && p >= 20 ? `<em>${Math.round(p / 10) * 10}%</em>` : ''}</span><span class="l">${fmt(Math.floor(lo))}°</span><div class="wqbar"><i style="left:${((lo - L) / R * 100).toFixed(0)}%;right:${((H - hi) / R * 100).toFixed(0)}%"></i>${dot}</div><span class="h">${fmt(Math.ceil(hi))}°</span></div>`;
       }).join('')}</div>`;
@@ -10544,7 +10646,7 @@ class ThuisCard extends HTMLElement {
     if (this._sheet !== 'room' || !this._cvHist || this._histTok !== tok) return;
     const UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
     const DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
-    const day0 = startOfDay(Date.now()), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const day0 = startOfDay(Date.now()), dname = (t) => { const k = Math.round((day0 - startOfDay(t)) / DAY); return k === 0 ? 'Vandaag' : k === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
     const ALL = (Array.isArray(log) ? log : []).map((l) => ({ ...l, t: Date.parse(l.when) }));
     // eindstand zonder bron (bv. rolluik meldt zelf "dicht"): de bron van de opdracht ervoor (tot 5 min) gebruiken
     const hasSrc = (x) => x.context_user_id || x.context_entity_id || x.context_event_type === 'call_service' || x.context_domain === 'homekit' || x.context_event_type === 'homekit_state_change';
@@ -10595,7 +10697,7 @@ class ThuisCard extends HTMLElement {
       else if (cur) { sessions.push({ ...cur, t1: l.t, res: OK.test(l.state) ? 'ok' : BAD.test(l.state) ? 'bad' : 'ok' }); cur = null; }
     }
     if (cur) sessions.push({ ...cur, t1: null, res: 'run' });
-    const day0 = startOfDay(Date.now()), dname = (t) => { const k2 = Math.round((day0 - startOfDay(t)) / DAY); return k2 === 0 ? 'Vandaag' : k2 === 1 ? 'Gisteren' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }); };
+    const day0 = startOfDay(Date.now()), dname = (t) => { const k2 = Math.round((day0 - startOfDay(t)) / DAY); return k2 === 0 ? 'Vandaag' : k2 === 1 ? 'Gisteren' : new Date(t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }); };
     const dur = (m) => m >= 60 ? `${Math.floor(m / 60)} u ${m % 60} min` : `${m} min`;
     const ic = `<i class="hico app">${k === 'was' ? washSvg(0) : k === 'dish' ? dishSvg(false) : ovenSvg('', null)}</i>`;
     let last = '', rows = '';
@@ -10624,7 +10726,7 @@ class ThuisCard extends HTMLElement {
   _pplSince(t) {
     if (!t) return '';
     const day0 = startOfDay(Date.now()), k = Math.round((day0 - startOfDay(t)) / DAY);
-    return `sinds ${k === 0 ? '' : k === 1 ? 'gisteren ' : new Date(t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '') + ' '}${fmtTime(t)}`;
+    return `sinds ${k === 0 ? '' : k === 1 ? 'gisteren ' : new Date(t).toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', '') + ' '}${fmtTime(t)}`;
   }
   _updPplSheet() {
     const ps = this._pplList(), n = ps.filter((p) => p.home).length;
@@ -10679,7 +10781,7 @@ class ThuisCard extends HTMLElement {
     const now = Date.now(), back = this._pplDay || 0, d0 = dayAdd(startOfDay(now), -back), d1 = Math.min(dayAdd(d0, 1), now);
     const ymd = (t) => { const x = new Date(t); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
     const head = this.$('pplTh');
-    if (head) { const dl = new Date(d0).toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    if (head) { const dl = new Date(d0).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
       head.innerHTML = `<b>${back === 0 ? 'Vandaag' : back === 1 ? 'Gisteren' : dl.charAt(0).toUpperCase() + dl.slice(1)}</b><span>${back <= 1 ? dl : ''}</span>`; }
     const pick = this.$('pplPick');
     if (pick) {

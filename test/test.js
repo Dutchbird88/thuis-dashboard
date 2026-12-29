@@ -5,6 +5,7 @@
 //   node test/test.js --vergelijk HEAD~1   ook vergelijken met een eerdere versie (git-ref of pad naar een .js)
 //   node test/test.js --alleen thuis       alleen de views waarvan de naam dit bevat
 //   node test/test.js --lint               ook ESLint (via npx; alleen bij grotere codewijzigingen)
+//   node test/test.js --taal en            Engelse weergave; schrijft ook de getoonde teksten per view naar test/out/<naam>.txt
 //
 // Uitkomst: test/out/ (screenshots, bij verschil ook <naam>.oud.png en <naam>.verschil.png).
 // Privacy: zet persoonlijke zoektermen (één per regel) in test/prive.txt. Dat bestand staat in .gitignore.
@@ -15,7 +16,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { consol
 
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out'), APP = 'thuis-dashboard.js';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const VERGELIJK = arg('--vergelijk'), ALLEEN = arg('--alleen'), LINT = process.argv.includes('--lint');
+const VERGELIJK = arg('--vergelijk'), ALLEEN = arg('--alleen'), LINT = process.argv.includes('--lint'), TAAL = arg('--taal');
 const KLOK = '2026-11-05T12:30:00+01:00'; // vaste tijd, zodat screenshots gelijk blijven
 
 // naam, parameters voor mock.html, breedte, en eventueel een actie vóór de screenshot
@@ -95,11 +96,13 @@ async function shot(b, base, [naam, qs, w, actie], src) {
   const p = await b.newPage({ viewport: { width: w, height: w < 600 ? 844 : 900 }, deviceScaleFactor: 1, hasTouch: w < 600 }), errs = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.clock.install({ time: new Date(KLOK) });
-  await p.goto(`${base}/test/mock.html?${qs}&src=${encodeURIComponent(src)}`); await p.clock.runFor(3000); await p.waitForTimeout(800);
+  await p.goto(`${base}/test/mock.html?${qs}${TAAL ? '&taal=' + TAAL : ''}&src=${encodeURIComponent(src)}`); await p.clock.runFor(3000); await p.waitForTimeout(800);
   await p.evaluate(() => { const st = document.createElement('style'); st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; window.card.shadowRoot.appendChild(st);
     window.card.shadowRoot.querySelectorAll('svg').forEach((s) => { try { s.pauseAnimations(); s.setCurrentTime(0); } catch (e) { /* geen animatie */ } }); });
   if (actie) { try { await p.evaluate(`(${actie})(window.card)`); } catch (e) { errs.push('actie: ' + e.message.split('\n')[0]); } await p.clock.runFor(1000); await p.waitForTimeout(500); }
-  await p.waitForTimeout(200); const png = await p.screenshot({ fullPage: true }); await p.close(); return { png, errs };
+  await p.waitForTimeout(200); const png = await p.screenshot({ fullPage: true });
+  if (TAAL) { const t = await p.evaluate(() => { const out = new Set(), walk = (r) => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentNode; if (p && !/^(STYLE|SCRIPT)$/.test(p.nodeName) && n.data.trim()) out.add(n.data.trim()); } r.querySelectorAll('[title],[aria-label]').forEach((e) => ['title', 'aria-label'].forEach((a) => e.getAttribute(a) && out.add('@' + e.getAttribute(a)))); }; walk(window.card.shadowRoot); return [...out].join('\n'); }); fs.writeFileSync(path.join(OUT, naam + '.txt'), t); }
+  await p.close(); return { png, errs };
 }
 // pixels vergelijken in de browser; geeft het aantal verschillende pixels en een verschilbeeld
 async function diff(b, a, c) {
@@ -124,7 +127,7 @@ async function diff(b, a, c) {
   if (VERGELIJK) {
     ref = path.join(OUT, 'oud.js');
     if (fs.existsSync(VERGELIJK)) fs.copyFileSync(VERGELIJK, ref);
-    else { try { fs.writeFileSync(ref, execFileSync('git', ['show', `${VERGELIJK}:${APP}`], { cwd: ROOT })); } catch (e) { console.error(`Kon ${VERGELIJK} niet vinden (git-ref of pad)`); process.exit(2); } }
+    else { try { fs.writeFileSync(ref, execFileSync('git', ['show', `${VERGELIJK}:${APP}`], { cwd: ROOT, maxBuffer: 64e6 })); } catch (e) { console.error(`Kon ${VERGELIJK} niet vinden (git-ref of pad)`); process.exit(2); } }
   }
   const srv = await server(), base = `http://localhost:${srv.address().port}`, b = await chromium.launch();
   console.log(`\nViews${ref ? ` (vergeleken met ${VERGELIJK})` : ''}`);
