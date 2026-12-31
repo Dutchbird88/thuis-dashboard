@@ -530,6 +530,7 @@
 | v657 | Energie (telefoon): lijnen zakken bij Nu niet meer onder de nullijn. |
 | v658 | Thermostaatvenster en klimaatvenster van de auto: zachte warme gloed bij verwarmen. |
 | v659 | Weervenster (telefoon): tegels weg, buienradar meteen open onder Per uur. |
+| v660 | Weervenster: regentekst noemt het einde van de eerste bui en een latere bui apart. |
 
 ## Volgende stappen
 
