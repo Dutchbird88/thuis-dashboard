@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '658';
+const CARD_VERSION = '659';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -10240,10 +10240,12 @@ class ThuisCard extends HTMLElement {
     if (rv != null) tile('Neerslag', `<b>${fmt(rv, rv && rv < 10 ? 1 : 0)} <u>mm</u></b>`, `${r24 != null ? 'afgelopen 24 uur' : 'verwacht vandaag'}${mmT != null && mmT >= 0.1 ? `<br>morgen ${fmt(mmT, 1)} mm verwacht` : ''}`);
     if (num(a.uv_index) != null) tile('UV-index', `<b>${fmt(a.uv_index)}</b>`, a.uv_index < 3 ? 'Laag' : a.uv_index < 6 ? 'Matig' : a.uv_index < 8 ? 'Hoog' : 'Zeer hoog');
     const feels = num(a.apparent_temperature);
+    // v659 (gebruiker): telefoon zonder de tegels Wind/Zon/Vochtigheid/Luchtdruk/Zicht/Neerslag; de buienradar staat meteen open onder Per uur
+    const mob = !!this._mq?.matches, radH = `<div class="shrad" id="shRad"${mob ? '' : ' hidden'}><iframe title="Buienradar"></iframe><i class="home"></i></div>`;
     const html = `<div class="shtop"><div><div class="shwx">${I(ic)}<b>${fmt(a.temperature)}°</b><span class="shpl">${this._config.weather_place ? `<em>${this._config.weather_place}</em>` : ''}${srcTxt}</span></div><div class="shcond">${label}</div>
         <div class="shmm">${feels != null ? `voelt als ${fmt(feels)}° · ` : ''}<span class="lo">↓ ${this.$('wLo').textContent}</span> <span class="hi">↑ ${this.$('wHi').textContent}</span></div></div><button class="shx" aria-label="Sluiten">${XSVG}</button></div>
-      ${sum.length ? `<div class="wqsum">${sum.join(' ')}</div>` : ''}${rain}${hour}${daily}${T.length ? `<div class="wqg">${T.join('')}</div>` : ''}
-      <button class="shrbtn" id="shRb">Buienradar bekijken</button><div class="shrad" id="shRad" hidden><iframe title="Buienradar"></iframe><i class="home"></i></div>`;
+      ${sum.length ? `<div class="wqsum">${sum.join(' ')}</div>` : ''}${rain}${hour}${mob ? radH : ''}${daily}${!mob && T.length ? `<div class="wqg">${T.join('')}</div>` : ''}
+      ${mob ? '' : `<button class="shrbtn" id="shRb">Buienradar bekijken</button>${radH}`}`;
     const box = this.$('shWx');
     if (!box || html === this._shKey) return;
     const radOpen = this.$('shRad') && !this.$('shRad').hidden;
@@ -10253,13 +10255,14 @@ class ThuisCard extends HTMLElement {
     box.querySelector('.shx').addEventListener('click', () => this._closeSheet());
     const openRad = () => {
       const r = this.$('shRad'), f = r.querySelector('iframe'), k = r.offsetWidth / 550;
-      r.hidden = false; this.$('shRb').hidden = true;
+      r.hidden = false; if (this.$('shRb')) this.$('shRb').hidden = true;
+      if (!r.offsetWidth) { requestAnimationFrame(() => this.$('shRad') === r && openRad()); return k; }
       const kk = r.offsetWidth / 550; r.style.height = `${Math.round(512 * kk)}px`; f.style.transform = `scale(${kk})`;
       const ll = this._homeLL(); if (!f.src && ll) f.src = `https://gadgets.buienradar.nl/gadget/zoommap/?lat=${ll[0]}&lng=${ll[1]}&overname=2&zoom=${this._config.radar_zoom}&naam=Thuis&size=3&voor=1`;
       return k;
     };
-    this.$('shRb').addEventListener('click', openRad);
-    if (radOpen) openRad();
+    this.$('shRb')?.addEventListener('click', openRad);
+    if (radOpen || mob) openRad();
   }
 
   /* ---------- statuspillen (telefoon) ---------- */
