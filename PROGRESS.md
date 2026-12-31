@@ -533,6 +533,7 @@
 | v660 | Weervenster: regentekst noemt het einde van de eerste bui en een latere bui apart. |
 | v661 | 1 januari: "Gelukkig Nieuwjaar!" op Thuis en kort vuurwerk bij het openen. |
 | v662 | Nieuwjaar ook vandaag (31 december 2026) als test. |
+| v663 | Vuurwerk start meteen bij het openen (was pas na 10 s). |
 
 ## Volgende stappen
 

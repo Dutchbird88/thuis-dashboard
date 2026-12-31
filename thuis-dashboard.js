@@ -2178,7 +2178,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '662';
+const CARD_VERSION = '663';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6940,19 +6940,27 @@ class ThuisCard extends HTMLElement {
     const ny = (d.getMonth() === 0 && d.getDate() === 1) || (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 31); // v662: test op 31 december 2026 (gebruiker), daarna alleen 1 januari // v661: 1 januari = Gelukkig Nieuwjaar! en bij het opstarten kort vuurwerk (alleen Thuis op de telefoon)
     this.$('greet').textContent = ny ? 'Gelukkig Nieuwjaar!' : h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
     this.$('mGreet').classList.toggle('ny', ny);
-    if (ny && !NY_FW && this.localName === 'thuis-card' && this._mq?.matches && document.visibilityState === 'visible' && this.getBoundingClientRect().height > 0) { NY_FW = true; setTimeout(() => this._fireworks(), 400); }
+    if (ny && !NY_FW && this.localName === 'thuis-card' && !this._nyT) this._nyTry(0);
     this.$('tdate').textContent = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
     this.$('mGreet').textContent = this.$('greet').textContent;
     this.$('mDt').textContent = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
     const kd = d.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); this.$('kDate').textContent = kd.charAt(0).toUpperCase() + kd.slice(1);
   }
 
+  // v663: bij het opstarten is de kaart nog niet opgemaakt; daarom een paar keer opnieuw kijken (anders kwam het vuurwerk pas na de volgende tik van 10 s)
+  _nyTry(n) {
+    this._nyT = 0;
+    if (NY_FW || !this.isConnected) return;
+    if (!this._mq?.matches || document.visibilityState !== 'visible' || !(this.getBoundingClientRect().height > 0)) { if (n < 40) this._nyT = setTimeout(() => this._nyTry(n + 1), 250); return; }
+    NY_FW = true; setTimeout(() => this._fireworks(), 300);
+  }
+
   // v661: kort vuurwerk over de bovenkant van Thuis (ca. 3,5 s), alleen bij het opstarten op 1 januari; niet bij "minder beweging"
   _fireworks() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !this.isConnected) return;
     const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = Math.min(innerHeight, 560);
-    cv.className = 'nyfw'; cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9;transition:opacity .6s`;
-    this.shadowRoot.appendChild(cv);
+    cv.className = 'nyfw'; cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9999;transition:opacity .6s`;
+    (document.body || this.shadowRoot).appendChild(cv); // v663: buiten de kaart, zodat geen ouder van HA het vuurwerk afknipt
     const g = cv.getContext('2d'); g.scale(dpr, dpr);
     const COL = ['#ffd27a', '#ffffff', '#8fc6ff', '#ff9ec0', '#ffe9a8'], P = [], R = [], t0 = performance.now();
     const shots = [[.28, .30, 250], [.72, .22, 650], [.50, .38, 1050], [.18, .18, 1500], [.82, .34, 1850], [.42, .16, 2300]];
