@@ -230,6 +230,10 @@ Verdere regels:
 - v652 (gebruiker: "General · Thu 31 Dec" liep onder de afvalbak door): in het Engels laten de volgende ophaaldagen in de afvaltegel (`fd` in `_updWaste`) de maand weg als die gelijk is aan de huidige ("Thu 31", "Fri 8 Jan"); Nederlands ongewijzigd.
 - v653 (gebruiker: "since yesterday 23:36" liep buiten het personenkaartje): Engels "sinds gisteren {0}" = "since yest. {0}"; `.pc > div { min-width: 0 }`, zodat te lange tekst in de personenkaartjes (`#pplWho`) wordt afgekapt met … in plaats van buiten de kaart te lopen.
 
+**Nieuwjaar (v661, gebruiker, interactieve mockup bekeken)**
+
+- Op 1 januari (lokale datum) is de groet op Thuis "Gelukkig Nieuwjaar!" (`_clock`; Engels "Happy New Year!"; `#mGreet.ny` 30 px, `nowrap`, zodat hij naast de profielfoto's past). Kort vuurwerk `_fireworks()`: canvas `.nyfw` (vast, bovenste 560 px, `pointer-events: none`), zes pijlen die uiteenspatten in goud/wit/lichtblauw/roze, na 3,6 s vervagen en weg. Alleen `thuis-card` op de telefoon, als de app zichtbaar is (`visibilityState`, hoogte > 0), één keer per keer openen (`NY_FW`); staat de app om middernacht open, dan binnen 10 s (`_tick`). Niet bij "minder beweging". Getest met de klok op 1 januari 2027 (playwright `clock.install` + `resume`).
+
 **Meldingen**
 
 - `_safety` en `_updAlarm` tonen rook, CO en water als rode kaart onder de camera's op Thuis. De melding is weg te vegen en komt terug bij een nieuwe verandering.

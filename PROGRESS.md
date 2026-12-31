@@ -531,6 +531,7 @@
 | v658 | Thermostaatvenster en klimaatvenster van de auto: zachte warme gloed bij verwarmen. |
 | v659 | Weervenster (telefoon): tegels weg, buienradar meteen open onder Per uur. |
 | v660 | Weervenster: regentekst noemt het einde van de eerste bui en een latere bui apart. |
+| v661 | 1 januari: "Gelukkig Nieuwjaar!" op Thuis en kort vuurwerk bij het openen. |
 
 ## Volgende stappen
 
