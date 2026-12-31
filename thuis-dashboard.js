@@ -2177,7 +2177,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '657';
+const CARD_VERSION = '658';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -4069,6 +4069,7 @@ const AXSTYLE = `
   /* v519: vensters in de stijl van thermostaat, lamp en rookmelder */
   .axsh .axpn { color: #F2F5FA; } /* v520: alle vensters dezelfde effen achtergrond */
   .axh { text-align: center; margin: 18px 40px 0; } .axh b { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.01em; } .axh span { display: block; font-size: 17px; font-weight: 600; color: #9AA8BA; margin-top: 6px; }
+  :host(:not([data-th])) .axsh .axpn.kl.hot { background: radial-gradient(190px 150px at 50% 275px, rgba(255,140,50,.22), transparent 78%), #0a111d; } /* v658: warme gloed achter de klimaatring bij verwarmen (keuze B) */
   .axpn.kl .axh span { color: #7cc0ff; } .axpn.kl.hot .axh span { color: #ffd2a8; } .axpn.ld .axh span { color: #83CFC3; }
   .axd { position: relative; width: 290px; height: 244px; margin: 5vh auto 0; } .axd svg { width: 100%; height: 100%; overflow: visible; }
   .axdc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 10px; }
@@ -5928,6 +5929,7 @@ const CALM = `@media (max-width: 600px) {
   .cvh span { color: var(--muted) !important; font-weight: 500 !important; } .sheet.therm.hot .cvh span { color: rgba(255,255,255,.82) !important; }
   :host(:not([data-th])) .sheet.full.therm, :host(:not([data-th])) .sheet.full.therm.hot { background: #0a111d !important; } /* v530: thermostaat effen zoals de andere vensters; de boog krijgt de kleur */
   :host(:not([data-th])) .therm.hot #thArc { filter: none; } :host(:not([data-th])) .therm.hot .tht { color: #ffb067 !important; } :host(:not([data-th])) .therm.hot .thl { color: rgba(255,255,255,.75); } :host(:not([data-th])) .therm.hot .thp { background: rgba(0,0,0,.25); }
+  :host(:not([data-th])) .sheet.sheet.full.therm.hot { background: radial-gradient(52% 30% at 50% 36%, rgba(255,140,50,.22), transparent 78%), #0a111d !important; } /* v658: warme gloed achter de boog bij verwarmen (keuze B) */
   :host(:not([data-th])) .sheet.therm .hh button { color: #9AA8BA; }
   .was.xchg, .was.xchg.evon, .mstack > .was.xchg { background: #141c2b !important; border: 1px solid rgba(255,255,255,.07) !important; box-shadow: none !important; }
   .was.run, .was.oven.run, .was.done, .mstack > .was.run, .mstack > .was.done { background: #141c2b !important; border-color: rgba(255,255,255,.07) !important; box-shadow: none !important; }

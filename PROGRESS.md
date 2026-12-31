@@ -528,6 +528,7 @@
 | v655 | Energie (telefoon): gloed ook zichtbaar op de iPhone (SVG-filter in plaats van CSS drop-shadow). |
 | v656 | Energie (telefoon): gloed om lijnen en staven iets zachter. |
 | v657 | Energie (telefoon): lijnen zakken bij Nu niet meer onder de nullijn. |
+| v658 | Thermostaatvenster en klimaatvenster van de auto: zachte warme gloed bij verwarmen. |
 
 ## Volgende stappen
 
