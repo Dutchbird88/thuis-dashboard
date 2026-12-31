@@ -534,6 +534,7 @@
 | v661 | 1 januari: "Gelukkig Nieuwjaar!" op Thuis en kort vuurwerk bij het openen. |
 | v662 | Nieuwjaar ook vandaag (31 december 2026) als test. |
 | v663 | Vuurwerk start meteen bij het openen (was pas na 10 s). |
+| v664 | Nieuwjaarseffect weer alleen op 1 januari. |
 
 ## Volgende stappen
 
