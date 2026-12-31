@@ -232,7 +232,7 @@ Verdere regels:
 
 **Nieuwjaar (v661, gebruiker, interactieve mockup bekeken)**
 
-- Op 1 januari (lokale datum) is de groet op Thuis "Gelukkig Nieuwjaar!" (`_clock`; Engels "Happy New Year!"; `#mGreet.ny` 30 px, `nowrap`, zodat hij naast de profielfoto's past). Kort vuurwerk `_fireworks()`: canvas `.nyfw` (vast, bovenste 560 px, `pointer-events: none`), zes pijlen die uiteenspatten in goud/wit/lichtblauw/roze, na 3,6 s vervagen en weg. Alleen `thuis-card` op de telefoon, als de app zichtbaar is (`visibilityState`, hoogte > 0), één keer per keer openen (`NY_FW`); staat de app om middernacht open, dan binnen 10 s (`_tick`). Niet bij "minder beweging". Getest met de klok op 1 januari 2027 (playwright `clock.install` + `resume`).
+- Op 1 januari (lokale datum) is de groet op Thuis "Gelukkig Nieuwjaar!" (`_clock`; Engels "Happy New Year!"; `#mGreet.ny` 30 px, `nowrap`, zodat hij naast de profielfoto's past). Kort vuurwerk `_fireworks()`: canvas `.nyfw` (vast, bovenste 560 px, `pointer-events: none`), zes pijlen die uiteenspatten in goud/wit/lichtblauw/roze, na 3,6 s vervagen en weg. Alleen `thuis-card` op de telefoon, als de app zichtbaar is (`visibilityState`, hoogte > 0), één keer per keer openen (`NY_FW`); staat de app om middernacht open, dan binnen 10 s (`_tick`). Niet bij "minder beweging". Getest met de klok op 1 januari 2027 (playwright `clock.install` + `resume`). v662 (gebruiker: test vóór middernacht): ook actief op 31 december 2026 (alleen dat jaar, dus volgend jaar alleen 1 januari).
 
 **Meldingen**
 

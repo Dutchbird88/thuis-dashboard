@@ -532,6 +532,7 @@
 | v659 | Weervenster (telefoon): tegels weg, buienradar meteen open onder Per uur. |
 | v660 | Weervenster: regentekst noemt het einde van de eerste bui en een latere bui apart. |
 | v661 | 1 januari: "Gelukkig Nieuwjaar!" op Thuis en kort vuurwerk bij het openen. |
+| v662 | Nieuwjaar ook vandaag (31 december 2026) als test. |
 
 ## Volgende stappen
 

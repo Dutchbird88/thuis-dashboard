@@ -2178,7 +2178,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '661';
+const CARD_VERSION = '662';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6937,7 +6937,7 @@ class ThuisCard extends HTMLElement {
     if (!this.shadowRoot) return;
     const d = new Date(), h = d.getHours();
     this.$('time').textContent = d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
-    const ny = d.getMonth() === 0 && d.getDate() === 1; // v661: 1 januari = Gelukkig Nieuwjaar! en bij het opstarten kort vuurwerk (alleen Thuis op de telefoon)
+    const ny = (d.getMonth() === 0 && d.getDate() === 1) || (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 31); // v662: test op 31 december 2026 (gebruiker), daarna alleen 1 januari // v661: 1 januari = Gelukkig Nieuwjaar! en bij het opstarten kort vuurwerk (alleen Thuis op de telefoon)
     this.$('greet').textContent = ny ? 'Gelukkig Nieuwjaar!' : h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
     this.$('mGreet').classList.toggle('ny', ny);
     if (ny && !NY_FW && this.localName === 'thuis-card' && this._mq?.matches && document.visibilityState === 'visible' && this.getBoundingClientRect().height > 0) { NY_FW = true; setTimeout(() => this._fireworks(), 400); }
