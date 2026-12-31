@@ -2178,7 +2178,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '664';
+const CARD_VERSION = '665';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6956,28 +6956,32 @@ class ThuisCard extends HTMLElement {
   }
 
   // v661: kort vuurwerk over de bovenkant van Thuis (ca. 3,5 s), alleen bij het opstarten op 1 januari; niet bij "minder beweging"
+  // v665: losse vonkjes met de Web Animations API in de eigen shadow root (zoals de vensters); het canvas op document.body werd op de iPhone pas getekend als er een ander venster openging
   _fireworks() {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !this.isConnected) return;
-    const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = Math.min(innerHeight, 560);
-    cv.className = 'nyfw'; cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = `position:fixed;left:0;top:0;width:${W}px;height:${H}px;pointer-events:none;z-index:9999;transition:opacity .6s`;
-    (document.body || this.shadowRoot).appendChild(cv); // v663: buiten de kaart, zodat geen ouder van HA het vuurwerk afknipt
-    const g = cv.getContext('2d'); g.scale(dpr, dpr);
-    const COL = ['#ffd27a', '#ffffff', '#8fc6ff', '#ff9ec0', '#ffe9a8'], P = [], R = [], t0 = performance.now();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !this.isConnected || !this.shadowRoot) return;
+    const W = innerWidth, H = Math.min(innerHeight, 560), R = Math.random;
+    const box = document.createElement('div');
+    box.className = 'nyfw'; box.style.cssText = `position:fixed;left:0;top:0;width:100%;height:${H}px;pointer-events:none;z-index:70;overflow:hidden`;
+    this.shadowRoot.appendChild(box);
+    const COL = ['#ffd27a', '#ffffff', '#8fc6ff', '#ff9ec0', '#ffe9a8'];
     const shots = [[.28, .30, 250], [.72, .22, 650], [.50, .38, 1050], [.18, .18, 1500], [.82, .34, 1850], [.42, .16, 2300]];
-    const burst = (x, y) => { const c = COL[(Math.random() * COL.length) | 0], n = 54; for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + Math.random() * .2, v = 1.6 + Math.random() * 2.2; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: Math.random() < .25 ? '#fff' : c }); } };
-    let fired = 0, last = t0;
-    const step = (now) => {
-      if (!cv.isConnected) return;
-      const dt = Math.min(2.5, (now - last) / 16.7), el = now - t0; last = now;
-      while (fired < shots.length && el >= shots[fired][2]) { const [fx, fy] = shots[fired]; R.push({ x: fx * W, y: H + 10, ty: fy * H, vy: -(H - fy * H) / 26 }); fired++; }
-      g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-      for (let k = R.length - 1; k >= 0; k--) { const r = R[k]; r.y += r.vy * dt; g.fillStyle = 'rgba(255,230,180,.9)'; g.beginPath(); g.arc(r.x, r.y, 1.8, 0, 7); g.fill(); if (r.y <= r.ty) { burst(r.x, r.y); R.splice(k, 1); } }
-      for (let k = P.length - 1; k >= 0; k--) { const q = P[k]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += .045 * dt; q.vx *= .985; q.vy *= .985; q.l -= .012 * dt; if (q.l <= 0) { P.splice(k, 1); continue; } g.globalAlpha = Math.min(1, q.l * 1.4); g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, 1.9, 0, 7); g.fill(); }
-      g.globalAlpha = 1;
-      if (el > 3600 && !cv.style.opacity) { cv.style.opacity = '0'; setTimeout(() => cv.remove(), 700); }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    const dot = (x, y, s, c, glow) => { const d = document.createElement('ny-p'); d.style.cssText = `position:absolute;display:block;left:${x - s / 2}px;top:${y - s / 2}px;width:${s}px;height:${s}px;border-radius:50%;background:${c};opacity:0;will-change:transform,opacity${glow ? `;box-shadow:0 0 6px ${c}` : ''}`; box.appendChild(d); return d; };
+    for (const [fx, fy, t] of shots) {
+      const x = fx * W, y = fy * H, c = COL[(R() * COL.length) | 0];
+      const r = dot(x, H + 10, 3.5, '#ffe6b4', true);
+      r.animate([{ transform: 'translateY(0)', opacity: .95 }, { transform: `translateY(${y - H - 10}px)`, opacity: .95 }], { duration: 620, delay: t, easing: 'cubic-bezier(.25,.6,.45,1)', fill: 'both' }).onfinish = () => r.remove();
+      const n = 38;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + R() * .2, v = 55 + R() * 55, dx = Math.cos(a) * v, dy = Math.sin(a) * v, w = R() < .25;
+        const p = dot(x, y, 4, w ? '#fff' : c, k % 2 === 0);
+        p.animate([
+          { transform: 'translate(0,0) scale(1)', opacity: 1 },
+          { transform: `translate(${dx * .8}px,${dy * .8 + 8}px) scale(1)`, opacity: 1, offset: .45 },
+          { transform: `translate(${dx}px,${dy + 46}px) scale(.55)`, opacity: 0 }
+        ], { duration: 1300 + R() * 450, delay: t + 620, easing: 'cubic-bezier(.12,.7,.3,1)', fill: 'both' });
+      }
+    }
+    setTimeout(() => { box.style.transition = 'opacity .6s'; box.style.opacity = '0'; setTimeout(() => box.remove(), 700); }, 4300);
   }
 
   _update() {
