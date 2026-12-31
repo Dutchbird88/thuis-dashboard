@@ -536,6 +536,7 @@
 | v663 | Vuurwerk start meteen bij het openen (was pas na 10 s). |
 | v664 | Nieuwjaarseffect weer alleen op 1 januari. |
 | v665 | Vuurwerk zichtbaar op de iPhone: vonkjes met de Web Animations API in de eigen kaart, geen canvas meer. |
+| v666 | Vuurwerk weer als canvas, in de pagina zelf, en pas starten als de app echt in beeld is. |
 
 ## Volgende stappen
 
