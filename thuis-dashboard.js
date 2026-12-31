@@ -2178,7 +2178,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '666';
+const CARD_VERSION = '667';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6631,6 +6631,7 @@ class ThuisCard extends HTMLElement {
     THEME_CARDS.add(this); chromeApply?.(); // bovenbalk direct in de kleur van de app (v265)
     setTimeout(() => hideScrollbars(this), 300); setTimeout(() => hideScrollbars(this), 2000);
     this._tick = setInterval(() => { this._clock(); this._thumbs(); this._updAppliances(); this._updPicnic(); this._updMedia(); this._carRefresh(); this._camWatch(); this._updBday(); this._updFlight(); this._cxPrefetch(); this._alignMrow(); }, 10000);
+    if (!NY_FW && this.localName === 'thuis-card' && !this._nyT && new Date().getMonth() === 0 && new Date().getDate() === 1) this._nyTry(0); // v667: nieuwjaarsvuurwerk meteen bij het openen
     setTimeout(() => this._cxPrefetch(), 3000); // v479: camera-gebeurtenissen en plaatjes alvast laden
     if (!this._carVis) { this._carVis = () => { if (document.visibilityState === 'visible') { setTimeout(() => this._carRefresh(true), 800); clearTimeout(this._camVt); this._camVt = setTimeout(() => { if (this._camEl && !this._camEl._snap && !this._camPlaying(this._camEl)) this._camRestart(0); }, 3000); } }; document.addEventListener('visibilitychange', this._carVis); }
     setTimeout(() => this._carRefresh(true), 1500);
@@ -6950,8 +6951,8 @@ class ThuisCard extends HTMLElement {
   // v663: bij het opstarten is de kaart nog niet opgemaakt; daarom een paar keer opnieuw kijken (anders kwam het vuurwerk pas na de volgende tik van 10 s)
   _nyTry(n) {
     this._nyT = 0;
-    if (NY_FW || !this.isConnected) return;
-    if (!this._mq?.matches || document.visibilityState !== 'visible' || !(this.getBoundingClientRect().height > 0)) { if (n < 40) this._nyT = setTimeout(() => this._nyTry(n + 1), 250); return; }
+    if (NY_FW) return; // v667: niet stoppen als de kaart nog niet in de pagina hangt (dan kwam het pas bij de volgende tik, 10 s later), maar opnieuw kijken
+    if (!this.isConnected || !this._mq?.matches || document.visibilityState !== 'visible' || !(this.getBoundingClientRect().height > 0)) { if (n < 40) this._nyT = setTimeout(() => this._nyTry(n + 1), 250); return; }
     NY_FW = true; setTimeout(() => this._fireworks(), 300);
   }
 
@@ -6973,8 +6974,8 @@ class ThuisCard extends HTMLElement {
     const step = (now) => {
       if (!cv.isConnected) return;
       if (!t0) { // eerst ca. 12 vlotte beeldjes op rij (de app is echt in beeld), hooguit 20 s wachten
-        warm = last && now - last < 40 && document.visibilityState === 'visible' ? warm + 1 : 0; last = now;
-        if (warm < 12) { if (now - wait0 < 20000) requestAnimationFrame(step); else cv.remove(); return; }
+        warm = last && now - last < 60 && document.visibilityState === 'visible' ? warm + 1 : 0; last = now;
+        if (warm < 6) { if (now - wait0 < 20000) requestAnimationFrame(step); else cv.remove(); return; }
         t0 = now;
       }
       const dt = Math.min(2.5, (now - last) / 16.7), el = now - t0; last = now;
