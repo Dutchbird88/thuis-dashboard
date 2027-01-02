@@ -538,6 +538,7 @@
 | v665 | Vuurwerk zichtbaar op de iPhone: vonkjes met de Web Animations API in de eigen kaart, geen canvas meer. |
 | v666 | Vuurwerk weer als canvas, in de pagina zelf, en pas starten als de app echt in beeld is. |
 | v667 | Vuurwerk start meteen bij het openen (kwam pas na ~10 s). |
+| v668 | Activiteiten: wasmachine en vaatwasser ook bij het starten, en bij klaar hoe lang het programma liep. |
 
 ## Volgende stappen
 
