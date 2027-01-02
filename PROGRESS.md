@@ -539,6 +539,7 @@
 | v666 | Vuurwerk weer als canvas, in de pagina zelf, en pas starten als de app echt in beeld is. |
 | v667 | Vuurwerk start meteen bij het openen (kwam pas na ~10 s). |
 | v668 | Activiteiten: wasmachine en vaatwasser ook bij het starten, en bij klaar hoe lang het programma liep. |
+| v669 | Glasontwerp B3 op Thuis en Kamers (telefoon): dubbel tikken op de datumregel wisselt donker ↔ glas. |
 
 ## Volgende stappen
 

@@ -848,6 +848,9 @@ const fcPeriods = (hours) => {
 
 // ---------- lichte weergave (alleen telefoon): theme donker / licht / automatisch ----------
 const THEME_CARDS = new Set();
+// v669 (gebruiker, keuze B3): glaskaarten op een blauwe lucht (Thuis en Kamers, telefoon, donker); dubbel tikken op de datumregel wisselt donker ↔ glas, onthouden per toestel
+let GK = false; try { GK = localStorage.getItem('thuis-ontwerp') === 'glas'; } catch (e) { /* geen opslag */ }
+const setDesign = (on) => { GK = !!on; try { localStorage.setItem('thuis-ontwerp', GK ? 'glas' : 'donker'); } catch (e) { /* geen opslag */ } THEME_CARDS.forEach((c) => { if (c instanceof HTMLElement && c.localName !== 'zonnepanelen-card' && c.localName !== 'verbruik-card' && c.localName !== 'auto-card') c.toggleAttribute('data-gk', GK); }); };
 let NY_FW = false; // v661: vuurwerk op 1 januari maar één keer per keer openen van de app
 let chromeApply = null; // zet de statusbalk in de kleur van het thema (zie hieronder)
 // telefoon (v267): de scrollbalk van Home Assistant verbergen. Vanaf de kaart omhoog (ook door shadow roots heen)
@@ -2178,7 +2181,7 @@ window.customCards.push({ type: 'zonnepanelen-card', name: 'Zonnepanelen', descr
  * Verbruik card — stroom, gas en water van de P1- en watermeter
  * ===================================================================== */
 
-const CARD_VERSION = '668';
+const CARD_VERSION = '669';
 // batterijtype per model (model of model_id van het apparaat), terugval als Battery Notes niets heeft
 const BAT_LIB = [
   [/\bRWL02[01]\b/i, 1, 'CR2450'], [/\bRWL022\b/i, 1, 'CR2032'], [/\b(ROM001|RDM003)\b|smart button/i, 1, 'CR2032'],
@@ -6607,9 +6610,18 @@ const HPSTYLE = `
 }
 `;
 
+// v669: glasontwerp B3 (zie setDesign); alleen neutrale kaarten worden glas, lamp aan, rolluik dicht, computer aan, apparaat klaar en de pillen houden hun kleur
+const GKH = ':host([data-gk]:not([data-th]))', GKI = ':is(#was,#dish,#oven,#evc,#pic,#flt,#notTile)', GKNOK = ':not(:has(.wx.nw.ok))';
+const GKSTYLE = `@media (max-width: 600px) {
+  ${GKH} .twrap.twrap.twrap { background: radial-gradient(70% 240px at 20% 300px, rgba(90,130,210,.30), transparent 70%), radial-gradient(70% 260px at 90% 700px, rgba(70,110,190,.22), transparent 70%), linear-gradient(180deg, #0a111d 0px, #13223f 180px, #16284a 420px, #0d1830 100%) !important; }
+  ${['.tile.tile.tile.tile.tile:not(#camTile):not(#bedTile):not(#agTile):not(.photo)', '.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt.lt:not(.on)', '.cv.cv.cv.cv.cv.cv.cv.cv.cv.cv:not(.on)', `${GKI}${GKI}${GKI}${GKI}.was.was.was${GKNOK}`, `${GKI}${GKI}${GKI}${GKI}.tile.tile.tile`, `.mstack.mstack.mstack > .was[data-k].was.was.was.was.was${GKNOK}`, '#kList .kr.kr.kr.kr.kr.kr:not(.lit)', '.mondr.mondr.mondr'].map((x) => `${GKH} ${x}`).join(', ')} {
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)) !important; -webkit-backdrop-filter: blur(24px) saturate(1.2) !important; backdrop-filter: blur(24px) saturate(1.2) !important;
+    border: 1px solid rgba(255,255,255,.15) !important; box-shadow: none !important; border-radius: 18px !important; }
+}`;
+
 class ThuisCard extends HTMLElement {
   setConfig(config) {
-    this._config = { ...TDEFAULTS, ...config }; applyTheme(this, config);
+    this._config = { ...TDEFAULTS, ...config }; applyTheme(this, config); this.toggleAttribute('data-gk', GK);
     this._build();
     if (this._hass) this._update();
   }
@@ -6629,6 +6641,7 @@ class ThuisCard extends HTMLElement {
   static getStubConfig() { return {}; }
   connectedCallback() {
     THEME_CARDS.add(this); chromeApply?.(); // bovenbalk direct in de kleur van de app (v265)
+    this.toggleAttribute('data-gk', GK); // v669: ontwerp kan op een ander tabblad gewisseld zijn
     setTimeout(() => hideScrollbars(this), 300); setTimeout(() => hideScrollbars(this), 2000);
     this._tick = setInterval(() => { this._clock(); this._thumbs(); this._updAppliances(); this._updPicnic(); this._updMedia(); this._carRefresh(); this._camWatch(); this._updBday(); this._updFlight(); this._cxPrefetch(); this._alignMrow(); }, 10000);
     if (!NY_FW && this.localName === 'thuis-card' && !this._nyT && new Date().getMonth() === 0 && new Date().getDate() === 1) this._nyTry(0); // v667: nieuwjaarsvuurwerk meteen bij het openen
@@ -6699,7 +6712,7 @@ class ThuisCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' }); i18nRoot(this.shadowRoot);
     const c = this._config;
     this.shadowRoot.innerHTML = `
-      <style>${STYLE}${TSTYLE}${KSTYLE}${CALM}${LIGHT}${HPSTYLE}${CXSTYLE}${TIDY}</style>
+      <style>${STYLE}${TSTYLE}${KSTYLE}${CALM}${LIGHT}${HPSTYLE}${CXSTYLE}${TIDY}${GKSTYLE}</style>
       ${GLOSSY}${TGLOSSY}${GCAR}
       <div class="wrap twrap${this._kmode ? ' kmode' : ''}"><div class="inner">
         <div class="thead">
@@ -6824,7 +6837,9 @@ class ThuisCard extends HTMLElement {
     this.$('mCur').addEventListener('pointerdown', () => { lp = setTimeout(() => { lp = 'x'; this._moreInfo(this._climateId()); }, 550); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => this.$('mCur').addEventListener(t, () => { if (lp !== 'x') clearTimeout(lp); }));
     this.$('mCur').addEventListener('click', (e) => { e.stopPropagation(); if (lp === 'x') { lp = null; return; } this._openSheet('th'); });
-    this.shadowRoot.querySelector('.mdate').addEventListener('click', () => this._openSheet('wx'));
+    { const md = this.shadowRoot.querySelector('.mdate'); let last = 0, wt = 0; // v669: dubbel tikken = donker ↔ glas; één tik = weervenster (na 320 ms)
+      md.addEventListener('click', () => { const n = Date.now(); clearTimeout(wt); if (n - last < 400) { last = 0; setDesign(!GK); return; } last = n; wt = setTimeout(() => this._openSheet('wx'), 320); }); }
+    { const kd = this.$('kDate'); let last = 0; kd?.addEventListener('click', () => { const n = Date.now(); if (n - last < 400) { last = 0; setDesign(!GK); } else last = n; }); } // v669: ook op Kamers
     // telefoon: tik ergens op de thermostaattegel = thermostaatscherm (behalve de − en + knoppen)
     this.$('mTh').addEventListener('click', (e) => { if (!e.target.closest('.mstp')) this._openSheet('th'); });
     this.$('shV').addEventListener('click', () => this._closeSheet());
