@@ -540,6 +540,7 @@
 | v667 | Vuurwerk start meteen bij het openen (kwam pas na ~10 s). |
 | v668 | Activiteiten: wasmachine en vaatwasser ook bij het starten, en bij klaar hoe lang het programma liep. |
 | v669 | Glasontwerp B3 op Thuis en Kamers (telefoon): dubbel tikken op de datumregel wisselt donker ↔ glas. |
+| v670 | Glasontwerp weer weg (origineel is mooier). |
 
 ## Volgende stappen
 
